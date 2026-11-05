@@ -1,220 +1,163 @@
-# Plan: does saving memory make the model make things up more?
+# Plan: what does cross-layer KV sharing lose?
 
-_Plan v2, written 2026-11-01. Moved into the repo 2026-11-05._
+_Written 2026-11-05 by Yihan Zhu. Supersedes the 2026-11-01 plan (the DeepSeek API / three-track version), which is kept in git history._
 
-> **Status:** this is a plan. No experiments have run. Every cost, runtime and sample size is an estimate. Not yet confirmed: the deadline, whether the instructor accepts a combined project, and university GPU access.
->
-> **Team change (2026-11-05):** the team is now two people, Cooper and Emily. Track B (Llama + kvpress, HalluKV replication) has no owner. The core scope below assumed three people (shared harness + Track A + Track B, with Track C as a bonus), so it has to be re-decided before the 11/14 freeze.
+> **Status:** plan only; nothing has run. The deadline and one-pager format are not confirmed, and they decide whether the four-week schedule below gets compressed. See [Open questions](#open-questions).
 
-## The question
+## One-line plan
 
-Long-context models save money by compressing the KV cache, the stored memory a model keeps after reading the context and then looks up repeatedly. We test whether this saving makes the model more likely to make up answers, and at what context length problems start.
+Take one base model, SmolLM2-360M, and convert it into several cross-layer KV-sharing architectures. Give every variant the same continued training (same data, same steps). Then compare what they lose on long-context retrieval and two-hop reasoning, and explain why with interpretability tools. The team is now two people, and the scope has been cut for two.
 
-DeepSeek-V4.1-Flash-1017 ("1017") is 510 GB, too big for us to run, so we measure its real behavior through the API. We tune compression itself on Llama and on small models we train.
+An analogy: a 32-floor office building processing one long document.
 
-Each track can be delivered on its own. If one fails, the others still go into the paper.
+- **Original (decoder-only):** every floor reads the document itself and keeps its own notes (each layer has its own KV).
+- **YOCO / CED style:** only the bottom 16 floors read the document. The top 16 floors never read it; they only look up the notes floor 16 hands up.
+- **What goes missing:** the top floors used to do a "second pass" on every line of the document. After the conversion that pass is gone. The question position at the end can still look things up across the top floors.
 
-ACL 2026 HalluKV measured hallucination scores rising up to 3.36× under strong compression on 7–8B models. It tested direct KV deletion on summarization. Our search (a dozen or so queries, not a systematic review) found no controlled hallucination measurements for CED, sparse retrieval, FP4 or replay.
+**Research question:** what is missing from floor 16's notes, and which kinds of reasoning fail because of it?
 
-### What we can and cannot claim
+## Replication anchor and course category
 
-| We can write | We cannot write |
-|---|---|
-| How 1017, as a deployed system, changes in hallucination and wrong answers with length | "CED or compression raised 1017's hallucination rate" |
-| The causal interaction of compression budget and length on Llama | Any transfer of small-model size or direction to 1017 |
-| Whether CED and FP4 can produce a given failure mode in small models | |
-| Behavioral differences between 1017 and Opus 5.5 | |
-| With compute: the effect of the replay switch in that implementation | |
+Course category: a scaled-down replication of a NAACL 2025 paper, extended to retrieval and interpretability.
 
-1017 has no uncompressed version of the same weights, and the API has no compression switch, so no result supports the right-hand claim.
+Anchor paper: [Wu, Wu & Tu, A Systematic Study of Cross-Layer KV Sharing for Efficient LLM Inference](https://arxiv.org/abs/2410.14442), NAACL 2025 main conference, code at [whyNLP/LCKV](https://github.com/whyNLP/LCKV).
 
-### Where 1017's 890 bytes per token go
+- It unifies YOCO, CLA and LCKV in one framework: YOCO is "pizza-bottom" and CLA is "lasagna-bottom".
+- Its main experiments train 110M and 1.1B models from scratch; Appendix D converts existing TinyLlama weights.
+- It measures only perplexity and LM-harness commonsense tasks, not retrieval or long context. That gap is our extension.
 
-| Part | Bytes per token |
-|---|---|
-| Encoder main KV | 432 |
-| Decoder main KV | 288 |
-| Indexer | 170 |
-| **Total** | **890** |
+Replication target: test whether the paper's finding, that bottom-type configurations halve the KV cache with little loss, holds when converting an existing model.
 
-Computed from the official config; matches the technical report. The decoder has a single global KV, so the last 20 layers all read the layer-20 representation.
+DeepSeek-V4.1-Flash appears only in the introduction, as motivation that industry already uses similar structures. The claim that its decoder takes KV directly from the encoder output comes only from secondhand blogs; the [paper's abstract](https://arxiv.org/abs/2609.19969) doesn't say so, so the report does not cite it as fact.
 
-## Team
+## Experimental groups
 
-Each person spends about 12–15 hours a week (estimate).
+Four required groups, all from the same SmolLM2-360M checkpoint, with the same data, steps and seed.
 
-| Person | Machine | Owns | Delivers |
-|---|---|---|---|
-| Cooper | M5 Max 36 GB, Claude Max | Shared evaluation harness; Track A (1017 via API); Opus 5.5 reference line; pre-registration and overall statistics; contact with instructor and HPC | Open-source evaluation harness, 1017 length curves, run-boundary table |
-| _unassigned_ (was Olivia) | needs ≥24 GB VRAM | Track B: real compression sweep on Llama; modify kvpress to randomize evidence keep/evict; scaled-down HalluKV replication; human labeling and judge calibration | Compression budget × length causal results, ACL paper replication report |
-| Emily | RTX 3060 12 GB | Track C: CED in nanoGPT; FP4 QAT; 24 training runs; memory heatmaps and memory surgery | Small-model ablation results and interpretability demo |
-
-Original cross-checks (three-person version): Emily reviews Cooper's scorer, Cooper reviews Track B's configs and logs, Track B's owner recomputes Emily's statistics. The tracks share only the scoring rules and item specs; their run environments are independent. **Re-pair once the team is settled.**
-
-## Benchmarks
-
-Headline results use public, established benchmarks scored by script, not by people. Humans only spot-check script errors. Most existing benchmarks cannot separate "says I don't know" from "makes something up", so each context is also asked a no-answer version. MMNeedle (NAACL 2025) is the precedent.
-
-| Benchmark | Source | Tests | Length | License | Our use |
-|---|---|---|---|---|---|
-| OpenAI MRCR | OpenAI; the DeepSeek V4 report uses it to compare with Claude and Gemini | Find the k-th of several similar items in a long conversation | 4K–1M, 100 items per bin | MIT | Track A main; Track B up to 32K |
-| RULERv2 | NVIDIA, NeurIPS 2025 workshop | Multi-key retrieval and QA | 8K–1M | Apache-2.0 | Track A main; Track B up to 32K |
-| LongBench v2 | ACL 2025; used by the V4 and V4.1 reports | 503 real long-document multiple-choice questions | 8K–2M words | Apache-2.0 | Track A sample check, not for hallucination |
-| NoLiMa | ICML 2025 | Finding evidence with no literal overlap with the question | 250–32K, appendix to 128K | Adobe Research, OK for teaching/research | Track A small sample |
-| BABILong | NeurIPS 2024 | Multi-step reasoning in long text | up to 10M | Code Apache-2.0, data unlabeled | Track A small sample; Track C training and test |
-| MultiNews | LongBench v1, used by HalluKV | Hallucination in long-document summaries | ~2K words average | to check | Track B replication |
-| LongMemEval | ICLR 2025 | Real long-conversation memory, includes 30 no-answer items | ~115K / 1.5M | MIT | If time allows; direction only |
-
-- **SWE-Bench Pro is not a main benchmark.** It is an established coding-agent benchmark (ICML 2026, 642 public items), but it tests code repair, its context length cannot be controlled, and it has no hallucination labels. If time allows, its HARD-51 subset can serve as a real-task check.
-- CorpusQA: no public repo or license found, not used. RIKER is the closest match to hallucination-vs-length but is a preprint with no stated item license; methods reference only.
-
-## Shared rules (all tracks)
-
-These decide whether results are interpretable. **Freeze on 11/14; no changes after.** Details in [`shared/README.md`](../shared/README.md).
-
-| Rule | How | Why |
+| Group | What it is | Rules out |
 |---|---|---|
-| Official items first | Headline results use official items and scoring, e.g. MRCR's SequenceMatcher similarity | Comparable with published numbers |
-| No-answer twin | Ask the same context twice: once the official question, once about something absent. MRCR: ask for a k beyond the real count. RULERv2: ask for a key that was never inserted | Seeing both hits and false alarms separates bad memory from making things up |
-| Five-category scoring | Report the official score, then classify into correct, abstain, misattribution, fabrication, invalid. Definitions follow SimpleQA and AbstentionBench | Lower accuracy is not the same as hallucination; we need to see where errors go |
-| Script scoring | MRCR: compare output against every item in the conversation. RULERv2: compare with the registered value. Badly formatted outputs go to human review | Fully scripted; no LLM grading, no whole-text matching |
-| Mechanism probe | Small sample from the RULERv2 generator: lengthen only by adding text at the front, keeping evidence-to-end distance fixed at `64 / 320 / 4K / 64K` | Official items confound length and evidence position; this separates them |
-| Instructions after the document | Answer format fixed at the end; score only the final answer; save the reasoning | Rules out the model simply forgetting the instruction |
-| Stratified human audit | At least 100 per category, all hallucination samples, auditors blind to condition | Overall agreement can hide errors in the main category |
+| A0 | Original, no training | Reference |
+| A1 | Original + the same continued training | "It just trained a bit longer" |
+| A2 | YOCO style: the top half sees only layer 16's notes | (main subject) |
+| A3 | CLA: adjacent layer pairs share one set of notes; cache also halved | "It just has less cache" |
 
-## Tracks
+If A3 doesn't drop and A2 does, the problem is "upper layers can only see the middle layer," not "less cache."
 
-### Track A — evaluate the real 1017 (main experiment; LLM evaluation)
+**Bonus (if time allows):**
+- A4: split point at layer 8 / layer 24.
+- A second random seed for A2 and A3.
+- The teammate's original nanoGPT from-scratch training, as a scaled-down replication of the paper's main experiment.
 
-Official API, `deepseek-flash`. Log the date and the returned `model` field on every call, because the alias may later point to a new version.
+**Not doing:** the paper's top / middle configurations. They need iterative multi-pass training and slow prefill, which the 3060 can't handle. No sliding-window attention in the bottom half either.
 
-| Item | Setting |
-|---|---|
-| Main benchmarks | MRCR 2- and 8-needle, five bins `4K–128K`, 100 items per bin. RULERv2 at `8K / 32K / 128K`, 6 tasks, 50 items each |
-| Thinking setting | `none` for mechanism, `high` for deployment. `high` runs only `8K–16K` and `64K–128K` |
-| Checks and scouting | LongBench v2 sample of 200, NoLiMa 200, BABILong 2 tasks. `256K`–`1M` only 20 items per bin |
-| Cost saving | Follow-up calls on the same context hit the cache; cached reads cost about 2% of a miss. Randomize call order so cache state is not tied to a condition |
-| Question-position probe | At `8K`, place the question `64 / 112 / 144 / 192 / 512` tokens from the end, 200 items per point, about $1.2–2.4. Mirrors agents with instructions first and tool output after |
-| Cache state | Secondary: same request cold, just cached, and cached after a delay; check consistency |
-| Main test | As length grows, do fabrication and misattribution rise on no-answer items? Risk difference, item-paired permutation test |
+**Continued-training rules (if any is broken, the controls fail):**
+1. Plain language-model loss on a fixed corpus. No distillation to A0: otherwise A1 just equals A0 and the control is empty.
+2. Training sequence length covers the test lengths. Otherwise a long-context drop can't be told apart between "the notes are missing something" and "the new projections never saw long inputs."
+3. New KV projections start from LCKV's built-in "copy weights" initialization; the averaging method in `convert_pretrained.py` is the fallback.
+4. Confirm each group's `layer_types` string against the code in week 1.
 
-**Opus 5.5 reference line.** MRCR 2-needle at `8K–16K` and `64K–128K`, 100 items per bin, original and no-answer once each, via Batch at half price, estimated ~$50 from Cooper's Max monthly $100 API credit. Compared only with 1017's `high` setting; not part of the main test. Opus 5.5's thinking cannot be turned off and it has no logprobs. It is a closed-model reference, not an uncompressed control. Use a Console organization API key; never script batches against a subscription.
+## Tasks and pre-registered predictions
 
-### Track B — real compression sweep on Llama (main experiment; ACL replication) — _owner needed_
+The core comparison is two orders of the two-hop task: we predict A2 drops on order ① and roughly holds on order ②. All tasks are synthesized locally (RULER style) with adjustable difficulty. Required lengths 1K / 2K / 4K, 8K as a bonus. The number of items is set in week 1 from inference speed.
 
-The only experiment that randomizes compression and length on a real large model. Conclusions apply to KV eviction only and do not transfer to V4.1.
+1. **Single-needle retrieval:** basic check.
+2. **Two-hop variable tracking, two orders:**
+   - Order ① "B=5 … A=B … A=?": when the model reads A=B it has already seen B=5. The original's upper layers can write "A=5" right at that line; after conversion this step can only happen in the bottom 16 layers. **Prediction: A2 drops.**
+   - Order ② "A=B … B=5 … A=?": when the model reads A=B it doesn't yet know B. Both architectures can only do both hops from the question position. **Prediction: roughly no drop.**
+3. **Verbatim copy of random strings** (bonus).
+4. **Replication part:** perplexity + an LM-harness subset (e.g. HellaSwag, ARC-Easy, PIQA).
 
-| Item | Setting |
-|---|---|
-| Model and tool | Llama-3.1-8B + kvpress SnapKV, `window_size` 8, pinned version |
-| Items | RULERv2 and MRCR up to `32K`; evidence positions from the official generators and data fields |
-| Factors | Out-of-window budget `64 / 256 / 1024 / uncompressed` × length `2K / 8K / 32K` × distance `64 / 320` |
-| Key change | A press subclass that randomly forces evidence to be kept or evicted, plus a twin document with the evidence replaced by unrelated text |
-| Two main questions | With evidence present, does compression induce fabrication? With evidence gone, does leftover cache make fabrication more likely than having no evidence at all? |
-| Samples and compute | 400 item groups, ~170M tokens; at an assumed 1–2K tokens/s, about 24–48 GPU hours |
-| HalluKV replication | Llama-3-8B, MultiNews 100 documents × uncompressed, SnapKV@64, SnapKV@1024 = 300 outputs; human-label 60 for calibration. Verify direction and sentence-level accumulation only; don't chase 3.36× |
+How to read the results:
+- ① drops, ② doesn't → evidence that the middle-layer notes lack the upper layers' second pass.
+- A3 (CLA) doesn't drop on ① → rules out "just less cache."
+- Both drop, or neither drops → the prediction is refuted; it still goes into the report.
 
-HalluKV's code is not in the HeadKV repo, so its mitigation method is a bonus only. The press subclass comes first because without controlling evidence keep/evict, compression may simply delete the distractor, and a drop in hallucination would not mean safer.
+These are predictions to test, not conclusions. In order ②, the model might also write "A=5" backwards at the B=5 line, so ② may not hold up completely.
 
-### Track C — small-model ablation and interpretability (exploratory; default course direction)
+## Interpretability
 
-The only place CED and FP4 can really be switched on and off, since every configuration is retrained. Results only show that a mechanism can produce a pattern.
+Write predictions on the original model first, then run the conversions; afterwards, explain how the converted model compensates.
 
-| Item | Setting |
-|---|---|
-| Implementation | Rewrite on nanoGPT, ~300–400 lines, ~17M parameters. Drop MoE, Engram, DSpark; no separate indexer |
-| Data | BABILong official training set qa1–qa5 at `1K / 2K`. No-answer version removes the supporting facts |
-| Ablation | KV structure `per-layer / CED shared` × precision `no quantization / FP4 QAT` × 6 seeds = 24 runs |
-| Compute | Length ≤2K, ~300M tokens per run, est. 2.5–6.2 hours each, 60–150 GPU hours total. Measure in week 1 |
-| Fairness | Match parameters and compute; report both same-steps and same-loss comparisons |
-| Quantization comparison | Fork from one parent: one branch post-hoc quantized, one QAT fine-tuned; measure how much training adaptation blocks the damage |
-| Metric names | False-presence errors, misattribution and copy errors. Not "hallucination rate": a toy model has no world knowledge to fabricate |
-| Interpretability | Memory heatmap: reconstruct the source from shared memory. Memory surgery: replace a memory segment and check whether the answer changes. Plot attention trajectories to the evidence |
+**Pre-registered predictions** (done before the conversions, committed to [`predictions/`](../predictions/) with a date):
+- On A0, use probing / logit lens to find the layer from which the value "5" becomes readable at the A=B position in order ①.
+- If it only appears after layer 16 → predict A2 drops on ①. If it appears before layer 24, the bonus "split at 24" group should not drop.
 
-### Optional — real-weight replay switch (main tracks don't depend on it)
+**Post-hoc explanation:**
+- Activation patching: swap activations between A0 and A2 to locate which layers do the two hops after conversion.
+- Attention analysis: check whether A2 moves the compositional reasoning to the question position.
 
-SGLang has `--no-enable-decoder-swa-bounded-replay`, so the same 1017 weights can be compared with replay on and off. The strongest figure we could have; Cooper leads. Needs the instructor to route Empire AI 8×H200, about $2/hour, 40 node-hours ≈ $80. The H200 rate is not listed separately; this uses the Alpha rate. SGLang's 1017 config on H200 is not verified (only the base Flash is); if we fall back, label the checkpoint change.
+Main figure: readability of the value "5" at each layer, layer on the x-axis, a vertical line at the split point.
 
-## Six-week schedule (three-person version; re-plan for two)
+## Roles
 
-Cooper leaves New York the night of 12/13, so the plan targets submission before 12/12. Adjust once the course deadline is known.
+Split into a training line and an evaluation line that hand off only through checkpoint paths, so they run in parallel. Suggestion: Emily takes training, since the original plan was Emily's training plan and Emily knows the lab machine better. The two can swap.
 
-| Week | Everyone | Cooper | Track B | Emily |
-|---|---|---|---|---|
-| 11/2–11/8 | Ask instructor, file HPC request, confirm roles | Get MRCR and RULERv2 running, ~$3 API pilot, link Console org | Secure GPU, run kvpress on 1 sample | Measure 3060 speed, build baseline |
-| 11/9–11/15 | 11/14 freeze rules and pre-register; 11/15 decide on optional track | Estimate sample size and noise from the pilot | Write press subclass and twin documents | Confirm the model can learn "not in the document" |
-| 11/16–11/22 | Weekly progress check | Track A main runs | Track B main runs | Pass the gate by 11/22, then launch all runs |
-| 11/23–11/29 | Thanksgiving week, adjust individually | `high` setting and Opus 5.5 reference line | Wrap up Track B, HalluKV replication | Continue training |
-| 11/30–12/6 | 12/4 freeze analysis, finish human audit | Overall statistics and run-boundary table | Replication report and judge calibration | Heatmaps and memory surgery |
-| 12/7–12/13 | 12/9 first draft, submit before 12/12, make slides | Integrate paper, release harness | Write Track B section | Write Track C section |
-
-## Gates and stop-losses
-
-The full design exceeds three people × six weeks by roughly 1.3–1.8× (reviewer's rough estimate), so the core was set as shared harness + Track A + Track B, with Track C and the optional track as bonuses. **With two people this needs re-deciding.**
-
-| When | Check | If it fails |
-|---|---|---|
-| 11/8 | Track B has a ≥24 GB GPU | Try 1 sample on Cooper's Mac, then consider a short rental. Don't run a quantized version on the 3060: it doesn't fit and adds a confound |
-| Pilot | Hallucination rate at 128K is not at the floor | Switch once to 8-needle or a harder RULERv2 bin. If still at the floor, make misattribution and accuracy the primary endpoint and pre-register that |
-| Pilot | Repeated identical requests are stable enough | Drop logprob analysis; use only the five-category results |
-| Pilot | 1M requests don't time out | Lower the cap to the longest length that runs; don't extrapolate |
-| Pilot | The second call on the same context really hits the cache | Keep only the `none` main experiment and fewer repeated settings; otherwise budget roughly doubles |
-| 11/15 | Written PI consent | Cancel the optional track; stop waiting |
-| 11/22 | Small model learns the task; none of the three outcomes at floor or ceiling | Shrink Track C to the CED factor only, or turn it into an interpretability report |
-| 11/29 | Optional track's short prompts match the official API | Fall back to the base model and label it, or cancel |
-| Any time | DeepSeek spend reaches $40 | No new experiments; finish running ones; cut the longest bins first |
-| 12/4 | Analysis freeze | Mark unfinished cells missing; don't change the claim wording |
-
-- **Floor for an A (three-person version):** shared harness, Track A and Track B each with pre-registered conclusions; HalluKV direction replicated; human audit passed.
-- **Stretch: submission.** ARR deadline listed as 2027-01-04, stretch goal only. Submission would also need a second model family and a real-task check. Without real-weight experiments, a workshop is more realistic.
-
-## Budget (estimates)
-
-| Item | Estimate | Paid by | Notes |
+| Line | Suggested owner | Work | Deliverables |
 |---|---|---|---|
-| DeepSeek API | $30–40 | Team | Off-peak only: avoid 20:00–23:00 and 01:00–05:00 US Eastern. Repeated calls on one context use the cache |
-| HalluKV judge | ~$10 | Team | Cheap model judges everything; human spot checks calibrate |
-| Opus 5.5 reference line | ~$50 | Cooper's Max credit | Credit expires monthly; Cooper's subscription must not lapse before the runs |
-| RTX 3060, Mac | $0 | Own | Confirm the 3060 can be used continuously; ask Cooper before heavy jobs on the Mac |
-| Insomnia | $0 | University | Instructor applies for a teaching account; GPU access unconfirmed |
-| 48 GB GPU short rental | $25–40 | Team, fallback | Only if university GPUs fall through; price unverified |
-| Empire AI | ~$80 | PI, optional | Billed to the PI; needs written confirmation first |
+| Training | Emily | WSL2 / Linux environment, LCKV code, A1–A3 conversion and continued training, 135M throughput smoke test | Checkpoints for each group, training curves |
+| Evaluation | Yihan | Synthetic task generators, A0 ceiling check, evaluation of all groups, perplexity / LM-harness | Results tables and main figure |
+| Interpretability | Yihan leads, Emily helps | Pre-registered probing predictions, activation patching, attention analysis | Prediction record, layer-wise figures |
+| Report | Both | Each writes methods and results for their own line; introduction and discussion together | Final report, one-pager |
 
-Azure's $100 student credit is not counted: it can't be used on Marketplace, and OpenRouter has no Azure endpoint for 1017. Third-party hosts are replication side evidence only, because their serving configs are not visible.
+In week 1 the evaluation line gets the full pipeline working on A0 without waiting for training. Sync at least once a week and use the gates below to decide whether to move on.
+
+## Timeline and gates
+
+Four weeks; each week ends with a gate that must pass before the next stage. Compress the whole schedule once the deadline on Ed is confirmed.
+
+| Week | Training line | Evaluation / interpretability line |
+|---|---|---|
+| **1 · Environment and ceiling check** | Get LCKV running on WSL2 / Linux; smoke-test on 135M and measure tokens/s | Write the synthetic task generators; A0 ceiling check; pre-registered probing, predictions written down |
+| **Gate 1 (the critical one):** does the original get near-perfect two-hop? Does the environment work? | | If not → shorten lengths, or fine-tune all groups on the task first; if the environment is still stuck → move to a cloud GPU |
+| **2 · Conversion and continued training** | A1–A3 continued training: same data, same steps, LM loss, sequence length covers test lengths | Run A0 perplexity / LM-harness baselines; hook up A1's early checkpoints |
+| **Gate 2:** is A2's and A3's perplexity close to A1's? | | If not → add a step of training and re-evaluate; never draw conclusions from undertrained models |
+| **3 · Evaluation and interpretability** | (support) | All groups: single-needle retrieval + both two-hop orders at 1K / 2K / 4K. Interpretability: activation patching, attention analysis; bonus groups if there is room |
+| **Gate 3:** are the core results complete? | | If not → cut scope in the order under [Risks](#risks-and-cut-order); A0–A3 and both orders are always kept |
+| **4 · Report and figures** | Each person writes methods and results for their line; introduction and discussion together | Main figures: two-hop accuracy × length × group; readability of "5" at each layer |
+
+Gate 1 matters most: if the original model can't do two-hop, there is nothing to lose and every later comparison is meaningless.
+
+## Compute and environment
+
+Base model SmolLM2-360M, because the LCKV code supports only the Llama architecture (Qwen3 won't work), and a 3060 12 GB should fit full-parameter training.
+
+- **Model:** the [official config](https://huggingface.co/HuggingFaceTB/SmolLM2-360M/raw/main/config.json) is Llama architecture, 32 layers, 15 attention heads / 5 KV heads, 8192 context, vocabulary 49152. The usable context may be shorter; the ceiling check decides.
+- **Memory:** bf16 + gradient checkpointing, batch 1 + gradient accumulation. Expected to fit; not measured yet.
+- **Speed:** smoke-test on SmolLM2-135M first, measure tokens/s, then set the training budget per group. Rough guess: tens of millions of tokens per group take a few hours. Estimate only.
+- **Environment:** LCKV needs flash-attn and nvcc, and the lab machine runs Windows. Use WSL2 or Linux; if it still doesn't work by the end of week 1, rent a cloud GPU.
+- **Tracking:** this private GitHub repo + wandb, as in the original plan.
+
+## Risks and cut order
+
+When short on time, cut in this order: 8K length → copy task → second seed → split points 8 / 24 → activation patching. A0–A3, both two-hop orders and the pre-registered probing are always kept.
+
+| Risk | Response |
+|---|---|
+| The original can't do two-hop, so there is nothing to lose | Shorten lengths, or fine-tune all groups on the task with the same data first |
+| Continued training isn't enough and every converted group breaks | Watch the loss curves; A2's perplexity should be close to A1's; if not, add a step of training |
+| flash-attn won't install on Windows | WSL2; still stuck at the end of week 1 → cloud GPU |
+| 360M training is too slow | Fewer tokens per group, or run the full set on 135M first |
+
+Responses to the teammate's three objections:
+- **Attribution:** the only variable is how KV is shared; A1 rules out extra training, A3 rules out less cache.
+- **Null results:** difficulty is adjustable; the two orders make different predictions; no drop is itself a finding.
+- **External dependencies:** everything is local, no APIs.
 
 ## Open questions
 
-**For the instructor (this week)**
-- Final deadline, proposal and presentation dates
-- Whether evaluation, replication and interpretability can be combined into one project
-- Whether we can get Insomnia teaching accounts
-- Whether they can help with, or introduce a PI for, Empire AI
-- The course's rules on AI-tool use and disclosure
+The deadline and the one-pager format are not confirmed; they decide whether the four-week plan gets compressed.
 
-**For the team (new, 2026-11-05)**
-- With two people, what is the core: shared harness + Track A + Track C? Or does someone pick up Track B?
-- New cross-check pairing
+- [ ] Read Nick Deas's 11/3 Ed post [Final Project One Pager Details](https://edstem.org/us/courses/106696/discussion/8477484); confirm the deadline and format
+- [ ] Confirm roles: who takes training, who takes evaluation
+- [ ] Confirm whether the lab 3060 can run WSL2 + flash-attn, or set a cloud GPU budget
+- [ ] Confirm the teammate agrees to drop the DeepSeek API direction and make nanoGPT from-scratch training a bonus
 
-## Paper structure
+## References
 
-Introduction and related work by everyone; methods cover the shared rules; results in one section per track, written by its owner; Cooper integrates the discussion. Every citation checked by hand.
+- [Wu, Wu & Tu, A Systematic Study of Cross-Layer KV Sharing for Efficient LLM Inference (NAACL 2025)](https://arxiv.org/abs/2410.14442)
+- [whyNLP/LCKV code](https://github.com/whyNLP/LCKV)
+- [SmolLM2-360M official config](https://huggingface.co/HuggingFaceTB/SmolLM2-360M/raw/main/config.json)
+- [ECHO-LLaMA (arXiv 2505.17331), converting LLaMA to cross-layer shared KV](https://arxiv.org/abs/2505.17331)
+- [DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression (arXiv 2609.19969)](https://arxiv.org/abs/2609.19969)
 
-## Main sources
-
-- [HalluKV](https://aclanthology.org/2026.acl-long.1542/)
-- [V4.1 technical report](https://arxiv.org/abs/2609.19969)
-- [1017 model page](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017)
-- [YOCO](https://arxiv.org/abs/2405.05254)
-- [OpenAI MRCR](https://huggingface.co/datasets/openai/mrcr)
-- [RULERv2](https://nvidia-nemo.github.io/Skills/evaluation/long-context)
-- [LongBench v2](https://arxiv.org/abs/2412.15204)
-- [NoLiMa](https://arxiv.org/abs/2502.05167)
-- [BABILong](https://arxiv.org/abs/2406.10149)
-- [MMNeedle](https://arxiv.org/abs/2406.11230)
-- [SWE-Bench Pro](https://arxiv.org/abs/2509.16941)
-- [kvpress](https://github.com/NVIDIA/kvpress)
-- [SGLang](https://github.com/sgl-project/sglang)
-- [DeepSeek pricing](https://api-docs.deepseek.com/quick_start/pricing)
-- [Empire AI](https://www.cuit.columbia.edu/empire-ai)
-- [CUIT HPC](https://www.cuit.columbia.edu/hpc)
-- [Max API credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
+Related work also includes YOCO (NeurIPS 2024) and SwiftKV; add formal citations when writing the report.

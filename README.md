@@ -1,35 +1,56 @@
-# Does KV-cache compression make long-context models hallucinate more?
+# What does cross-layer KV sharing lose?
 
-BC3705 NLP mini final project.
+BC3705 NLP final project. Two-person team.
 
-Long-context models save memory by compressing the KV cache, the stored "memory" a model keeps after reading the context and then looks up again for every new token. We test whether these savings make a model more likely to make up answers, and at what context length the problems start.
+We take one base model, SmolLM2-360M, and convert it into several cross-layer KV-sharing architectures. Every variant gets the same continued training (same data, same steps, same seed). Then we compare what each one loses on long-context retrieval and two-hop reasoning, and use interpretability tools to explain why.
 
-- **Real model:** DeepSeek-V4.1-Flash-1017. Its weights are 510 GB, too big for us to run, so we measure it through the official API.
-- **Controlled compression:** we sweep compression settings on Llama-3.1-8B (kvpress) and on small models we train ourselves (nanoGPT).
+**Course category:** a scaled-down replication of a NAACL 2025 paper, extended to retrieval and interpretability. The anchor paper is Wu, Wu & Tu, [A Systematic Study of Cross-Layer KV Sharing for Efficient LLM Inference](https://arxiv.org/abs/2410.14442), with code at [whyNLP/LCKV](https://github.com/whyNLP/LCKV).
 
-> **Status (2026-11-05):** this is a plan. No experiments have run, and every cost, runtime and sample size below is an estimate. The team is now two people, so Track B has no owner and the scope still has to be re-decided. The full plan and its open questions are in [docs/plan.md](docs/plan.md).
+> **Status (2026-11-05):** plan only, nothing has run. The deadline and the one-pager format are not confirmed yet, and roles are only suggested. The full plan, with its gates and open questions, is in [docs/plan.md](docs/plan.md).
 
-## Tracks
+## The idea in one picture
 
-| Track | Folder | Owner | What it does |
-|---|---|---|---|
-| Shared | [`shared/`](shared/) | Cooper | Scoring rules and evaluation harness used by every track |
-| A | [`track-a/`](track-a/) | Cooper | Evaluate 1017 through the DeepSeek API, plus a Claude Opus 5.5 reference line |
-| B | [`track-b/`](track-b/) | _unassigned_ | Compression budget × length sweep on Llama-3.1-8B with kvpress; scaled-down HalluKV replication |
-| C | [`track-c/`](track-c/) | Emily | nanoGPT ablation of shared KV (CED) × FP4 QAT; interpretability |
-| Optional | — | Cooper | Real-weight replay on/off A/B in SGLang, only if we get Empire AI compute |
+Think of a 32-floor office building processing one long document:
 
-The one claim no experiment here can support: **"CED or compression raised 1017's hallucination rate."** There is no uncompressed version of the same weights, and the API has no compression switch. See [docs/plan.md](docs/plan.md#what-we-can-and-cannot-claim).
+- **Original (decoder-only):** every floor reads the document itself and keeps its own notes (each layer has its own KV).
+- **YOCO / CED style:** only the bottom 16 floors read the document. The top 16 floors never see it; they can only look up the notes floor 16 hands up.
+- **What goes missing:** the top floors used to do a "second pass" over every line of the document. After the conversion that pass is gone. The question position at the end can still look things up in the top floors.
+
+**Research question:** what is missing from floor 16's notes, and which kinds of reasoning fail because of it?
+
+## Experimental groups
+
+All four required groups start from the same SmolLM2-360M checkpoint, with the same data, steps and seed.
+
+| Group | What it is | Rules out |
+|---|---|---|
+| A0 | Original, no training | Reference |
+| A1 | Original + the same continued training | "It just trained a bit longer" |
+| A2 | YOCO style: the top half sees only layer 16's KV | (main subject) |
+| A3 | CLA: adjacent layer pairs share one KV; cache is also halved | "It just has less cache" |
+
+If A3 holds up and A2 drops, the problem is "upper layers can only see the middle layer," not "less cache."
+
+## Roles (suggested; can swap)
+
+| Line | Suggested owner | Folder |
+|---|---|---|
+| Training | Emily | [`training/`](training/) |
+| Evaluation | Yihan | [`eval/`](eval/) |
+| Interpretability | Yihan, with Emily | [`interp/`](interp/), [`predictions/`](predictions/) |
+| Report | Both | — |
+
+The training and evaluation lines hand off only through checkpoint paths, so they run in parallel.
 
 ## Layout
 
 ```
-docs/plan.md      full plan: question, benchmarks, shared rules, tracks, schedule, gates, budget, open questions
-shared/           scoring spec and shared evaluation code
-track-a/          API evaluation of 1017 and the Opus 5.5 reference line
-track-b/          Llama + kvpress sweep and HalluKV replication
-track-c/          nanoGPT CED × FP4 ablation and interpretability
-results/          small summary tables and figures (raw outputs stay out of git)
+docs/plan.md     full plan: groups, training rules, tasks, predictions, interpretability, timeline and gates, compute, risks, open questions
+training/        LCKV conversion of A1–A3 and continued training
+eval/            synthetic task generators, evaluation of all groups, perplexity and LM-harness
+interp/          probing, logit lens, activation patching, attention analysis
+predictions/     dated, pre-registered predictions, committed before the conversions run
+results/         small summary tables and figures (raw outputs stay out of git)
 ```
 
 ## Setup
@@ -38,12 +59,13 @@ results/          small summary tables and figures (raw outputs stay out of git)
    ```bash
    cp .env.example .env
    ```
-2. Put your own API keys in `.env`. It is gitignored. Never commit keys.
-3. Each track folder has its own README with setup notes as code lands.
+2. Put your own keys (wandb) in `.env`. It is gitignored. Never commit keys.
+3. LCKV needs flash-attn and nvcc, so training runs on Linux or WSL2, not native Windows. Each folder's README gets setup notes as code lands.
 
 ## How we work
 
-- Work on a branch per change (`track-a/...`, `track-c/...`, `shared/...`) and open a pull request into `main`. The cross-check pairs in [docs/plan.md](docs/plan.md#team) review each other's PRs.
-- Keep large files out of git: datasets, model weights, checkpoints and raw model outputs. GitHub rejects files over 100 MB. Store them locally or on shared storage and commit a script that regenerates or downloads them.
-- Once the shared rules freeze (planned 11/14), change them only through a PR that both of us approve.
-- Claude Code users: [`CLAUDE.md`](CLAUDE.md) holds the project rules every session should follow, and `.claude/settings.json` holds shared settings. Put personal overrides in `.claude/settings.local.json`, which is gitignored.
+- Work on a branch per change (`training/...`, `eval/...`, `interp/...`) and open a pull request into `main`.
+- Sync at least once a week and check the gate in [docs/plan.md](docs/plan.md#timeline-and-gates) before moving to the next stage.
+- No checkpoints, datasets or raw outputs in git. GitHub rejects files over 100 MB. Commit the script that produces them and log runs to wandb.
+- Predictions in `predictions/` are committed before the runs they predict and never edited afterwards. Add a new dated file instead.
+- Claude Code users: [`CLAUDE.md`](CLAUDE.md) holds the rules every session should follow, and `.claude/settings.json` holds shared settings. Put personal overrides in `.claude/settings.local.json`, which is gitignored.
