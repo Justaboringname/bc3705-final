@@ -69,6 +69,7 @@ def parse_args():
     p.add_argument("--fp16-check", type=int, default=40, help="items for the fp16-vs-fp32 check (CUDA/MPS only; 0 = skip)")
     p.add_argument("--skip-before", action="store_true", help="skip the before-fine-tuning eval (not recommended)")
     p.add_argument("--eval-only", action="store_true", help="run only the before-fine-tuning eval (harness check)")
+    p.add_argument("--mps-fp32", action="store_true", help="on Apple GPUs, train in fp32 instead of bf16 autocast")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="auto", help="auto | cuda | mps | cpu")
     p.add_argument("--log-every", type=int, default=10)
@@ -129,6 +130,8 @@ def evaluate(model, tok, args, device, phase, raw_f, n_shots):
                     prefix, cand_tok, target = vt.candidate_split(tok, item)
                     r = vt.score(logits_at(model, prefix, device), cand_tok, target)
                     per_order[order].append(r["correct"])
+                    if device.type == "mps" and i % 25 == 0:
+                        torch.mps.empty_cache()
                     if raw_f:
                         raw_f.write(json.dumps({"phase": phase, **{k: item[k] for k in (
                             "seed", "order", "hop", "target_len", "test_tokens", "shot_tokens", "target")},
@@ -193,7 +196,11 @@ def train(model, tok, args, device):
     noise_tokens = vt.n_tokens(tok, vt.NOISE + " ")
     use_amp = device.type == "cuda"
     scaler = torch.amp.GradScaler("cuda") if use_amp else None
-    if device.type == "cuda":
+    # On Apple GPUs (MPS), variable-length sequences make the caching allocator grow until the Mac
+    # swaps (measured: ~350 tok/s). Gradient checkpointing + bf16 autocast + emptying the cache each
+    # step keeps peak memory near 11 GB at ~1.7k tok/s for SmolLM2-360M on an M5 Max.
+    mps_bf16 = device.type == "mps" and not args.mps_fp32
+    if device.type in ("cuda", "mps"):
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model.config.use_cache = False
     model.train()
@@ -214,6 +221,10 @@ def train(model, tok, args, device):
                 with torch.autocast(device_type="cuda", dtype=torch.float16):
                     loss = model(input_ids=ids_t, labels=lab_t).loss / args.grad_accum
                 scaler.scale(loss).backward()
+            elif mps_bf16:
+                with torch.autocast(device_type="mps", dtype=torch.bfloat16):
+                    loss = model(input_ids=ids_t, labels=lab_t).loss / args.grad_accum
+                loss.backward()
             else:
                 loss = model(input_ids=ids_t, labels=lab_t).loss / args.grad_accum
                 loss.backward()
@@ -228,6 +239,8 @@ def train(model, tok, args, device):
         else:
             opt.step()
         opt.zero_grad(set_to_none=True)
+        if device.type == "mps":
+            torch.mps.empty_cache()
         step += 1
         since_log += 1
         if step % args.log_every == 0 or step == 1:
@@ -238,8 +251,10 @@ def train(model, tok, args, device):
             loss_acc, since_log = 0.0, 0
     el = time.time() - t0
     model.config.use_cache = True
-    if device.type == "cuda":
+    if device.type in ("cuda", "mps"):
         model.gradient_checkpointing_disable()
+    if device.type == "mps":
+        torch.mps.empty_cache()
     return {"steps": step, "tokens": tokens, "seconds": el, "tokens_per_s": tokens / el if el else 0.0, "log": log}
 
 
