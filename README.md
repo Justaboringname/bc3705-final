@@ -6,7 +6,7 @@ We take one base model, SmolLM2-360M, and convert it into several cross-layer KV
 
 **Course category:** a scaled-down replication of a NAACL 2025 paper, extended to retrieval and interpretability. The anchor paper is Wu, Wu & Tu, [A Systematic Study of Cross-Layer KV Sharing for Efficient LLM Inference](https://arxiv.org/abs/2410.14442), with code at [whyNLP/LCKV](https://github.com/whyNLP/LCKV).
 
-> **Status (2026-11-05):** plan only, nothing has run. The deadline and the one-pager format are not confirmed yet, and roles are only suggested. The full plan, with its gates and open questions, is in [docs/plan.md](docs/plan.md).
+> **Status (2026-11-05): gate 1 did not pass.** The original SmolLM2-360M gets only 0.3–0.4 on two-hop (chance 0.25), and order ① is not better than order ② ([results](results/2026-11-05-gate1.md)). The direction must be decided by 11/7 for the 11/9 proposal: fine-tune every group on the task first ([smoke test script](training/task_finetune_test.py)), or fall back to the default project with a cross-lingual extension. Roles are still only suggested. The original plan is in [docs/plan.md](docs/plan.md).
 
 ## The idea in one picture
 

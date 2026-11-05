@@ -15,4 +15,9 @@ Deliverables: results tables and the main figure (two-hop accuracy × length × 
 
 ## Code
 
-_Not written yet._
+- [`vartrack.py`](vartrack.py): two-hop variable-tracking generator and scorer.
+  - The 4 candidate values always have distinct first digits.
+  - Scoring reads the first token where the candidates diverge. SmolLM2 tokenizes " 12345" as " " + one token per digit, so this is the first digit.
+  - Order ① / ② items are paired: same names, values and positions.
+  - `target_len` excludes in-context examples.
+- Used by [`../training/task_finetune_test.py`](../training/task_finetune_test.py), which also has an `--eval-only` mode for harness checks.

@@ -1,0 +1,115 @@
+{
+  "args": {
+    "model": "HuggingFaceTB/SmolLM2-360M",
+    "train_lengths": "256,512",
+    "eval_lengths": "256,512",
+    "max_minutes": 20.0,
+    "max_steps": 0,
+    "lr": 5e-05,
+    "warmup": 30,
+    "grad_accum": 8,
+    "two_hop_frac": 0.7,
+    "n_eval": 60,
+    "n_eval_onehop": 60,
+    "eval_shots": 1,
+    "eval_dtype": "fp32",
+    "fp16_check": 20,
+    "skip_before": false,
+    "eval_only": true,
+    "seed": 0,
+    "device": "auto",
+    "log_every": 10,
+    "tag": "harness-check-360m",
+    "out_dir": "(local scratch dir)",
+    "save_dir": ""
+  },
+  "device": "mps",
+  "fp16_check": {
+    "items": 20,
+    "length": 512,
+    "same_prediction": 1.0,
+    "acc_fp32": 0.65,
+    "acc_fp16": 0.65,
+    "items_with_nonfinite_fp16_logits": 0,
+    "max_abs_logprob_gap": 0.03262948989868164
+  },
+  "before": {
+    "cells": {
+      "hop2_order1_len256": {
+        "n": 60,
+        "acc": 0.4666666666666667,
+        "lo": 0.34627701540988,
+        "hi": 0.5910679132886489
+      },
+      "hop2_order2_len256": {
+        "n": 60,
+        "acc": 0.4666666666666667,
+        "lo": 0.34627701540988,
+        "hi": 0.5910679132886489
+      },
+      "hop2_order1_len512": {
+        "n": 60,
+        "acc": 0.36666666666666664,
+        "lo": 0.2562073884620827,
+        "hi": 0.4931723263320327
+      },
+      "hop2_order2_len512": {
+        "n": 60,
+        "acc": 0.6166666666666667,
+        "lo": 0.4901736454040315,
+        "hi": 0.7291191041511176
+      },
+      "hop1_order1_len256": {
+        "n": 60,
+        "acc": 0.85,
+        "lo": 0.7388517410884038,
+        "hi": 0.9190265075770431
+      },
+      "hop1_order2_len256": {
+        "n": 60,
+        "acc": 0.95,
+        "lo": 0.8629926537490016,
+        "hi": 0.9828508088208587
+      },
+      "hop1_order1_len512": {
+        "n": 60,
+        "acc": 0.8666666666666667,
+        "lo": 0.7583460540992789,
+        "hi": 0.9308597302169036
+      },
+      "hop1_order2_len512": {
+        "n": 60,
+        "acc": 0.9666666666666667,
+        "lo": 0.8863601247107462,
+        "hi": 0.9908108735098498
+      }
+    },
+    "order1_minus_order2": {
+      "hop2_len256": {
+        "n": 60,
+        "diff": 0.0,
+        "lo": -0.154513268952818,
+        "hi": 0.154513268952818
+      },
+      "hop2_len512": {
+        "n": 60,
+        "diff": -0.25,
+        "lo": -0.4219640614142359,
+        "hi": -0.0780359385857641
+      },
+      "hop1_len256": {
+        "n": 60,
+        "diff": -0.1,
+        "lo": -0.21122614008086465,
+        "hi": 0.011226140080864658
+      },
+      "hop1_len512": {
+        "n": 60,
+        "diff": -0.1,
+        "lo": -0.20099930077511496,
+        "hi": 0.0009993007751149668
+      }
+    }
+  },
+  "note": "Harness check on Yihan's Mac (MPS), before any fine-tuning. Command: python training/task_finetune_test.py --model HuggingFaceTB/SmolLM2-360M --eval-only --eval-lengths 256,512 --train-lengths 256,512 --n-eval 60 --n-eval-onehop 60 --fp16-check 20"
+}

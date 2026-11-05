@@ -2,7 +2,7 @@
 
 _Written 2026-11-05 by Yihan Zhu. Supersedes the 2026-11-01 plan (the DeepSeek API / three-track version), which is kept in git history._
 
-> **Status:** plan only; nothing has run. The deadline and one-pager format are not confirmed, and they decide whether the four-week schedule below gets compressed. See [Open questions](#open-questions).
+> **Status (updated 2026-11-05):** **gate 1 did not pass** — the original SmolLM2-360M gets 0.3–0.4 on two-hop (chance 0.25) and order ① is not better than order ②, so the core prediction below has no basis on the original model. See [results/2026-11-05-gate1.md](../results/2026-11-05-gate1.md). The proposal is due 2026-11-09; the direction (fine-tune every group on the task first, or fall back to the default project with a cross-lingual extension) must be decided by 2026-11-07. The rest of this document is the plan as written before gate 1 and has not been revised.
 
 ## One-line plan
 
@@ -147,7 +147,8 @@ Responses to the teammate's three objections:
 
 The deadline and the one-pager format are not confirmed; they decide whether the four-week plan gets compressed.
 
-- [ ] Read Nick Deas's 11/3 Ed post [Final Project One Pager Details](https://edstem.org/us/courses/106696/discussion/8477484); confirm the deadline and format
+- [ ] Read Nick Deas's 11/3 Ed post [Final Project One Pager Details](https://edstem.org/us/courses/106696/discussion/8477484); confirm the deadline and format (update 2026-11-05: proposal due 2026-11-09; final deadline still to confirm)
+- [ ] Decide the direction after gate 1 failed, by 2026-11-07 (see [results/2026-11-05-gate1.md](../results/2026-11-05-gate1.md#next-step))
 - [ ] Confirm roles: who takes training, who takes evaluation
 - [ ] Confirm whether the lab 3060 can run WSL2 + flash-attn, or set a cloud GPU budget
 - [ ] Confirm the teammate agrees to drop the DeepSeek API direction and make nanoGPT from-scratch training a bonus

@@ -4,6 +4,8 @@ _Last updated: 2026-11-05_
 
 Project rules for anyone working in this repo with Claude Code. Read [README.md](README.md) for the overview and [docs/plan.md](docs/plan.md) for the full design.
 
+**Current status (2026-11-05):** gate 1 failed (A0 two-hop 0.3–0.4, order ① not better than ②; see `results/2026-11-05-gate1.md`). The direction is being re-decided by 11/7. Don't build A1–A3 training until it is.
+
 ## What the project is
 
 BC3705 NLP final project, two people: Yihan and Emily. We convert SmolLM2-360M into cross-layer KV-sharing variants (A2: YOCO style, the top 16 layers see only layer 16's KV; A3: CLA, adjacent layers share KV), continue-train all of them identically, and measure what they lose on long-context retrieval and two-hop reasoning compared with the original (A0) and the original plus the same training (A1). Interpretability explains why. Anchor paper: Wu, Wu & Tu, NAACL 2025 (arXiv 2410.14442), code whyNLP/LCKV.
@@ -28,4 +30,5 @@ BC3705 NLP final project, two people: Yihan and Emily. We convert SmolLM2-360M i
 
 - Python, Llama-architecture code (LCKV supports Llama only). Pin versions of transformers, flash-attn and lm-eval in requirements files.
 - Every run writes its config (group, `layer_types`, data, steps, seed, sequence length) and logs to wandb, so any number in the report traces back to a run.
+- Variable-tracking items come from `eval/vartrack.py`: candidates must have distinct first digits, scoring reads the first token where candidates diverge (SmolLM2 splits " 12345" into " " + digits), and `target_len` excludes in-context examples.
 - Branch per change, PR into `main`.
