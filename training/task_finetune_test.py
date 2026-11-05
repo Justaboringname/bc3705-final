@@ -16,8 +16,10 @@ What the script does:
    its one-hop scores dropped).
 3. Fine-tunes with fp32 master weights + fp16 autocast + GradScaler on CUDA, stopping on a
    wall-clock limit, and logs tokens/s.
-4. Evaluates AFTER fine-tuning and reports, per length: two-hop and one-hop accuracy for both
-   orders with 95% intervals, and the paired order-1 minus order-2 difference.
+4. Evaluates AFTER fine-tuning twice: zero-shot (same format as training and within the training
+   lengths; the 80% gate uses this one) and with the same in-context example as the
+   before-eval (like-for-like comparison). Reports, per length: two-hop and one-hop accuracy for
+   both orders with 95% intervals, and the paired order-1 minus order-2 difference.
 
 Training lengths must cover the evaluation lengths (plan rule 2); the script refuses otherwise.
 Use --model to run the same test on converted checkpoints (A2, A3) later.
@@ -110,7 +112,7 @@ def eval_seed(hop, length, i):
     return EVAL_SEED_BASE + (hop * 100_000 + length) * 10_000 + i
 
 
-def evaluate(model, tok, args, device, phase, raw_f):
+def evaluate(model, tok, args, device, phase, raw_f, n_shots):
     """Score every eval cell. Same seeds before and after fine-tuning, so the items are identical."""
     model.eval()
     lengths = [int(x) for x in args.eval_lengths.split(",")]
@@ -121,7 +123,7 @@ def evaluate(model, tok, args, device, phase, raw_f):
             per_order = {1: [], 2: []}
             for i in range(n_pairs):
                 seed = eval_seed(hop, L, i)
-                pair = vt.make_pair(tok, seed, hop, L, n_shots=args.eval_shots)
+                pair = vt.make_pair(tok, seed, hop, L, n_shots=n_shots)
                 for order in (1, 2):
                     item = pair[order]
                     prefix, cand_tok, target = vt.candidate_split(tok, item)
@@ -266,15 +268,15 @@ def main():
 
         eval_dtype = DTYPES[args.eval_dtype]
 
-        def run_eval(phase):
+        def run_eval(phase, n_shots):
             if eval_dtype == torch.float32 or device.type != "cuda":
-                return evaluate(model, tok, args, device, phase, raw_f)
+                return evaluate(model, tok, args, device, phase, raw_f, n_shots)
             with torch.autocast(device_type="cuda", dtype=eval_dtype):
-                return evaluate(model, tok, args, device, phase, raw_f)
+                return evaluate(model, tok, args, device, phase, raw_f, n_shots)
 
         if not args.skip_before:
-            summary["before"] = run_eval("before")
-            print_table(summary["before"], eval_L, "Before fine-tuning")
+            summary["before"] = run_eval("before", args.eval_shots)
+            print_table(summary["before"], eval_L, f"Before fine-tuning ({args.eval_shots}-shot)")
             short = min(eval_L)
             one = [summary["before"]["cells"][f"hop1_order{o}_len{short}"]["acc"] for o in (1, 2)]
             print(f"\nSanity: one-hop at {short} tokens before fine-tuning = {one[0]:.2f} (order 1), {one[1]:.2f} (order 2). "
@@ -292,13 +294,19 @@ def main():
         print(f"\ntrained {t['steps']} steps, {t['tokens']:,} tokens in {t['seconds'] / 60:.1f} min "
               f"({t['tokens_per_s']:,.0f} tok/s)")
 
-        summary["after"] = run_eval("after")
-        print_table(summary["after"], eval_L, "After fine-tuning")
+        # Zero-shot matches the training format and stays within the training lengths: the gate uses it.
+        summary["after_0shot"] = run_eval("after_0shot", 0)
+        print_table(summary["after_0shot"], eval_L, "After fine-tuning (0-shot, same format as training; gate uses this)")
+        if args.eval_shots:
+            # Same prompts as the before-eval, for a like-for-like comparison. These prompts are longer
+            # than the training items (the example adds ~170 tokens) and have a shape never trained on.
+            summary["after"] = run_eval("after", args.eval_shots)
+            print_table(summary["after"], eval_L, f"After fine-tuning ({args.eval_shots}-shot, comparable to the before table)")
 
-    c, d = summary["after"]["cells"], summary["after"]["order1_minus_order2"]
+    c, d = summary["after_0shot"]["cells"], summary["after_0shot"]["order1_minus_order2"]
     gate = all(c[f"hop2_order1_len{L}"]["acc"] >= 0.8 for L in eval_L)
     summary["gate_order1_two_hop_ge_0.8_all_lengths"] = gate
-    print(f"\nGate (order-1 two-hop >= 0.80 at every eval length): {'PASS' if gate else 'FAIL'}")
+    print(f"\nGate (0-shot order-1 two-hop >= 0.80 at every eval length): {'PASS' if gate else 'FAIL'}")
     print("Order 1 easier than order 2 (paired CI above 0) at: "
           + (", ".join(str(L) for L in eval_L if d[f"hop2_len{L}"]["lo"] > 0) or "no length"))
 

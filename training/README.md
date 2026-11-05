@@ -12,7 +12,11 @@ It runs, in order:
 1. An fp16-vs-fp32 check on a few items. Gate-1 v2 used fp16 on a T4.
 2. Before-fine-tuning eval. Watch the printed **Sanity** line: one-hop at the shortest length should be about 0.85–0.95. If it's near 0.25, stop and check the harness.
 3. Task fine-tuning, stopped at `--max-minutes`, with tokens/s logged. The loss is on the answer only. This is the task fine-tuning stage, not the conversion stage.
-4. After-fine-tuning eval on the same items, then a gate line (order ① two-hop ≥ 0.80 at every length) and the paired ① − ② difference per length.
+4. Two after-fine-tuning evals on the same items:
+   - 0-shot. This matches the training format and stays within the training lengths, and the gate line (order ① two-hop ≥ 0.80 at every length) uses it.
+   - 1-shot. This compares like-for-like with the before table.
+
+   Both evals also print the paired ① − ② difference per length.
 
 Outputs: `results/<tag>-summary.json` (small, OK to commit) and `results/raw/<tag>-items.jsonl` (per-item records, gitignored).
 
@@ -29,7 +33,13 @@ token = userdata.get("GH_TOKEN")
 !python training/task_finetune_test.py --model HuggingFaceTB/SmolLM2-360M --max-minutes 20
 ```
 
-Expect roughly 35–45 minutes in total: two evals plus 20 minutes of training. This is an estimate and hasn't been measured on a T4. To save time, add `--n-eval 100`. That widens each two-hop interval to about ±0.09.
+**Do a dry run first.** The CUDA path (fp16 autocast, GradScaler, gradient checkpointing) has only been read through, never run, so start with a ~5-minute run to catch bugs:
+
+```python
+!python training/task_finetune_test.py --max-minutes 1 --n-eval 20 --n-eval-onehop 10 --tag dryrun
+```
+
+The full run has three evals plus 20 minutes of training. A rough guess is 45–55 minutes, not measured on a T4. To save time, add `--n-eval 100`. That widens each two-hop interval to about ±0.09.
 
 Useful flags: `--eval-only` (harness check, no training), `--eval-dtype fp16` (faster eval), `--save-dir ckpt/` (keep the fine-tuned model), `--model <path>` (run the same test on an A2/A3 checkpoint later).
 
