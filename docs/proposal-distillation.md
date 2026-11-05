@@ -70,7 +70,8 @@ Training: LoRA (rank 64, all linear layers), bf16, gradient checkpointing, loss 
 ## Evaluation
 
 - **Benchmarks:** MATH-500 (all 500, long reasoning) and GSM8K (500 drawn from the 1,319 test problems, short reasoning).
-- **Generation:** vLLM, temperature 0.6, top-p 0.95, up to 8,192 new tokens, one sample per problem (pass@1). B0 gets a 4-shot prompt in the same answer format; trained groups are zero-shot with the training template.
+- **Generation:** vLLM, temperature 0.6, top-p 0.95, up to 8,192 new tokens, one sample per problem (pass@1). B0 gets a 4-shot prompt in the same answer format; trained groups are zero-shot with the training template. Ref (thinking mode) often runs longer on MATH, so it gets up to 32,768 tokens; if that doesn't fit, its score is reported as capped.
+- **Same setup for every point:** every checkpoint is evaluated on the same GPU type and dtype. A T4 has no bf16, so it would run Qwen3-4B in fp16. Week 1 compares fp16 on a T4 with bf16 on the 3060 on about 50 problems before choosing; the SmolLM2 fp16 check does not carry over to Qwen3.
 - **Scoring:** answer equivalence with [math-verify](https://github.com/huggingface/Math-Verify), with bootstrap 95% intervals (about ±4 points at 500 problems).
 - **Style markers per output:**
   - length in tokens;
@@ -139,7 +140,7 @@ gantt
 ```
 
 Gates (each must pass before the next stage):
-1. **11/15:** the eval harness works, B0 and Ref are scored, the data is filtered and decontaminated, and both speeds are measured.
+1. **11/15:** the eval harness works, B0 and Ref are scored, the data is filtered and decontaminated, both speeds are measured, and the eval GPU/dtype is fixed.
    - If not: lower the largest N, or make Qwen3-1.7B the main student.
    - If the 3060 environment is still stuck: move training to Kaggle or a rented GPU.
 2. **11/22:** N1k beats B0 on MATH-500.
