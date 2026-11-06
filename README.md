@@ -1,71 +1,80 @@
-# What does cross-layer KV sharing lose?
+# How much can a 4B model learn from DeepSeek-V4-Pro?
 
-BC3705 NLP final project. Two-person team.
+BC3705 NLP final project. Two-person team: Yihan and Emily.
 
-We take one base model, SmolLM2-360M, and convert it into several cross-layer KV-sharing architectures. Every variant gets the same continued training (same data, same steps, same seed). Then we compare what each one loses on long-context retrieval and two-hop reasoning, and use interpretability tools to explain why.
+> **Status (2026-11-06): new direction drafted, waiting for Emily's agreement (due 11/7; proposal due 11/9).**
+> - **Start here:** the [proposal](docs/proposal-distillation.md) says what we test and why; the [experiment protocol](docs/protocol-distillation.md) says exactly how.
+> - The protocol is long (~1,280 lines). Read these first: its three-sentence summary at the top, the "Changes from proposal v2" list, and §12 (who does what in week 1).
+> - The earlier direction (cross-layer KV sharing) was dropped after its first gate failed. See [below](#earlier-direction-cross-layer-kv-sharing).
 
-**Course category:** a scaled-down replication of a NAACL 2025 paper, extended to retrieval and interpretability. The anchor paper is Wu, Wu & Tu, [A Systematic Study of Cross-Layer KV Sharing for Efficient LLM Inference](https://arxiv.org/abs/2410.14442), with code at [whyNLP/LCKV](https://github.com/whyNLP/LCKV).
+## The idea
 
-> **Status (2026-11-05): gate 1 did not pass.** The original SmolLM2-360M gets only 0.3–0.4 on two-hop (chance 0.25), and order ① is not better than order ② ([results](results/2026-11-05-gate1.md)). The direction must be decided by 11/7 for the 11/9 proposal: fine-tune every group on the task first ([smoke test script](training/task_finetune_test.py)), or fall back to the default project with a cross-lingual extension. A 20-minute task fine-tune of A0 passed the 80% gate, but both orders hit ceiling (~0.99) and order ① was never easier than order ② ([results](results/2026-11-05-finetune-test-360m-mps.md)). **Alternative direction drafted, not yet agreed:** distilling DeepSeek-V4-Pro math reasoning into Qwen3-4B-Base and measuring score vs amount of distillation ([proposal draft](docs/proposal-distillation.md), [experiment protocol](docs/protocol-distillation.md)). Roles are still only suggested. The original plan is in [docs/plan.md](docs/plan.md).
+We teach Qwen3-4B-Base with short math solutions written by DeepSeek-V4-Pro, from NVIDIA's Nemotron-SFT-Math-v4 dataset. Between runs we change only two things: how many problems the student sees (N = 100, 300, 1,000) and how many times (1 or 3 epochs). Then we score every model on MATH-500 the same way.
 
-## The idea in one picture
+- **Main question:** how does accuracy change with the amount of distillation? Small models trained on a little long reasoning sometimes get *worse* first.
+- **Ability or style?** We track style markers, such as output length and "wait, let me check" words, next to accuracy.
+- **Content-corrupted control:** a run trained on solutions with half the numbers randomised but the structure kept. It tells us how much of the gain comes from the teacher's actual content.
+- **Rigor:** predictions and the protocol are committed before any MATH-500 run (pre-registration). All MATH-500 answers are graded in one pass at the end. Decisions use paired tests with a Holm correction.
 
-Think of a 32-floor office building processing one long document:
+## Runs (core and controls)
 
-- **Original (decoder-only):** every floor reads the document itself and keeps its own notes (each layer has its own KV).
-- **YOCO / CED style:** only the bottom 16 floors read the document. The top 16 floors never see it; they can only look up the notes floor 16 hands up.
-- **What goes missing:** the top floors used to do a "second pass" over every line of the document. After the conversion that pass is gone. The question position at the end can still look things up in the top floors.
-
-**Research question:** what is missing from floor 16's notes, and which kinds of reasoning fail because of it?
-
-## Experimental groups
-
-All four required groups start from the same SmolLM2-360M checkpoint, with the same data, steps and seed.
-
-| Group | What it is | Rules out |
+| Run | Training data | Purpose |
 |---|---|---|
-| A0 | Original, no training | Reference |
-| A1 | Original + the same continued training | "It just trained a bit longer" |
-| A2 | YOCO style: the top half sees only layer 16's KV | (main subject) |
-| A3 | CLA: adjacent layer pairs share one KV; cache is also halved | "It just has less cache" |
+| B0, B0z, B0m | none (base model, 4-shot / zero-shot / Minerva 4-shot) | floor and sanity checks |
+| N100, N300, N1k | 100 / 300 / 1,000 clean problems, 3 epochs (N100 and N300 with 2 seeds) | the amount curve |
+| E1 | 1,000 problems, 1 epoch | does repetition help? |
+| C1k | 1,000 problems, numbers corrupted | ability vs style |
+| Ref | none (official Qwen3-4B, thinking mode) | what full post-training reaches |
 
-If A3 holds up and A2 drops, the problem is "upper layers can only see the middle layer," not "less cache."
+The full registry, including the bonus runs, is in [protocol §2](docs/protocol-distillation.md#2-design-overview-run-registry).
 
-## Roles (suggested; can swap)
+## Who does what (suggested; can swap)
 
-| Line | Suggested owner | Folder |
+| Line | Owner | Where it runs |
 |---|---|---|
-| Training | Emily | [`training/`](training/) |
-| Evaluation | Yihan | [`eval/`](eval/) |
-| Interpretability | Yihan, with Emily | [`interp/`](interp/), [`predictions/`](predictions/) |
-| Report | Both | — |
+| Data pipeline, decontamination, evaluation, statistics | Yihan | Mac (data, scoring) + Kaggle T4 ×2 (vLLM generation) |
+| Training (LoRA / QLoRA with Unsloth) | Emily | lab RTX 3060, WSL2 |
 
-The training and evaluation lines hand off only through checkpoint paths, so they run in parallel.
+## Key dates
+
+| Date | What |
+|---|---|
+| 11/7 | Agree on the direction |
+| 11/9 | Proposal due |
+| 11/12 | Both agree on the protocol |
+| 11/13 | Pre-registration commit + gate 1a (data frozen, training may start) |
+| 11/17 | Gate 1b (eval stack fixed; base and reference runs generated) |
+| 11/29 | Gate 3, then the single scoring pass |
+| 12/9 | First draft |
 
 ## Layout
 
 ```
-docs/plan.md     full plan: groups, training rules, tasks, predictions, interpretability, timeline and gates, compute, risks, open questions
-training/        LCKV conversion of A1–A3 and continued training
-eval/            synthetic task generators, evaluation of all groups, perplexity and LM-harness
-interp/          probing, logit lens, activation patching, attention analysis
-predictions/     dated, pre-registered predictions, committed before the conversions run
-results/         small summary tables and figures (raw outputs stay out of git)
+docs/proposal-distillation.md   what and why (current direction)
+docs/protocol-distillation.md   exactly how: data, training, eval, statistics, decision rules
+docs/research/                  research notes and scripts behind the protocol's numbers
+docs/plan.md                    earlier direction (KV sharing), kept for the record
+predictions/                    dated predictions, committed before the runs they predict
+results/                        small result files; raw outputs stay out of git
+training/, eval/, interp/       code from the earlier direction (to be reorganised per protocol §11)
 ```
 
-## Setup
-
-1. Clone the repo and copy the environment template:
-   ```bash
-   cp .env.example .env
-   ```
-2. Put your own keys (wandb) in `.env`. It is gitignored. Never commit keys.
-3. LCKV needs flash-attn and nvcc, so training runs on Linux or WSL2, not native Windows. Each folder's README gets setup notes as code lands.
+The protocol's §11 plans these new folders: `prep/`, `manifests/`, `configs/` and `analysis/`. They will be added once the direction is agreed.
 
 ## How we work
 
-- Work on a branch per change (`training/...`, `eval/...`, `interp/...`) and open a pull request into `main`.
-- Sync at least once a week and check the gate in [docs/plan.md](docs/plan.md#timeline-and-gates) before moving to the next stage.
-- No checkpoints, datasets or raw outputs in git. GitHub rejects files over 100 MB. Commit the script that produces them and log runs to wandb.
-- Predictions in `predictions/` are committed before the runs they predict and never edited afterwards. Add a new dated file instead.
-- Claude Code users: [`CLAUDE.md`](CLAUDE.md) holds the rules every session should follow, and `.claude/settings.json` holds shared settings. Put personal overrides in `.claude/settings.local.json`, which is gitignored.
+- Work on a branch per change and open a pull request into `main`.
+- No datasets, checkpoints or raw outputs in git. GitHub rejects files over 100 MB. Commit the script that produces them instead.
+- Predictions are committed before the runs they predict and never edited. Add a new dated file instead.
+- MATH-500 is never used to make choices. Debug on the DEV set only (protocol §5.10).
+- Claude Code users: [`CLAUDE.md`](CLAUDE.md) holds the rules every session should follow.
+
+## Earlier direction: cross-layer KV sharing
+
+The first plan converted SmolLM2-360M into YOCO- and CLA-style KV-sharing variants. It tested what they lose on two-hop variable tracking ([plan](docs/plan.md)).
+
+The gate-1 test failed: the original model got only 0.3–0.4 on two-hop (chance 0.25), and the predicted order effect was absent ([gate 1](results/2026-11-05-gate1.md)).
+
+A 20-minute task fine-tune reached about 0.99 in both orders, so there was nothing left to compare ([fine-tuning test](results/2026-11-05-finetune-test-360m-mps.md)).
+
+The code for that work is in `eval/vartrack.py` and `training/task_finetune_test.py`.
