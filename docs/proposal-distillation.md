@@ -4,6 +4,8 @@ _Draft v2, 2026-11-05, Yihan. **Not agreed yet.** Yihan and Emily still have to 
 
 _This is the alternative to [plan.md](plan.md) (cross-layer KV sharing), which [gate 1](../results/2026-11-05-gate1.md) and the [fine-tuning test](../results/2026-11-05-finetune-test-360m-mps.md) put in doubt._
 
+_The exact procedure (data, training, evaluation, statistics, decision rules) is in [protocol-distillation.md](protocol-distillation.md). Where the two differ, the protocol's "Changes from proposal v2" list explains why._
+
 _v2 changes:_
 - _Short solutions only (≤ 4,096 tokens), and the CoT subset only._
 - _At most 1,000 examples._
