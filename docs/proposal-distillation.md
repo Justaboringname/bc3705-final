@@ -26,13 +26,15 @@ We teach Qwen3-4B-Base with short math solutions written by DeepSeek-V4-Pro. Onl
 
 Predictions (to be committed with a date in `predictions/` before any training run):
 
-- **P1, early dip:** at N = 100–300, accuracy is *below* the 4-shot base model. The student copies the reasoning format before it can use it.
-- **P2, recovery:** at N = 1,000, accuracy is above the 4-shot base model.
-- **P3, style first:** on a 0-to-1 scale between the base model and the teacher's data, the style markers pass 0.8 at a smaller N than accuracy does.
-- **P4, repetition:** at N = 1,000, 3 epochs beat 1 epoch.
-- **P5, structure over content:** the content-corrupted control keeps most (≥ 70%) of the clean N = 1,000 gain over the base model.
+- All comparisons are **paired** on the same 500 MATH-500 problems, with bootstrap 95% intervals on the difference. "Above" or "below" means the whole interval is on that side of zero.
+- **P1, early dip:** N100 − B0 is below zero. The student copies the reasoning format before it can use it.
+- **P2, recovery:** N1k − B0 is above zero.
+- **P3, style first:** on a 0-to-1 scale between B0 and the teacher's data, the style markers pass 0.8 at a smaller N than accuracy does.
+- **P4, repetition:** N1k (3 epochs) − E1 (1 epoch) is above zero.
+- **P5, structure over content:** N1k − C1k is small: its interval includes zero, or stays within a third of N1k − B0.
   - This follows the finding that perturbing content in long chain-of-thought matters little while breaking structure matters a lot ([Li et al. 2025, *Structure, not content*](https://arxiv.org/abs/2502.07374)).
   - If it holds for a 4B student too, much of what distillation transfers is format and procedure, not the teacher's specific steps.
+- P3 and P5 are only read if P2 holds. If N1k barely beats B0, there is no gain to split, and we report that instead.
 
 These are predictions, not conclusions. A refuted prediction is reported as refuted.
 
@@ -82,6 +84,8 @@ Preparation:
    - inside the reasoning, replace 50% of the numbers with random numbers of the same length;
    - keep every step, its order, the reflection words and the final answer line.
 
+   This corrupts *content*. Shuffling the *steps* would be a structural perturbation, which Li et al. found does hurt. A step-shuffled control (S1k) is an optional extra, at the cost of one more training run.
+
 Not used:
 - the Jackrong repackaging (about half of it is 30k–40k-token proof-grading tasks);
 - the V4-Flash and V4.1-Flash sets (different teachers);
@@ -92,6 +96,7 @@ Not used:
 Student: [Qwen3-4B-Base](https://huggingface.co/Qwen/Qwen3-4B-Base), 4.0B parameters, Apache-2.0.
 - Its own report gives it 54.10 on MATH (4-shot CoT) and 87.79 on GSM8K ([Qwen3 technical report](https://arxiv.org/abs/2505.09388), Table 7).
 - That leaves room on MATH and little on GSM8K.
+- Its pretraining already included synthetic STEM and reasoning data (Qwen3 report, Section 3.1, stage 2), though the report doesn't describe long chain-of-thought data there. So early gains may partly be the student *recalling* a familiar format rather than learning something new, which is one more reason for the C1k control.
 
 Training:
 - **Method:** LoRA (rank 64, all linear layers), bf16, gradient checkpointing, loss on the solution only.
@@ -206,7 +211,7 @@ gantt
 
 Gates (each must pass before the next stage):
 1. **11/15:** the following are done:
-   - the eval harness works and B0 lands near the reported 54 on MATH;
+   - the eval harness works, and B0 is within about ±10 points of the reported 54. That figure is for full MATH with Qwen's own eval stack, so it is a sanity check, not a target; outside that range, check the harness;
    - Ref is scored;
    - the data is filtered, capped and decontaminated, with at least 1,000 samples left;
    - both speeds are measured;
