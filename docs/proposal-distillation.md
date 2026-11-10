@@ -1,6 +1,6 @@
 # Proposal draft: how much can a 4B model learn from DeepSeek-V4-Pro?
 
-_Draft v2, 2026-11-05, Yihan. **Not agreed yet.** Yihan and Emily still have to decide the direction by 11/7, and the proposal is due 11/9._
+_Draft v2, 2026-11-05, Yihan. Both of us agreed on this direction on 2026-11-09. The course proposal as submitted is [proposal-one-pager.md](proposal-one-pager.md)._
 
 _This is the alternative to [plan.md](plan.md) (cross-layer KV sharing), which [gate 1](../results/2026-11-05-gate1.md) and the [fine-tuning test](../results/2026-11-05-finetune-test-360m-mps.md) put in doubt._
 
@@ -243,8 +243,8 @@ Cut order when short on time: bonus groups → second seed → E1. Never cut: B0
 
 ## Open questions
 
-- [ ] Emily agrees to switch to this direction (by 11/7)
-- [ ] Ed post (Nick Deas, 11/3, [Final Project One Pager Details](https://edstem.org/us/courses/106696/discussion/8477484)): format, deadline, and whether a workshop-paper replication counts
+- [x] Emily agrees to switch to this direction (agreed 11/9)
+- [x] Proposal format and deadline: taken from the Gradescope template. The one-pager anchors on two EMNLP 2025 papers, so the workshop-paper question no longer matters
 - [ ] The lab 3060 can run WSL2 + Unsloth + vLLM, or a cloud GPU budget is set
 - [ ] Share of COT samples within 4,096 tokens, and their difficulty mix
 - [ ] A broader literature search on distillation data-size curves for small models

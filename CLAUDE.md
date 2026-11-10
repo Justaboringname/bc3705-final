@@ -1,10 +1,10 @@
 # CLAUDE.md — bc3705-final
 
-_Last updated: 2026-11-06_
+_Last updated: 2026-11-09_
 
 Project rules for anyone working in this repo with Claude Code. Read [README.md](README.md) first. Then read [docs/proposal-distillation.md](docs/proposal-distillation.md) (what and why) and [docs/protocol-distillation.md](docs/protocol-distillation.md) (exactly how). If the proposal and the protocol differ, the protocol wins.
 
-**Current status (2026-11-06):** the distillation direction is drafted but not yet agreed with Emily; it is due 11/7. The earlier KV-sharing direction ([docs/plan.md](docs/plan.md)) was dropped after gate 1 failed. Don't build its A1–A3 training.
+**Current status (2026-11-09):** both of us agreed on the distillation direction, and the one-page course proposal ([docs/proposal-one-pager.md](docs/proposal-one-pager.md)) was submitted on 11/9. The protocol still needs both of us to agree (target 11/12). The earlier KV-sharing direction ([docs/plan.md](docs/plan.md)) was dropped after gate 1 failed. Don't build its A1–A3 training.
 
 ## What the project is
 

@@ -2,8 +2,8 @@
 
 BC3705 NLP final project. Two-person team: Yihan and Emily.
 
-> **Status (2026-11-06): new direction drafted, waiting for Emily's agreement (due 11/7; proposal due 11/9).**
-> - **Course proposal (due 11/9, 11:59 pm):** the [one-pager](docs/proposal-one-pager.md) ([PDF](docs/proposal-one-pager.pdf)) is what we submit on Gradescope. Rebuild the PDF with `docs/build-one-pager.sh`.
+> **Status (2026-11-09): both of us agreed on the direction, and the one-page proposal is submitted.**
+> - **Course proposal (submitted 11/9):** the [one-pager](docs/proposal-one-pager.md) ([PDF](docs/proposal-one-pager.pdf)) is what we submitted on Gradescope. Rebuild the PDF with `docs/build-one-pager.sh`.
 > - **Start here:** the [proposal](docs/proposal-distillation.md) says what we test and why; the [experiment protocol](docs/protocol-distillation.md) says exactly how.
 > - The protocol is long (~1,280 lines). Read these first: its three-sentence summary at the top, the "Changes from proposal v2" list, and §12 (who does what in week 1).
 > - The earlier direction (cross-layer KV sharing) was dropped after its first gate failed. See [below](#earlier-direction-cross-layer-kv-sharing).
@@ -40,7 +40,7 @@ The full registry, including the bonus runs, is in [protocol §2](docs/protocol-
 
 | Date | What |
 |---|---|
-| 11/7 | Agree on the direction |
+| 11/7 | Agree on the direction (agreed 11/9) |
 | 11/9 | **Course:** one-page proposal due on Gradescope, 11:59 pm (5%) |
 | 11/12 | Both agree on the protocol |
 | 11/13 | Pre-registration commit + gate 1a (data frozen, training may start) |
