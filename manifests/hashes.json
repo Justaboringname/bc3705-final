@@ -1,0 +1,175 @@
+{
+  "eval_files": {},
+  "files": {
+    "data/dev/DEV.jsonl": {
+      "rows": 200,
+      "sha256": "3b6e37a0174403234f881f729bf798a580a00fb6b9de8eef6c886baac06a1ebb",
+      "source": {
+        "AoPS": 27,
+        "Math StackExchange": 173
+      }
+    },
+    "data/exemplars/b0_prefix_E0.txt": {
+      "sha256": "808de52eafc4e27f1c0adee6701a987772ca683b494b0be9e444382793a5db0a"
+    },
+    "data/exemplars/b0_prefix_E1.txt": {
+      "sha256": "0ab11a3ae0e5549749dd48e188d708ae2027eee9c690c2df2a8c6ce2c333da56"
+    },
+    "data/exemplars/b0_prefix_E2.txt": {
+      "sha256": "31e1facd3c381479a534c8f21e932936878910421343f848316f99f453936a8c"
+    },
+    "data/exemplars/b0_prefix_E3.txt": {
+      "sha256": "95af14db78cd5af8fdc8833485926bb0b713a9d3caa32bf88c2c994351966277"
+    },
+    "data/exemplars/exemplars.jsonl": {
+      "rows": 16,
+      "sha256": "b99e83a06bb66e12891107ef6821b65bcba8ab94e5769ded1247294bb70c2a88",
+      "source": {
+        "AoPS": 3,
+        "Math StackExchange": 13
+      }
+    },
+    "data/reserve/longest240.jsonl": {
+      "rows": 240,
+      "sha256": "7ce24e22affba76a9c5b463af154b9d8dcc4cb038d6f23d0852ccd14c92ad273",
+      "source": {
+        "AoPS": 52,
+        "Math StackExchange": 188
+      }
+    },
+    "data/reserve/smoke300.jsonl": {
+      "rows": 300,
+      "sha256": "4d332268eab97170aafa6a0ee337652d1b7ab30bd5d9c3579703ff9f01d74009",
+      "source": {
+        "AoPS": 30,
+        "Math StackExchange": 270
+      }
+    },
+    "data/train/C1k.jsonl": {
+      "rows": 1000,
+      "sha256": "8a3f3e3133cdefaa641ead6a8e336870e39cd3d27491ee1117ed9f1ec4dc2ab9",
+      "source": {
+        "AoPS": 139,
+        "Math StackExchange": 861
+      }
+    },
+    "data/train/N100-d1.jsonl": {
+      "rows": 100,
+      "sha256": "efa18a656b741ad70f8c301464634d88f0cc86cfb36f09b1469e00d991483feb",
+      "source": {
+        "AoPS": 10,
+        "Math StackExchange": 90
+      }
+    },
+    "data/train/N100.jsonl": {
+      "rows": 100,
+      "sha256": "d083405750bfd5f9951152a38308c618650411b92098d08dbe61d7a3d5d73019",
+      "source": {
+        "AoPS": 16,
+        "Math StackExchange": 84
+      }
+    },
+    "data/train/N1k.jsonl": {
+      "rows": 1000,
+      "sha256": "a0f09a6f80abda37972a101d80737e81323c2dfe8dec2f68376359097d5bddf4",
+      "source": {
+        "AoPS": 139,
+        "Math StackExchange": 861
+      }
+    },
+    "data/train/N300.jsonl": {
+      "rows": 300,
+      "sha256": "b393ef8eb7a6db7ff63b7b9fa3d041cc0f3457a7c21a6a524fa9e5471652dce9",
+      "source": {
+        "AoPS": 54,
+        "Math StackExchange": 246
+      }
+    },
+    "data/train/N3k.jsonl": {
+      "rows": 3000,
+      "sha256": "d1d3c7af937ac35cc4907e5aff65d689c0eefd0418dbaea92b041092ed12c8e9",
+      "source": {
+        "AoPS": 388,
+        "Math StackExchange": 2612
+      }
+    },
+    "data/train/S1k.jsonl": {
+      "rows": 1000,
+      "sha256": "798560abf7054fb1ac8a10a1fdbd9103960ded9c9b2242412c1ed0d0e52cd6ce",
+      "source": {
+        "AoPS": 139,
+        "Math StackExchange": 861
+      }
+    }
+  },
+  "inputs": {
+    "dataset_rev": "84d42ad0cb960f07f951b9baa9ed2b46a5a18c66",
+    "files": {
+      "gsm8k-main-test.parquet": {
+        "bytes": 419088,
+        "sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59"
+      },
+      "math500-test.jsonl": {
+        "bytes": 446564,
+        "sha256": "35dc41080a3680858b27fa7e0533d2d547825316fc5dafe5d316f4ccc5a06132"
+      },
+      "train-00000-of-00012.parquet": {
+        "bytes": 480546925,
+        "sha256": "875c8a6d140801280a7fb13d2b791042fceca486a3257b54f93036322481199f"
+      },
+      "train-00001-of-00012.parquet": {
+        "bytes": 480722556,
+        "sha256": "f16de3f66b6a945b92d1bc6aac215c7937a85dc38b471f1252e52ff943e65cac"
+      },
+      "train-00002-of-00012.parquet": {
+        "bytes": 466886234,
+        "sha256": "031ef71b64801e7cdc1b009c1a8a2cafce5672ff2b5d5511df2d78203d064647"
+      },
+      "train-00003-of-00012.parquet": {
+        "bytes": 462990730,
+        "sha256": "034864d01b994ad674a55dada5e2875d09ee09be2d2b51ba040bd9a22620ba21"
+      },
+      "train-00004-of-00012.parquet": {
+        "bytes": 462449732,
+        "sha256": "44fb29f0e291ac7bc8f2c00731d8840c281aab0d200642f6d04bcbb8bc353a8c"
+      },
+      "train-00005-of-00012.parquet": {
+        "bytes": 464588741,
+        "sha256": "995572b19f986ff8d292b5f1db7321f92a947f2c0da32880468d5fda539e9454"
+      },
+      "train-00006-of-00012.parquet": {
+        "bytes": 462440717,
+        "sha256": "94779d41154d7bca1f68a8fb53444345b369437cfd89653493c6b2a852b76f95"
+      },
+      "train-00007-of-00012.parquet": {
+        "bytes": 462607990,
+        "sha256": "a70db4b691bdbf61599b7ca5218a28e9b2065d5e1b90e04ab726dddba24e21e0"
+      }
+    },
+    "gsm8k_rev": "740312add88f781978c0658806c59bc2815b9866",
+    "math500_rev": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be"
+  },
+  "manifest_sha256": "885d9a56baf461637496bdd1b612da80af0c11569e6daffa8ef269a07c56ae33",
+  "manifests": {
+    "blocklist.jsonl": "285534a168eafd56f814ab275cd0371092c111c7fa7b4f495fdb77f87a890b98",
+    "dev.jsonl": "0cc685bd79bb236260e7e5a3ed2dfd6059ce03b20abdb37c2d78c464591a746e",
+    "exemplars.jsonl": "48b52a10c5f911cf73abd09f2a752f5d5c4747de54995a57db0265cdb066b5f3",
+    "reserve_longest240.jsonl": "6826bf8fedd8f857de99608f1a76b091b1ae11a0dd0e1e84e07e71c94a146e57",
+    "reserve_smoke300.jsonl": "e7b00d2cc110901094e1105423b9b3a9f955190cd3a9fcb69e27dbca54606a89",
+    "train_order.jsonl": "885d9a56baf461637496bdd1b612da80af0c11569e6daffa8ef269a07c56ae33"
+  },
+  "pending": [
+    "the 500 rendered B0m prompts (eval line, §4.1), under eval_files"
+  ],
+  "prep": {
+    "commit": "1a65fb5efe18810241dad523ae28517eb33158fd",
+    "prep_py_sha256": "4f61696c42df93096c6e1ab3fef29b3615681b1b70a85106297d337f007bbea3",
+    "prep_tree": "198dd2b3e7e0bd8cf605cd82bbf24687da146a46",
+    "uncommitted_changes_in_prep": false
+  },
+  "versions": {
+    "numpy": "2.4.6",
+    "tokenizers": "0.23.3",
+    "transformers": "5.23.0"
+  }
+}

@@ -1,0 +1,440 @@
+{
+  "pins": {
+    "dataset_rev": "84d42ad0cb960f07f951b9baa9ed2b46a5a18c66",
+    "gsm8k_rev": "740312add88f781978c0658806c59bc2815b9866",
+    "math500_rev": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+    "max_len": 4096,
+    "tokenizer_rev": "906bfd4b4dc7f14ee4320094d8b41684abff8539"
+  },
+  "step10_reserved": {
+    "dev": {
+      "n": 200,
+      "n_tokens": {
+        "max": 4085,
+        "mean": 2309.4,
+        "min": 192,
+        "n": 200,
+        "p10": 961,
+        "p50": 2310,
+        "p90": 3762
+      },
+      "source": {
+        "AoPS": 27,
+        "Math StackExchange": 173
+      }
+    },
+    "exemplar_candidates_scanned": 48,
+    "exemplars": {
+      "n": 16,
+      "n_tokens": {
+        "max": 4061,
+        "mean": 1495.4,
+        "min": 467,
+        "n": 16,
+        "p10": 589,
+        "p50": 1316,
+        "p90": 2750
+      },
+      "source": {
+        "AoPS": 3,
+        "Math StackExchange": 13
+      }
+    },
+    "reserve_longest240": {
+      "n": 240,
+      "n_tokens": {
+        "max": 4095,
+        "mean": 4043.1,
+        "min": 3994,
+        "n": 240,
+        "p10": 4003,
+        "p50": 4044,
+        "p90": 4081
+      },
+      "source": {
+        "AoPS": 52,
+        "Math StackExchange": 188
+      }
+    },
+    "reserve_pool": {
+      "n": 11077,
+      "n_tokens": {
+        "max": 4095,
+        "mean": 2251.6,
+        "min": 262,
+        "n": 11077,
+        "p10": 964,
+        "p50": 2188,
+        "p90": 3669
+      },
+      "source": {
+        "AoPS": 1389,
+        "Math StackExchange": 9688
+      }
+    },
+    "reserve_smoke300": {
+      "n": 300,
+      "n_tokens": {
+        "max": 4095,
+        "mean": 2269.8,
+        "min": 472,
+        "n": 300,
+        "p10": 888,
+        "p50": 2236,
+        "p90": 3701
+      },
+      "source": {
+        "AoPS": 30,
+        "Math StackExchange": 270
+      }
+    }
+  },
+  "step11_subsets": {
+    "N100": {
+      "n": 100,
+      "n_tokens": {
+        "max": 4014,
+        "mean": 2464.5,
+        "min": 265,
+        "n": 100,
+        "p10": 1215,
+        "p50": 2484,
+        "p90": 3720
+      },
+      "source": {
+        "AoPS": 16,
+        "Math StackExchange": 84
+      }
+    },
+    "N100-d1": {
+      "n": 100,
+      "n_tokens": {
+        "max": 4074,
+        "mean": 2237.2,
+        "min": 483,
+        "n": 100,
+        "p10": 1020,
+        "p50": 2167,
+        "p90": 3500
+      },
+      "source": {
+        "AoPS": 10,
+        "Math StackExchange": 90
+      }
+    },
+    "N1k": {
+      "n": 1000,
+      "n_tokens": {
+        "max": 4096,
+        "mean": 2302.7,
+        "min": 244,
+        "n": 1000,
+        "p10": 1026,
+        "p50": 2256,
+        "p90": 3689
+      },
+      "source": {
+        "AoPS": 139,
+        "Math StackExchange": 861
+      }
+    },
+    "N300": {
+      "n": 300,
+      "n_tokens": {
+        "max": 4050,
+        "mean": 2268.0,
+        "min": 265,
+        "n": 300,
+        "p10": 922,
+        "p50": 2216,
+        "p90": 3701
+      },
+      "source": {
+        "AoPS": 54,
+        "Math StackExchange": 246
+      }
+    },
+    "N3k": {
+      "n": 3000,
+      "n_tokens": {
+        "max": 4096,
+        "mean": 2273.0,
+        "min": 244,
+        "n": 3000,
+        "p10": 968,
+        "p50": 2216,
+        "p90": 3656
+      },
+      "source": {
+        "AoPS": 388,
+        "Math StackExchange": 2612
+      }
+    }
+  },
+  "step2_cot": {
+    "AoPS": {
+      "problems": 16254,
+      "rows": 51961
+    },
+    "Math StackExchange": {
+      "problems": 73152,
+      "rows": 233555
+    },
+    "exactly_one_boxed_in_content_rows": 283511,
+    "problems": 89406,
+    "rows": 285516
+  },
+  "step5_length": {
+    "AoPS": {
+      "problems": 4478,
+      "rows": 11839
+    },
+    "Math StackExchange": {
+      "problems": 37189,
+      "rows": 107519
+    },
+    "n_tokens": {
+      "AoPS": {
+        "max": 4096,
+        "mean": 2465.9,
+        "min": 400,
+        "n": 11839,
+        "p10": 1301,
+        "p50": 2426,
+        "p90": 3720
+      },
+      "Math StackExchange": {
+        "max": 4096,
+        "mean": 2140.8,
+        "min": 175,
+        "n": 107519,
+        "p10": 962,
+        "p50": 2036,
+        "p90": 3523
+      },
+      "all": {
+        "max": 4096,
+        "mean": 2173.1,
+        "min": 175,
+        "n": 119358,
+        "p10": 985,
+        "p50": 2076,
+        "p90": 3550
+      }
+    },
+    "problems": 41667,
+    "rows": 119358,
+    "share_of_cot_rows": 0.418043,
+    "template_check_failures": 0
+  },
+  "step6_answer_filter": {
+    "AoPS": {
+      "problems": 1858,
+      "rows": 4378
+    },
+    "Math StackExchange": {
+      "problems": 12640,
+      "rows": 30267
+    },
+    "math_verify_status": {
+      "no_single_box": 682,
+      "ok": 118676
+    },
+    "n_tokens": {
+      "AoPS": {
+        "max": 4096,
+        "mean": 2444.2,
+        "min": 400,
+        "n": 4378,
+        "p10": 1280,
+        "p50": 2412,
+        "p90": 3692
+      },
+      "Math StackExchange": {
+        "max": 4096,
+        "mean": 2015.8,
+        "min": 175,
+        "n": 30267,
+        "p10": 854,
+        "p50": 1885,
+        "p90": 3444
+      },
+      "all": {
+        "max": 4096,
+        "mean": 2069.9,
+        "min": 175,
+        "n": 34645,
+        "p10": 884,
+        "p50": 1956,
+        "p90": 3491
+      }
+    },
+    "pass_rate_by_n_tokens_bin": {
+      "0-1023": 0.384275,
+      "1024-2047": 0.295782,
+      "2048-3071": 0.268958,
+      "3072-4096": 0.260676
+    },
+    "pass_rate_of_length_eligible_rows": {
+      "AoPS": 0.369795,
+      "Math StackExchange": 0.281504,
+      "all": 0.290261
+    },
+    "problems": 14498,
+    "rows": 34645,
+    "rows_at_or_over_5s": 553
+  },
+  "step6_one_boxed": {
+    "AoPS": {
+      "problems": 4475,
+      "rows": 11792
+    },
+    "Math StackExchange": {
+      "problems": 37134,
+      "rows": 106884
+    },
+    "problems": 41609,
+    "rows": 118676
+  },
+  "step7_eligible_problems": {
+    "AoPS": {
+      "problems": 1858,
+      "rows": 4378
+    },
+    "Math StackExchange": {
+      "problems": 12640,
+      "rows": 30267
+    },
+    "problems": 14498,
+    "problems_with_all_solutions_length_eligible": 9764,
+    "rows": 34645
+  },
+  "step8_decontamination": {
+    "blocklist_by_check": {
+      "GSM8K": {
+        "8g": 2
+      },
+      "MATH-500": {
+        "13g": 30,
+        "8g": 654,
+        "fuzzy": 102
+      }
+    },
+    "blocklist_size_all_cot_problems": 732,
+    "checks_on_all_cot_problems": {
+      "GSM8K/13g": {
+        "benchmark_items_hit": 0,
+        "benchmark_items_too_short": 0,
+        "by_source": {},
+        "cot_problems_hit": 0,
+        "cot_rows_hit": 0
+      },
+      "GSM8K/8g": {
+        "benchmark_items_hit": 2,
+        "benchmark_items_too_short": 0,
+        "by_source": {
+          "AoPS": 1,
+          "Math StackExchange": 1
+        },
+        "cot_problems_hit": 2,
+        "cot_rows_hit": 7
+      },
+      "GSM8K/fuzzy": {
+        "benchmark_items_hit": 0,
+        "by_source": {},
+        "cot_problems_hit": 0,
+        "cot_problems_hit_by_fuzzy_only": 0,
+        "threshold": 0.75
+      },
+      "MATH-500/13g": {
+        "benchmark_items_hit": 10,
+        "benchmark_items_too_short": 51,
+        "by_source": {
+          "AoPS": 22,
+          "Math StackExchange": 8
+        },
+        "cot_problems_hit": 30,
+        "cot_rows_hit": 98
+      },
+      "MATH-500/8g": {
+        "benchmark_items_hit": 102,
+        "benchmark_items_too_short": 13,
+        "by_source": {
+          "AoPS": 330,
+          "Math StackExchange": 324
+        },
+        "cot_problems_hit": 654,
+        "cot_rows_hit": 2110
+      },
+      "MATH-500/fuzzy": {
+        "benchmark_items_hit": 43,
+        "by_source": {
+          "AoPS": 67,
+          "Math StackExchange": 35
+        },
+        "cot_problems_hit": 102,
+        "cot_problems_hit_by_fuzzy_only": 76,
+        "threshold": 0.75
+      },
+      "blocklist_by_check": {
+        "GSM8K": {
+          "8g": 2
+        },
+        "MATH-500": {
+          "13g": 30,
+          "8g": 654,
+          "fuzzy": 102
+        }
+      },
+      "blocklist_size": 732,
+      "n_cot_problems": 89406,
+      "research_phase_counts_reproduced": true
+    },
+    "eligible_problems_blocked": 105,
+    "eligible_problems_blocked_by_check": {
+      "GSM8K": {
+        "8g": 1
+      },
+      "MATH-500": {
+        "13g": 2,
+        "8g": 78,
+        "fuzzy": 30
+      }
+    },
+    "eligible_problems_blocked_by_source": {
+      "AoPS": 41,
+      "Math StackExchange": 64
+    }
+  },
+  "step8_pool_after_decontamination": {
+    "AoPS": {
+      "problems": 1817,
+      "rows": 4280
+    },
+    "Math StackExchange": {
+      "problems": 12576,
+      "rows": 30101
+    },
+    "problems": 14393,
+    "rows": 34381
+  },
+  "step9_fixed_order": {
+    "chosen_solutions": {
+      "n": 14393,
+      "n_tokens": {
+        "max": 4096,
+        "mean": 2255.9,
+        "min": 192,
+        "n": 14393,
+        "p10": 964,
+        "p50": 2193,
+        "p90": 3665
+      },
+      "source": {
+        "AoPS": 1817,
+        "Math StackExchange": 12576
+      }
+    },
+    "problems": 14393
+  }
+}

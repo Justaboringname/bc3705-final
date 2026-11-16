@@ -1,0 +1,7019 @@
+{
+  "examples": [
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000043952"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000029474"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000004316"
+    },
+    {
+      "paragraphs": 44,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000050916"
+    },
+    {
+      "paragraphs": 31,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000040178"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000066378"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000017042"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000057012"
+    },
+    {
+      "paragraphs": 34,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000030285"
+    },
+    {
+      "paragraphs": 43,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000055086"
+    },
+    {
+      "paragraphs": 59,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000018905"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000057444"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000016231"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000022936"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000003958"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000051857"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000023418"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000008900"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000047076"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000012134"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000023562"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000024985"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000006346"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000060533"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000035979"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000068768"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000009153"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000004362"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000056344"
+    },
+    {
+      "paragraphs": 39,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000057075"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000012070"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000023547"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000008072"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000019354"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000018330"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000033446"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000018498"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000042780"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000056633"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000016959"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000010819"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000039865"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000024459"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000088955"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000054786"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000024080"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000025140"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000008140"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000035539"
+    },
+    {
+      "paragraphs": 1,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000037748"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000021252"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000027978"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000061088"
+    },
+    {
+      "paragraphs": 40,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000003518"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000017090"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000005778"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000052762"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000035867"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000070246"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000051509"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000001085"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000028371"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000073776"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000054970"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000090804"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000014690"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000008323"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000011261"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000001781"
+    },
+    {
+      "paragraphs": 47,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000081771"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000036912"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000028722"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000001386"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000011193"
+    },
+    {
+      "paragraphs": 41,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000009999"
+    },
+    {
+      "paragraphs": 46,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000005210"
+    },
+    {
+      "paragraphs": 3,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000052771"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000030294"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000052814"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000006965"
+    },
+    {
+      "paragraphs": 34,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000011101"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000017427"
+    },
+    {
+      "paragraphs": 35,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000032610"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000020814"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000004641"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000009290"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000020086"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000003063"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000076096"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000030172"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000007356"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000012558"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000013554"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000071759"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000019076"
+    },
+    {
+      "paragraphs": 31,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000076564"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000058542"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000049587"
+    },
+    {
+      "paragraphs": 58,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000072043"
+    },
+    {
+      "paragraphs": 4,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000039452"
+    },
+    {
+      "paragraphs": 46,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000000729"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000071116"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000006115"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000056413"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000022002"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000057308"
+    },
+    {
+      "paragraphs": 53,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000017042"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000027802"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000025714"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000056055"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000073114"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000012584"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000060245"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000063426"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000089440"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000025886"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000019156"
+    },
+    {
+      "paragraphs": 31,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000013954"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000087743"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000061604"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000043618"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000076703"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000014910"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000003153"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000020965"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000024627"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000066243"
+    },
+    {
+      "paragraphs": 44,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000012053"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000013823"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000044670"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000011008"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000050919"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000056624"
+    },
+    {
+      "paragraphs": 3,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000005119"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000026640"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000012792"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000035075"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000032672"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000019041"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000060795"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000039057"
+    },
+    {
+      "paragraphs": 1,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000045417"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000013267"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000012894"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000024772"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000038055"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000005255"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000015898"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000068073"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000014941"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000006535"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000007718"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000011058"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000051592"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000027109"
+    },
+    {
+      "paragraphs": 44,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000007408"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000011038"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000027256"
+    },
+    {
+      "paragraphs": 42,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000034429"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000030073"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000018736"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000035858"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000000972"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000068913"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000017187"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000039956"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000045107"
+    },
+    {
+      "paragraphs": 4,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000039775"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000052160"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000071075"
+    },
+    {
+      "paragraphs": 1,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000086377"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000004481"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000073933"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000004117"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000023892"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000056617"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000055408"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000008383"
+    },
+    {
+      "paragraphs": 36,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000015024"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000030459"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000023467"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000003950"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000004108"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000022745"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000011887"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000057651"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000046456"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000081911"
+    },
+    {
+      "paragraphs": 40,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000038796"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000043038"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000001038"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000053054"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000005904"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000038797"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000006775"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000009016"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000013797"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000039022"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000055961"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000012111"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000006701"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000065528"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000074616"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000066860"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000018363"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000012965"
+    },
+    {
+      "paragraphs": 88,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000011827"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000057342"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000071529"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000013176"
+    },
+    {
+      "paragraphs": 46,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000070261"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000039030"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000026600"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000012627"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000043220"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000014614"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000009788"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000016174"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000018034"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000053933"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000013447"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000027897"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000010182"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000024172"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000034732"
+    },
+    {
+      "paragraphs": 48,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000004491"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000038904"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000049398"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000001698"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000003344"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000000483"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000014059"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000016050"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000010331"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000043557"
+    },
+    {
+      "paragraphs": 56,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000027790"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000016339"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000001613"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000009947"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000025595"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000017096"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000074720"
+    },
+    {
+      "paragraphs": 56,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000043349"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000009841"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000064425"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000051156"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000001812"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000005953"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000084998"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000004499"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000003283"
+    },
+    {
+      "paragraphs": 47,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000039973"
+    },
+    {
+      "paragraphs": 38,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000005190"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000076765"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000043572"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000048431"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000068732"
+    },
+    {
+      "paragraphs": 40,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000075346"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000034455"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000052329"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000054759"
+    },
+    {
+      "paragraphs": 77,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000025742"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000018173"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000041508"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000022617"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000043600"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000081723"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000001573"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000007932"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000003309"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000040036"
+    },
+    {
+      "paragraphs": 4,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000001450"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000001927"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000072184"
+    },
+    {
+      "paragraphs": 37,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000010761"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000015801"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000016525"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000009602"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000006881"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000072332"
+    },
+    {
+      "paragraphs": 35,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000016679"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000012195"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000020228"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000010924"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000027345"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000006255"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000072935"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000053484"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000081205"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000051273"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000005201"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000049292"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000040548"
+    },
+    {
+      "paragraphs": 35,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000082565"
+    },
+    {
+      "paragraphs": 43,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000030570"
+    },
+    {
+      "paragraphs": 35,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000009853"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000017731"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000025517"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000067639"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000003178"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000062198"
+    },
+    {
+      "paragraphs": 45,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000086519"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000075689"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000050698"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000037200"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000067902"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000023927"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000047937"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000078715"
+    },
+    {
+      "paragraphs": 36,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000009714"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000054666"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000024753"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000051309"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000012152"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000012425"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000029187"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000013827"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000006280"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000045246"
+    },
+    {
+      "paragraphs": 44,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000024300"
+    },
+    {
+      "paragraphs": 49,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000052432"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000037276"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000043461"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000026725"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000070368"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000012031"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000083612"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000037072"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000033677"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000051532"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000018648"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000002282"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000048644"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000007110"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000049408"
+    },
+    {
+      "paragraphs": 48,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000052500"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000045189"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000042757"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000020430"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000001668"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000026221"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000009896"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000039560"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000029670"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000012273"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000047102"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000057381"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000084912"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000010244"
+    },
+    {
+      "paragraphs": 34,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000004479"
+    },
+    {
+      "paragraphs": 41,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000083862"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000031042"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000025426"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000063114"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000038127"
+    },
+    {
+      "paragraphs": 42,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000001669"
+    },
+    {
+      "paragraphs": 4,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000000358"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000060524"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000015238"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000062454"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000060363"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000028956"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000005465"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000054631"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000051298"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000029897"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000090334"
+    },
+    {
+      "paragraphs": 72,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000004884"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000065388"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000052854"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000046659"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000043580"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000020567"
+    },
+    {
+      "paragraphs": 38,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000007339"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000009962"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000063967"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000020576"
+    },
+    {
+      "paragraphs": 1,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000021786"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000070588"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000011429"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000053049"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000070110"
+    },
+    {
+      "paragraphs": 34,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000088087"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000003460"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000049210"
+    },
+    {
+      "paragraphs": 34,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000017547"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000033383"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000043353"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000012346"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000040424"
+    },
+    {
+      "paragraphs": 31,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000005252"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000036317"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000022535"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000014457"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000001782"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000080520"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000009118"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000009064"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000051460"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000039068"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000082920"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000018968"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000084865"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000017793"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000063637"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000016948"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000058196"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000003825"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000024923"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000025197"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000039716"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000005797"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000044279"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000044004"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000019761"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000002682"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000013513"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000066233"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000041377"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000030177"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000072267"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000003387"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000026068"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000047464"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000007939"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000040281"
+    },
+    {
+      "paragraphs": 36,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000060844"
+    },
+    {
+      "paragraphs": 4,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000088632"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000017303"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000073623"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000035119"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000008801"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000005447"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000013848"
+    },
+    {
+      "paragraphs": 3,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000027411"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000050704"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000011305"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000066040"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000046480"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000042395"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000010263"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000039652"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000014939"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000073931"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000083996"
+    },
+    {
+      "paragraphs": 31,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000012603"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000027753"
+    },
+    {
+      "paragraphs": 40,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000018663"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000046569"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000035812"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000026258"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000052600"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000018939"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000031233"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000046899"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000084379"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000082171"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000060211"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000044288"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000017463"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000005185"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000024020"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000008794"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000001521"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000077959"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000042251"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000051914"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000018147"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000022616"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000003422"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000067683"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000060695"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000083849"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000014896"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000041592"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000007950"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000034608"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000026508"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000043590"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000051695"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000003103"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000073550"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000036843"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000020202"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000015200"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000014946"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000053425"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000052554"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000084896"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000011570"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000078288"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000053352"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000031724"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000064959"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000052851"
+    },
+    {
+      "paragraphs": 58,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000078534"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000023017"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000052056"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000017102"
+    },
+    {
+      "paragraphs": 42,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000024555"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000019281"
+    },
+    {
+      "paragraphs": 49,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000024255"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000010312"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000010953"
+    },
+    {
+      "paragraphs": 31,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000045766"
+    },
+    {
+      "paragraphs": 4,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000009226"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000013685"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000045389"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000017045"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000076934"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000046922"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000077898"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000010373"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000046807"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000011674"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000029005"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000039803"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000090184"
+    },
+    {
+      "paragraphs": 36,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000006095"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000029511"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000003303"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000000100"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000002112"
+    },
+    {
+      "paragraphs": 3,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000057324"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000027555"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000066495"
+    },
+    {
+      "paragraphs": 41,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000036491"
+    },
+    {
+      "paragraphs": 36,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000003243"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000005463"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000006964"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000004506"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000003489"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000013190"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000008143"
+    },
+    {
+      "paragraphs": 31,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000038786"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000060317"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000028535"
+    },
+    {
+      "paragraphs": 63,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000017193"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000034989"
+    },
+    {
+      "paragraphs": 54,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000085249"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000056639"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000016158"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000001854"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000043002"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000000667"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000042447"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000033698"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000025435"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000018013"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000028136"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000007557"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000053853"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000045855"
+    },
+    {
+      "paragraphs": 40,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000026158"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000002062"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000002122"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000057790"
+    },
+    {
+      "paragraphs": 1,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000050581"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000056642"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000046032"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000017673"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000072124"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000002944"
+    },
+    {
+      "paragraphs": 1,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000002071"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000014534"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000037986"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000041513"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000012889"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000006543"
+    },
+    {
+      "paragraphs": 49,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000006647"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000029521"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000068385"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000043316"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000038000"
+    },
+    {
+      "paragraphs": 35,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000010550"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000018080"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000070515"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000041451"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000022276"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000004465"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000019226"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000017493"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000006996"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000075606"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000019831"
+    },
+    {
+      "paragraphs": 36,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000044953"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000033045"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000073774"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000083466"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000048875"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000021708"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000019118"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000069106"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000078572"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000029569"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000026692"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000040520"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000008039"
+    },
+    {
+      "paragraphs": 34,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000024129"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000044311"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000043744"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000019158"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000005946"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000007835"
+    },
+    {
+      "paragraphs": 41,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000004844"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000028236"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000048279"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000045493"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000072650"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000056676"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000018603"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000006289"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000001820"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000058026"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000068331"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000050443"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000033623"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000047805"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000076748"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000046846"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000041959"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000054486"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000015821"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000046401"
+    },
+    {
+      "paragraphs": 38,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000076007"
+    },
+    {
+      "paragraphs": 75,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000067682"
+    },
+    {
+      "paragraphs": 36,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000031896"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000002563"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000051475"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000069002"
+    },
+    {
+      "paragraphs": 41,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000001331"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000029708"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000033087"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000004160"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000072884"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000053138"
+    },
+    {
+      "paragraphs": 31,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000052699"
+    },
+    {
+      "paragraphs": 35,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000017972"
+    },
+    {
+      "paragraphs": 45,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000030001"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000081071"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000001530"
+    },
+    {
+      "paragraphs": 4,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000061277"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000031960"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000013181"
+    },
+    {
+      "paragraphs": 40,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000009431"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000029921"
+    },
+    {
+      "paragraphs": 31,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000002921"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000018703"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000060521"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000019009"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000034698"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000017289"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000002162"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000057452"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000005159"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000022821"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000071833"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000006044"
+    },
+    {
+      "paragraphs": 44,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000043738"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000011089"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000013108"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000049417"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000014595"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000031877"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000018446"
+    },
+    {
+      "paragraphs": 46,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000043440"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000065114"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000014390"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000004518"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000039507"
+    },
+    {
+      "paragraphs": 1,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000004859"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000011862"
+    },
+    {
+      "paragraphs": 37,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000044746"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000068739"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000040243"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000008067"
+    },
+    {
+      "paragraphs": 50,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000008884"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000049106"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000060368"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000051804"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000011925"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000053408"
+    },
+    {
+      "paragraphs": 4,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000006475"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000065566"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000026722"
+    },
+    {
+      "paragraphs": 37,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000018351"
+    },
+    {
+      "paragraphs": 3,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000052964"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000051514"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000055490"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000072463"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000023074"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000050482"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000050487"
+    },
+    {
+      "paragraphs": 39,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000009415"
+    },
+    {
+      "paragraphs": 34,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000013093"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000026073"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000032277"
+    },
+    {
+      "paragraphs": 42,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000006898"
+    },
+    {
+      "paragraphs": 43,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000049360"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000033434"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000037846"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000066138"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000006041"
+    },
+    {
+      "paragraphs": 41,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000080210"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000025406"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000036577"
+    },
+    {
+      "paragraphs": 34,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000043231"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000045531"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000014278"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000003366"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000064323"
+    },
+    {
+      "paragraphs": 31,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000060878"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000006445"
+    },
+    {
+      "paragraphs": 1,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000050067"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000038880"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000060526"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000039247"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000051666"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000059243"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000060505"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000003352"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000049372"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000047278"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000003095"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000032562"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000019361"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000004746"
+    },
+    {
+      "paragraphs": 36,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000008786"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000054899"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000018040"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000087103"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000020213"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000006277"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000052764"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000025780"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000025674"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000060645"
+    },
+    {
+      "paragraphs": 31,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000057382"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000030236"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000074038"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000006685"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000015550"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000041361"
+    },
+    {
+      "paragraphs": 36,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000012104"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000000618"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000010095"
+    },
+    {
+      "paragraphs": 41,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000060339"
+    },
+    {
+      "paragraphs": 54,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000064185"
+    },
+    {
+      "paragraphs": 41,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000016789"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000068501"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000028666"
+    },
+    {
+      "paragraphs": 69,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000017229"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000008968"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000052960"
+    },
+    {
+      "paragraphs": 42,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000089564"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000043506"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000013719"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000047928"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000013986"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000006676"
+    },
+    {
+      "paragraphs": 37,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000044354"
+    },
+    {
+      "paragraphs": 35,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000089123"
+    },
+    {
+      "paragraphs": 4,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000005415"
+    },
+    {
+      "paragraphs": 45,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000009841"
+    },
+    {
+      "paragraphs": 39,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000075145"
+    },
+    {
+      "paragraphs": 75,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000009689"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000034338"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000021692"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000042941"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000036028"
+    },
+    {
+      "paragraphs": 43,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000012867"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000026486"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000079926"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000049492"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000000075"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000001860"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000059240"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000050279"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000072530"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000053335"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000058148"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000063511"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000012861"
+    },
+    {
+      "paragraphs": 45,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000013486"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000046200"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000032534"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000072367"
+    },
+    {
+      "paragraphs": 44,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000029950"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000028187"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000043963"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000007971"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000034334"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000074362"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000051267"
+    },
+    {
+      "paragraphs": 51,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000058611"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000054146"
+    },
+    {
+      "paragraphs": 39,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000076050"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000086713"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000061215"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000037506"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000013871"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000015503"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000001182"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000054573"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000067824"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000058327"
+    },
+    {
+      "paragraphs": 47,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000000746"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000019762"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000005571"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000033850"
+    },
+    {
+      "paragraphs": 36,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000003428"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000011578"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000000780"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000022250"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000019547"
+    },
+    {
+      "paragraphs": 34,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000001254"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000061536"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000063104"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000008548"
+    },
+    {
+      "paragraphs": 4,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000014859"
+    },
+    {
+      "paragraphs": 9,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000016037"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000018316"
+    },
+    {
+      "paragraphs": 49,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000050034"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000058071"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000026289"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000038396"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000057671"
+    },
+    {
+      "paragraphs": 31,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000083999"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000031440"
+    },
+    {
+      "paragraphs": 42,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000042540"
+    },
+    {
+      "paragraphs": 46,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000010760"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000035998"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000009219"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000051014"
+    },
+    {
+      "paragraphs": 43,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000023532"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000011597"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000064994"
+    },
+    {
+      "paragraphs": 35,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000028758"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000053448"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000043601"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000072976"
+    },
+    {
+      "paragraphs": 35,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000007803"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000042894"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000019998"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000013674"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000009838"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000017038"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000046777"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000037644"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000078411"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000011559"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000067904"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000076183"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000025078"
+    },
+    {
+      "paragraphs": 50,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000014035"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000069583"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000041313"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000016909"
+    },
+    {
+      "paragraphs": 34,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000003735"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000065358"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000066529"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000013341"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000001004"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000048259"
+    },
+    {
+      "paragraphs": 38,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000032278"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000040218"
+    },
+    {
+      "paragraphs": 31,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000019573"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000033928"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000037524"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000079673"
+    },
+    {
+      "paragraphs": 35,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000022983"
+    },
+    {
+      "paragraphs": 2,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000003573"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000067576"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000040820"
+    },
+    {
+      "paragraphs": 1,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000078009"
+    },
+    {
+      "paragraphs": 28,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000026357"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000076670"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000071911"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000036937"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000004659"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000008480"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000076561"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000000652"
+    },
+    {
+      "paragraphs": 62,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000038323"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000081414"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000042170"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000050990"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000010419"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000052720"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000036933"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000017853"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000002876"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000008840"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000009024"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000018468"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000045259"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000071747"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000076173"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000047234"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000049984"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000068423"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000006892"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000004508"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000027129"
+    },
+    {
+      "paragraphs": 39,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000004243"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000040524"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000054043"
+    },
+    {
+      "paragraphs": 21,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000073160"
+    },
+    {
+      "paragraphs": 50,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000010994"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000057695"
+    },
+    {
+      "paragraphs": 3,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000020735"
+    },
+    {
+      "paragraphs": 42,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000007358"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000009874"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000059847"
+    },
+    {
+      "paragraphs": 45,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000017538"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000030116"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000004478"
+    },
+    {
+      "paragraphs": 6,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000050150"
+    },
+    {
+      "paragraphs": 30,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000071821"
+    },
+    {
+      "paragraphs": 4,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000056972"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000008768"
+    },
+    {
+      "paragraphs": 34,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000004371"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000001393"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000028987"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000000422"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs0_000014336"
+    },
+    {
+      "paragraphs": 69,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000000567"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000023442"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000043756"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000070753"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000068133"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000048404"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000043931"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000017161"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000014294"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000024931"
+    },
+    {
+      "paragraphs": 36,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000025932"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000085615"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000017574"
+    },
+    {
+      "paragraphs": 73,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000067582"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000039565"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000049865"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000017162"
+    },
+    {
+      "paragraphs": 14,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000079778"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000000873"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000050867"
+    },
+    {
+      "paragraphs": 2,
+      "permuted": false,
+      "text_changed": false,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000027763"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000034840"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000069650"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000077538"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000064106"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000052834"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000010137"
+    },
+    {
+      "paragraphs": 31,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000049344"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000050160"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000032760"
+    },
+    {
+      "paragraphs": 41,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000004333"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000036618"
+    },
+    {
+      "paragraphs": 13,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000018777"
+    },
+    {
+      "paragraphs": 25,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000078416"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000082965"
+    },
+    {
+      "paragraphs": 22,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000075801"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000016121"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000030361"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000073163"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000060426"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000056370"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000013246"
+    },
+    {
+      "paragraphs": 38,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000020120"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000037419"
+    },
+    {
+      "paragraphs": 20,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000002604"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000070095"
+    },
+    {
+      "paragraphs": 19,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000053550"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000023819"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000055703"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000070624"
+    },
+    {
+      "paragraphs": 10,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000018585"
+    },
+    {
+      "paragraphs": 5,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000024391"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000028397"
+    },
+    {
+      "paragraphs": 27,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000011988"
+    },
+    {
+      "paragraphs": 4,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000011650"
+    },
+    {
+      "paragraphs": 18,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000084648"
+    },
+    {
+      "paragraphs": 35,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs2_000006250"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000033678"
+    },
+    {
+      "paragraphs": 15,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs3_000003873"
+    },
+    {
+      "paragraphs": 7,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs1_000002614"
+    },
+    {
+      "paragraphs": 24,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000056339"
+    },
+    {
+      "paragraphs": 32,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_aops_rs1_000016333"
+    },
+    {
+      "paragraphs": 8,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000039360"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000052373"
+    },
+    {
+      "paragraphs": 17,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000008394"
+    },
+    {
+      "paragraphs": 47,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000003655"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000049288"
+    },
+    {
+      "paragraphs": 29,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000041318"
+    },
+    {
+      "paragraphs": 26,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000024581"
+    },
+    {
+      "paragraphs": 12,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000048719"
+    },
+    {
+      "paragraphs": 23,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000056060"
+    },
+    {
+      "paragraphs": 33,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs3_000054471"
+    },
+    {
+      "paragraphs": 11,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs2_000083315"
+    },
+    {
+      "paragraphs": 16,
+      "permuted": true,
+      "text_changed": true,
+      "token_delta": 0,
+      "uuid": "ultra_dsv4_cot_stackexchange_rs0_000027569"
+    }
+  ],
+  "summary": {
+    "differs_from_reference_script": 0,
+    "examples_over_max_len": [],
+    "examples_permuted": 983,
+    "examples_permuted_but_text_identical": 0,
+    "examples_with_fewer_than_4_paragraphs": 17,
+    "max_abs_token_delta": 0,
+    "n": 1000,
+    "paragraphs_p10_p50_p90": [
+      8.0,
+      18.0,
+      35.10000000000002
+    ],
+    "token_length_changed": 0
+  }
+}
