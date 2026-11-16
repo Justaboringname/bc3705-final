@@ -244,7 +244,7 @@ EOF
   echo "pip_freeze_sha256_prefix: $h" >> "$REPORT"
   ok "wrote training/requirements-train.lock (sha256 $h…). Commit it together with $REPORT."
   echo
-  echo "Next: python training/make_smoke_data.py, then the week-1 tests in training/README.md."
+  echo "Next: build data/reserve/ with prep/materialize.py, then the week-1 tests in training/README.md."
 }
 
 case "${1:-all}" in

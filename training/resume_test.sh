@@ -5,7 +5,7 @@
 #   bash training/resume_test.sh <precision> [train_file] [config]
 set -euo pipefail
 PREC="${1:?usage: resume_test.sh <bf16_adamw|bf16_adamw8bit|qlora_adamw> [train_file] [config]}"
-FILE="${2:-data/smoke/smoke300.jsonl}"
+FILE="${2:-data/reserve/smoke300.jsonl}"
 CFG="${3:-configs/runs/smoke-s0.yaml}"
 A=checkpoints/resume-test-a
 B=checkpoints/resume-test-b

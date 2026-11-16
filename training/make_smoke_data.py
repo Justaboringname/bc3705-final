@@ -1,6 +1,9 @@
 #!/usr/bin/env python
 """Provisional SMOKE data for the week-1 training tests, before Yihan's pool exists.
 
+SUPERSEDED (2026-11-16): use data/reserve/smoke300.jsonl and longest240.jsonl from
+prep/materialize.py (see training/README.md). Kept only as a fallback.
+
 SMOKE ONLY. These rows are NOT decontaminated and NOT answer-filtered. Never use
 them for a reported run, and never score anything trained on them on MATH-500
 (protocol §8, "Smoke tests"). Once the pool is built, the official memory test

@@ -15,7 +15,7 @@ Examples
   python training/train_lora.py --config configs/runs/N1k-s0.yaml
   python training/train_lora.py --config configs/runs/smoke-s0.yaml --mode labelcheck --precision bf16_adamw
   python training/train_lora.py --config configs/runs/smoke-s0.yaml --mode memory \
-      --precision bf16_adamw --train-file data/smoke/longest240.jsonl
+      --precision bf16_adamw --train-file data/reserve/longest240.jsonl
 
 Every run writes to its output_dir:
   step_log.jsonl    per optimiser step: uuids, tokens, loss, grad norm, lr, seconds (§4.7)

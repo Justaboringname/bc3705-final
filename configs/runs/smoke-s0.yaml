@@ -1,12 +1,12 @@
 # Week-1 smoke config (protocol §8 "Smoke tests"). Never scored on MATH-500.
-# Data: data/smoke/smoke300.jsonl from training/make_smoke_data.py (provisional, not decontaminated),
-# later reserve-pool problems from Yihan's prep (ranks >= 3,101, not DEV or exemplars).
+# Data: data/reserve/smoke300.jsonl, the first 300 reserve-pool problems (ranks >= 3,101, not DEV or
+# exemplars), built by prep/materialize.py and checked against manifests/hashes.json.
 run:
   run_id: smoke-s0
   kind: smoke
-  train_file: data/smoke/smoke300.jsonl
-  train_file_sha256: null
-  manifest_sha256: null
+  train_file: data/reserve/smoke300.jsonl
+  train_file_sha256: 4d332268eab97170aafa6a0ee337652d1b7ab30bd5d9c3579703ff9f01d74009
+  manifest_sha256: 885d9a56baf461637496bdd1b612da80af0c11569e6daffa8ef269a07c56ae33
   n_examples: 300
   epochs: 3
   max_steps: 114

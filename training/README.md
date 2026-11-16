@@ -7,7 +7,7 @@ Owner: Emily (roles can swap). Machine: lab RTX 3060 12 GB, WSL2 Ubuntu. Protoco
 | `setup_env.sh` | Day-1 checks (GPU must be 12,288 MiB, `.wslconfig`, ext4 paths), venv, torch + `unsloth==2026.11.2` within the caps of §4.1, pinned model download, tokenizer assertions, `requirements-train.lock` |
 | `train_lora.py` | The training script (§4.2–4.10). Modes: `train`, `labelcheck`, `losscheck`, `memory`, `speed` |
 | `train_common.py` | Template (Appendix A.1), hand-built labels, collator, §4.6 batch test, §4.3 constants, config validation. No GPU imports, so it is unit-tested on any machine |
-| `make_smoke_data.py` | Provisional **smoke-only** data from one dataset shard, before Yihan's pool exists |
+| `make_smoke_data.py` | Superseded fallback: provisional smoke data from one shard, from before the reserve pool existed |
 | `memory_test.sh` | §4.5: tries `bf16_adamw` → `bf16_adamw8bit` → `qlora_adamw`, stops at the first pass |
 | `resume_test.sh` | §4.9: stop at step 20, resume, compare steps 21–30 with an uninterrupted run |
 | `compare_step_logs.py` | Compares two `step_log.jsonl` files (resume test; N1k / C1k / E1 order identities, §4.7) |
@@ -43,13 +43,15 @@ The activate script also sets `UNSLOTH_DISABLE_PINNED_MEMORY=1` and `HF_HOME`.
 
 ## Day 2: week-1 tests
 
-1. **Smoke data** (SMOKE ONLY: not decontaminated; never score anything trained on it on MATH-500):
+1. **Smoke data**: the reserve-pool files from the data line (never scored on MATH-500, never a reported run). In the prep env (`prep/README.md`), build them from the pinned shards and check every hash against `manifests/hashes.json`:
    ```bash
-   python training/make_smoke_data.py --n 300 --longest 240
+   python prep/download.py
+   python prep/materialize.py --from shards --check
    ```
-2. **Provisional memory test** (§4.5). Rerun it officially on the 240 longest reserve-pool examples once the pool exists:
+   This writes `data/reserve/smoke300.jsonl` (used by `smoke-s0.yaml`, whose `train_file_sha256` is checked at startup) and `data/reserve/longest240.jsonl`.
+2. **Memory test** (§4.5, gate 1a) on the 240 longest reserve-pool examples:
    ```bash
-   bash training/memory_test.sh data/smoke/longest240.jsonl
+   bash training/memory_test.sh data/reserve/longest240.jsonl
    ```
 3. **Label test** (§4.6) and **loss-normalisation check** (§4.3), with the precision that passed (here `bf16_adamw`):
    ```bash
