@@ -1,10 +1,12 @@
 # CLAUDE.md — bc3705-final
 
-_Last updated: 2026-11-09_
+_Last updated: 2026-11-16_
 
 Project rules for anyone working in this repo with Claude Code. Read [README.md](README.md) first. Then read [docs/proposal-distillation.md](docs/proposal-distillation.md) (what and why) and [docs/protocol-distillation.md](docs/protocol-distillation.md) (exactly how). If the proposal and the protocol differ, the protocol wins.
 
 **Current status (2026-11-09):** both of us agreed on the distillation direction, and the one-page course proposal ([docs/proposal-one-pager.md](docs/proposal-one-pager.md)) was submitted on 11/9. The protocol still needs both of us to agree (target 11/12). The earlier KV-sharing direction ([docs/plan.md](docs/plan.md)) was dropped after gate 1 failed. Don't build its A1–A3 training.
+
+**2026-11-16:** the data line ([prep/](prep/README.md), `manifests/`) and the training line ([training/](training/README.md), `configs/`) are on `main`. The training subsets are provisional until the paraphrase audit is done (see prep/README.md).
 
 ## What the project is
 
@@ -31,5 +33,5 @@ BC3705 NLP final project, two people: Yihan and Emily.
 
 - Every run has a config in `configs/runs/<run_id>.yaml` and logs to wandb, so any number in the report traces back to a run (protocol §4.10, §11).
 - Results use the per-sample JSONL schema in protocol §11.
-- Branch per change, PR into `main`.
+- Work directly on `main` (decided 2026-11-16): no feature branches or PRs. Run `git pull --rebase` before you start and before you push, so the two of us don't diverge.
 - The earlier direction's code (`eval/vartrack.py`, `training/task_finetune_test.py`) stays as it is.

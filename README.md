@@ -66,7 +66,7 @@ The protocol's §11 plans these new folders: `prep/`, `manifests/`, `configs/` a
 
 ## How we work
 
-- Work on a branch per change and open a pull request into `main`.
+- Work directly on `main` (decided 2026-11-16): no feature branches or pull requests. Run `git pull --rebase` before you start and before you push.
 - No datasets, checkpoints or raw outputs in git. GitHub rejects files over 100 MB. Commit the script that produces them instead.
 - Predictions are committed before the runs they predict and never edited. Add a new dated file instead.
 - MATH-500 is never used to make choices. Debug on the DEV set only (protocol §5.10).
