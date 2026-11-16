@@ -17,6 +17,7 @@ checkpoints/
 *.gguf
 wandb/
 results/raw/
+unsloth_compiled_cache/
 
 # Python
 __pycache__/

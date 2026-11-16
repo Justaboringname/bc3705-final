@@ -108,8 +108,8 @@ do_check() {
 }
 
 # ------------------------------------------------------------------ install
-driver_cuda() {  # e.g. "13.0" from the nvidia-smi header; empty if the header has another format
-  nvidia-smi 2>/dev/null | grep -oiP 'CUDA Version\W*\K[0-9]+\.[0-9]+' | head -1 || true
+driver_cuda() {  # e.g. "13.0" from the nvidia-smi header ("CUDA Version" or, R610+, "CUDA UMD Version"); empty if neither
+  nvidia-smi 2>/dev/null | grep -oiP 'CUDA (UMD )?Version\W*\K[0-9]+\.[0-9]+' | head -1 || true
 }
 
 torch_cuda_candidates() {  # torch wheel tags to try, newest first
