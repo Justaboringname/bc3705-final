@@ -1,0 +1,35 @@
+# CLAUDE.md — bc3705-final
+
+_Last updated: 2026-11-09_
+
+Project rules for anyone working in this repo with Claude Code. Read [README.md](README.md) first. Then read [docs/proposal-distillation.md](docs/proposal-distillation.md) (what and why) and [docs/protocol-distillation.md](docs/protocol-distillation.md) (exactly how). If the proposal and the protocol differ, the protocol wins.
+
+**Current status (2026-11-09):** both of us agreed on the distillation direction, and the one-page course proposal ([docs/proposal-one-pager.md](docs/proposal-one-pager.md)) was submitted on 11/9. The protocol still needs both of us to agree (target 11/12). The earlier KV-sharing direction ([docs/plan.md](docs/plan.md)) was dropped after gate 1 failed. Don't build its A1–A3 training.
+
+## What the project is
+
+BC3705 NLP final project, two people: Yihan and Emily.
+- We distill DeepSeek-V4-Pro math reasoning (nvidia/Nemotron-SFT-Math-v4, COT subset, ≤ 4,096 tokens) into Qwen3-4B-Base with LoRA or QLoRA.
+- We measure MATH-500 accuracy against the number of distilled problems (100 / 300 / 1,000) and the number of epochs (1 vs 3).
+- A content-corrupted control and style markers separate ability from style.
+
+## Hard rules
+
+1. **MATH-500 is never used to make choices.** Debug, tune prompts and check mechanics on the DEV set only (protocol §5.10).
+2. **Blind scoring.** MATH-500 outputs are graded once, after every core and control run has been generated or cut. Only B0m and Ref may be scored earlier (protocol §8).
+3. **Pre-registration.** The protocol, the predictions and the data manifests are committed before the first MATH-500 generation and before any N-sweep training. Never edit a committed prediction; add a new dated file. Every later change is a row in `docs/deviations.md`.
+4. **One variable at a time.** Trained runs differ only in their training data (N, corruption), epochs or training seed. Everything in protocol §4.11 stays identical.
+5. **Decontamination before sampling.** The dataset contains real MATH-500 rewordings. Run the 13-gram, 8-gram, fuzzy and audit checks (protocol §3.3) before building any subset.
+6. **Pinned everything.** Dataset, model and tokenizer revisions and library versions are as in protocol §3.1 and §4.1. Load the base model with the exact loader call in protocol §4.2. Unsloth's name mapper otherwise drops the pinned revision silently.
+7. **No Claude-generated training data.** The teacher is DeepSeek-V4-Pro only.
+8. **Predictions are not conclusions.** Write "we predict" until the results are in. A refuted or inconclusive prediction is reported as such, using the wording rules in protocol §7.8.
+9. **Large files.** No datasets, checkpoints or raw outputs in git. Dataset text is never committed; manifests hold IDs and hashes only.
+10. **Secrets.** Keys only in `.env`, never committed or printed.
+11. **AI-use policy.** The course's AI-use and disclosure policy is not confirmed yet. Follow it once known.
+
+## Conventions
+
+- Every run has a config in `configs/runs/<run_id>.yaml` and logs to wandb, so any number in the report traces back to a run (protocol §4.10, §11).
+- Results use the per-sample JSONL schema in protocol §11.
+- Branch per change, PR into `main`.
+- The earlier direction's code (`eval/vartrack.py`, `training/task_finetune_test.py`) stays as it is.

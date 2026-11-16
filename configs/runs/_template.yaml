@@ -1,0 +1,39 @@
+# Run config template (protocol §4.10, §11). Copy to configs/runs/<run_id>.yaml.
+# Between trained runs only the "run" block may differ: data (N, draw, corruption),
+# epochs, training seed (§4.11). max_steps / warmup_steps are the integers of §4.4:
+#   N100 39/1   N300 114/3   N1k, C1k, S1k 375/11   E1 125/4   N3k 1125/34
+run:
+  run_id: N1k-s0
+  kind: core                      # core | control | bonus | smoke
+  train_file: data/train/N1k.jsonl   # gitignored; built by prep/ (§3.2), rows in rank order
+  train_file_sha256: null         # from manifests/hashes.json; checked before step 1 (required unless smoke)
+  manifest_sha256: null
+  n_examples: 1000
+  epochs: 3
+  max_steps: 375
+  warmup_steps: 11
+  seed: 0                         # training seed: LoRA init + per-epoch shuffle (§4.7)
+  output_dir: checkpoints/N1k-s0
+
+# §4.5 memory-test outcome; the same for every run: bf16_adamw | bf16_adamw8bit | qlora_adamw
+precision: null
+
+fixed:  # protocol §4.3: identical for every trained run; train_lora.py refuses to start if any value differs
+  base_model: Qwen/Qwen3-4B-Base
+  base_revision: 906bfd4b4dc7f14ee4320094d8b41684abff8539
+  max_seq_length: 4096
+  lora_r: 64
+  lora_alpha: 64
+  lora_dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  learning_rate: 1.0e-4
+  lr_scheduler_type: cosine
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  packing: false
+  use_gradient_checkpointing: unsloth
+  compute_dtype: bfloat16
+  save_steps: 50
+  save_total_limit: 2

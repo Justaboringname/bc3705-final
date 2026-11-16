@@ -1,0 +1,4 @@
+# Task fine-tuning smoke test. Colab already has torch; this adds transformers.
+# Checked locally with torch 2.15.0 and transformers 5.22.1 (Python 3.11).
+torch>=2.3
+transformers>=4.45

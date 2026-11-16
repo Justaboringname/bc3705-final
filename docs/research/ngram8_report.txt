@@ -1,0 +1,4 @@
+N=13 MATH-500: bench items too short=51; bench items with >=1 hit=10; COT problems hit=30 (98 rows; by source {'AoPS': 22, 'Math StackExchange': 8}); of which char-eligible (<=4096 est.)=7
+N=13 GSM8K-test: bench items too short=0; bench items with >=1 hit=0; COT problems hit=0 (0 rows; by source {}); of which char-eligible (<=4096 est.)=0
+N=8 MATH-500: bench items too short=13; bench items with >=1 hit=102; COT problems hit=654 (2110 rows; by source {'AoPS': 330, 'Math StackExchange': 324}); of which char-eligible (<=4096 est.)=204
+N=8 GSM8K-test: bench items too short=0; bench items with >=1 hit=2; COT problems hit=2 (7 rows; by source {'AoPS': 1, 'Math StackExchange': 1}); of which char-eligible (<=4096 est.)=1
