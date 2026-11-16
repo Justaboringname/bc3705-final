@@ -58,7 +58,7 @@ do_check() {
     local q name mem used drv cuda ngpu
     q="$(nvidia-smi --query-gpu=name,memory.total,memory.used,driver_version --format=csv,noheader,nounits)"
     ngpu="$(echo "$q" | wc -l)"
-    cuda="$(nvidia-smi | grep -oP 'CUDA Version:\s*\K[0-9.]+' || echo '?')"
+    cuda="$(driver_cuda)"; cuda="${cuda:-not in header (install infers it from the driver branch)}"
     echo "$q" | while IFS=, read -r name mem used drv; do echo "  gpu:$name,$mem MiB total,$used MiB used, driver$drv"; done
     IFS=, read -r name mem used drv <<< "$(echo "$q" | head -1)"
     mem="${mem// /}"; used="${used// /}"
@@ -108,14 +108,26 @@ do_check() {
 }
 
 # ------------------------------------------------------------------ install
-pick_torch_cuda() {
-  [[ -n "${TORCH_CUDA:-}" ]] && { echo "$TORCH_CUDA"; return; }
-  local v maj min
-  v="$(nvidia-smi | grep -oP 'CUDA Version:\s*\K[0-9.]+')"; maj="${v%%.*}"; min="${v#*.}"; min="${min%%.*}"
-  if   (( maj >= 13 ));               then echo cu130
-  elif (( maj == 12 && min >= 8 ));   then echo cu128
-  elif (( maj == 12 && min >= 6 ));   then echo cu126
-  else echo "UNSUPPORTED"; fi
+driver_cuda() {  # e.g. "13.0" from the nvidia-smi header; empty if the header has another format
+  nvidia-smi 2>/dev/null | grep -oiP 'CUDA Version\W*\K[0-9]+\.[0-9]+' | head -1 || true
+}
+
+torch_cuda_candidates() {  # torch wheel tags to try, newest first
+  if [[ -n "${TORCH_CUDA:-}" ]]; then echo "$TORCH_CUDA"; return; fi
+  local v drv maj min
+  v="$(driver_cuda)"
+  if [[ -z "$v" ]]; then  # infer from the driver branch: R580+ supports CUDA 13.0, R570 12.8, R560 12.6
+    drv="$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -1 | cut -d. -f1)"
+    if   (( drv >= 580 )); then v=13.0
+    elif (( drv >= 570 )); then v=12.8
+    elif (( drv >= 560 )); then v=12.6
+    else v=0.0; fi
+  fi
+  maj="${v%%.*}"; min="${v#*.}"
+  if   (( maj >= 13 ));             then echo "cu130 cu128 cu126"
+  elif (( maj == 12 && min >= 8 )); then echo "cu128 cu126"
+  elif (( maj == 12 && min >= 6 )); then echo "cu126"
+  fi
 }
 
 do_install() {
@@ -139,12 +151,18 @@ EOF
   export UNSLOTH_DISABLE_PINNED_MEMORY=1
 
   hdr "torch (CUDA build for this driver; Unsloth cap: torch < 2.15)"
-  local tag; tag="$(pick_torch_cuda)"
-  if [[ "$tag" == UNSUPPORTED ]]; then
-    echo "Driver CUDA is older than 12.6: update the NVIDIA Windows driver, or set TORCH_CUDA explicitly."; exit 1
-  fi
-  echo "  wheel index: https://download.pytorch.org/whl/$tag"
-  python -m pip install "torch<2.15" torchvision --index-url "https://download.pytorch.org/whl/$tag"
+  local tags tag installed=""
+  tags="$(torch_cuda_candidates)"
+  [[ -n "$tags" ]] || { echo "Driver supports CUDA < 12.6: update the NVIDIA Windows driver, or set TORCH_CUDA."; exit 1; }
+  for tag in $tags; do
+    echo "  trying wheel index https://download.pytorch.org/whl/$tag"
+    if python -m pip install "torch<2.15" torchvision --index-url "https://download.pytorch.org/whl/$tag"; then
+      installed="$tag"; break
+    fi
+  done
+  [[ -n "$installed" ]] || { echo "No torch<2.15 wheel found for: $tags"; exit 1; }
+  mkdir -p "$(dirname "$REPORT")"
+  echo "torch_cuda_wheel: $installed" >> "$REPORT"
   local tv; tv="$(python -c 'import torch; print(torch.__version__.split("+")[0])')"
   local tvv; tvv="$(python -c 'import torchvision; print(torchvision.__version__.split("+")[0])')"
 
