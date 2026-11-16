@@ -1,65 +1,93 @@
 # Training line
 
-Suggested owner: Emily (roles can swap).
+Owner: Emily (roles can swap). Machine: lab RTX 3060 12 GB, WSL2 Ubuntu. Protocol: [§4](../docs/protocol-distillation.md#4-training-procedure) and the week-1 checklist in [§12](../docs/protocol-distillation.md#12-roles-and-week-1-checklist).
 
-## Now: task fine-tuning smoke test (gate-1 follow-up)
+| File | What it does |
+|---|---|
+| `setup_env.sh` | Day-1 checks (GPU must be 12,288 MiB, `.wslconfig`, ext4 paths), venv, torch + `unsloth==2026.11.2` within the caps of §4.1, pinned model download, tokenizer assertions, `requirements-train.lock` |
+| `train_lora.py` | The training script (§4.2–4.10). Modes: `train`, `labelcheck`, `losscheck`, `memory`, `speed` |
+| `train_common.py` | Template (Appendix A.1), hand-built labels, collator, §4.6 batch test, §4.3 constants, config validation. No GPU imports, so it is unit-tested on any machine |
+| `make_smoke_data.py` | Provisional **smoke-only** data from one dataset shard, before Yihan's pool exists |
+| `memory_test.sh` | §4.5: tries `bf16_adamw` → `bf16_adamw8bit` → `qlora_adamw`, stops at the first pass |
+| `resume_test.sh` | §4.9: stop at step 20, resume, compare steps 21–30 with an uninterrupted run |
+| `compare_step_logs.py` | Compares two `step_log.jsonl` files (resume test; N1k / C1k / E1 order identities, §4.7) |
+| `tests/` | CPU unit tests (`python -m pytest -q training/tests`) |
 
-Gate 1 failed ([results](../results/2026-11-05-gate1.md)), so before the 11/7 direction decision we test option 1: can ~20 minutes of task fine-tuning get the original SmolLM2-360M to 80%+ on two-hop order ①? And after fine-tuning, is order ① easier than order ②?
+Run configs live in [`configs/runs/`](../configs/runs/): `_template.yaml` for real runs, `smoke-s0.yaml` for week-1 tests. Only the `run:` block may differ between trained runs. The `fixed:` block must equal §4.3, and `train_lora.py` refuses to start otherwise.
 
-Script: [`task_finetune_test.py`](task_finetune_test.py) (uses the generator in [`../eval/vartrack.py`](../eval/vartrack.py)).
+## Day 1: environment
 
-It runs, in order:
-1. An fp16-vs-fp32 check on a few items. Gate-1 v2 used fp16 on a T4.
-2. Before-fine-tuning eval. Watch the printed **Sanity** line: one-hop at the shortest length should be about 0.85–0.95. If it's near 0.25, stop and check the harness.
-3. Task fine-tuning, stopped at `--max-minutes`, with tokens/s logged. The loss is on the answer only. This is the task fine-tuning stage, not the conversion stage.
-4. Two after-fine-tuning evals on the same items:
-   - 0-shot. This matches the training format and stays within the training lengths, and the gate line (order ① two-hop ≥ 0.80 at every length) uses it.
-   - 1-shot. This compares like-for-like with the before table.
-
-   Both evals also print the paired ① − ② difference per length.
-
-Outputs: `results/<tag>-summary.json` (small, OK to commit) and `results/raw/<tag>-items.jsonl` (per-item records, gitignored).
-
-### Run on Colab (T4)
-
-Runtime → Change runtime type → T4 GPU. The repo is private, so store a GitHub fine-grained token with read access to this repo as a Colab secret named `GH_TOKEN` (key icon in the left sidebar). Don't paste the token into a cell.
-
-```python
-from google.colab import userdata
-token = userdata.get("GH_TOKEN")
-!git clone -q https://{token}@github.com/Justaboringname/bc3705-final.git
-%cd bc3705-final
-!pip install -q -r training/requirements.txt
-!python training/task_finetune_test.py --model HuggingFaceTB/SmolLM2-360M --max-minutes 20
-```
-
-**Do a dry run first.** The CUDA path (fp16 autocast, GradScaler, gradient checkpointing) has only been read through, never run, so start with a ~5-minute run to catch bugs:
-
-```python
-!python training/task_finetune_test.py --max-minutes 1 --n-eval 20 --n-eval-onehop 10 --tag dryrun
-```
-
-The full run has three evals plus 20 minutes of training. A rough guess is 45–55 minutes, not measured on a T4. To save time, add `--n-eval 100`. That widens each two-hop interval to about ±0.09.
-
-Useful flags: `--eval-only` (harness check, no training), `--eval-dtype fp16` (faster eval), `--save-dir ckpt/` (keep the fine-tuned model), `--model <path>` (run the same test on an A2/A3 checkpoint later).
-
-### Run locally (code check only)
+Clone the repo **inside WSL2 on ext4** (e.g. `~/bc3705-final`), never under `/mnt/c`:
 
 ```bash
-python training/task_finetune_test.py --model HuggingFaceTB/SmolLM2-135M --train-lengths 128,256 --eval-lengths 128,256 --max-steps 3 --grad-accum 2 --n-eval 6 --n-eval-onehop 4 --tag smoke
+bash training/setup_env.sh check
 ```
 
-## Later: architecture conversion (on hold until the direction is decided)
+Fix any FAIL. For the `.wslconfig` warning, create the file in Windows, run `wsl --shutdown` in PowerShell, reopen Ubuntu and check again. Then:
 
-- Set up WSL2 / Linux with flash-attn and nvcc, and get [whyNLP/LCKV](https://github.com/whyNLP/LCKV) running.
-- Smoke-test on SmolLM2-135M and measure tokens/s, then set the per-group training budget.
-- Convert and continue-train A1 (original), A2 (YOCO style, split at layer 16) and A3 (CLA) from the same SmolLM2-360M checkpoint.
+```bash
+bash training/setup_env.sh install
+```
 
-Rules (from [docs/plan.md](../docs/plan.md#experimental-groups)):
-- Same data, steps and seed for every group.
-- Plain LM loss on a fixed corpus; no distillation to A0.
-- Training sequence length covers the test lengths.
-- New KV projections start from LCKV's weight-copy init, with averaging in `convert_pretrained.py` as the fallback.
-- Record each group's `layer_types` string in the run config.
+```bash
+bash training/setup_env.sh verify
+```
 
-Deliverables: checkpoints for each group (stored outside git, paths shared with the eval line) and training curves on wandb.
+`verify` downloads Qwen3-4B-Base at the pinned revision (~8 GB), runs the tokenizer assertions and the unit tests, and writes `training/requirements-train.lock`. Commit the lock file and `results/env/3060-<date>.txt`. Put `WANDB_API_KEY` in `.env` (copy `.env.example`). From now on, start every shell with:
+
+```bash
+source ~/venvs/bc3705-train/bin/activate
+```
+
+The activate script also sets `UNSLOTH_DISABLE_PINNED_MEMORY=1` and `HF_HOME`.
+
+## Day 2: week-1 tests
+
+1. **Smoke data** (SMOKE ONLY: not decontaminated; never score anything trained on it on MATH-500):
+   ```bash
+   python training/make_smoke_data.py --n 300 --longest 240
+   ```
+2. **Provisional memory test** (§4.5). Rerun it officially on the 240 longest reserve-pool examples once the pool exists:
+   ```bash
+   bash training/memory_test.sh data/smoke/longest240.jsonl
+   ```
+3. **Label test** (§4.6) and **loss-normalisation check** (§4.3), with the precision that passed (here `bf16_adamw`):
+   ```bash
+   python training/train_lora.py --config configs/runs/smoke-s0.yaml --mode labelcheck --precision bf16_adamw
+   ```
+   ```bash
+   python training/train_lora.py --config configs/runs/smoke-s0.yaml --mode losscheck --precision bf16_adamw
+   ```
+4. **Speed test** (50 steps). Send the tokens/s to Yihan; it sets the schedule and k:
+   ```bash
+   python training/train_lora.py --config configs/runs/smoke-s0.yaml --mode speed --precision bf16_adamw
+   ```
+5. **Resume test** (§4.9):
+   ```bash
+   bash training/resume_test.sh bf16_adamw
+   ```
+6. **End-to-end smoke run** (114 steps on 300 problems; adapters saved at each epoch end):
+   ```bash
+   python training/train_lora.py --config configs/runs/smoke-s0.yaml --precision bf16_adamw
+   ```
+
+Each test writes a JSON summary to `results/week1/` (small; commit it). Copy the memory-test numbers and the chosen option into `docs/decisions.md`, then set `precision:` in every run config.
+
+Run long jobs inside `tmux` so they survive a closed terminal. If a real run is interrupted, rerun the same command with `--resume`.
+
+## What `train_lora.py` enforces
+
+- **§4.2.** The exact loader call. Aborts on "Ignoring revision" in the load log, or if `_name_or_path` or the adapter's `base_model_name_or_path` is not `Qwen/Qwen3-4B-Base`.
+- **§3.2 step 3.** The tokenizer assertions at startup. Pad = 151654.
+- **§4.3.** LoRA r = alpha = 64, dropout 0, all 7 linear layers. Exactly 132,120,576 trainable parameters, otherwise it aborts.
+- **§4.4.** Integer `warmup_steps` and `max_steps`. The schedule is asserted before step 1, and every epoch must end on a multiple of ⌈N/8⌉.
+- **§4.6.** Labels are built by hand and checked on the trainer's own first batch. Sequences over 4,096 tokens raise an error instead of being truncated.
+- **§4.7.** The seed goes to both `random_state` and the trainer. The LoRA-A hash is recorded, and every step's uuids are logged to `step_log.jsonl`.
+- **§4.9.** Full checkpoints every 50 steps (last two kept). Adapter-only safetensors at each epoch end, with their sha256 recorded.
+- **§4.10.** wandb (loss, lr, grad norm, tokens/s, peak memory). `run_record.json` holds the commit, GPU, driver, pip-freeze hash and the env var.
+
+Not verified on the 3060 yet: everything that touches Unsloth/TRL internals (collator pass-through, `skip_prepare_dataset`, `disable_adapter` in the loss check). The label test and the schedule assertions exist to catch these, and they stop the run with a clear message.
+
+## Earlier direction
+
+`task_finetune_test.py` belongs to the dropped KV-sharing plan ([results](../results/2026-11-05-finetune-test-360m-mps.md)). It stays as it is. Its `requirements.txt` is unrelated to the train env above.
