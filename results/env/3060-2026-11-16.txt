@@ -1,0 +1,27 @@
+# Training env day-1 report (2026-11-16), written by training/setup_env.sh
+host_kernel: 6.18.33.1-microsoft-standard-WSL2
+gpu: NVIDIA GeForce RTX 3060
+gpu_memory_total_mib: 12288
+driver: 610.88
+driver_cuda: 13.3  # hand-corrected: check wrote "?" because the R610 header says "CUDA UMD Version"; regex fixed in the same commit
+wsl_ram_gib: 62
+wsl_swap_gib: 16
+host_ram_gib: 128
+home_disk_avail_gib: 944
+torch_cuda_wheel: cu130
+🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.
+Unsloth: xformers is installed but cannot load with torch 2.14.1+cu130, so PyTorch attention is used instead.
+To install a matching xformers, run `unsloth install-kernels xformers`, or `pip uninstall xformers` to hide this. UNSLOTH_ENABLE_LOGGING=1 shows the full error.
+🦥 Unsloth Zoo will now patch everything to make training faster!
+unsloth: 2026.11.2
+torch: 2.14.1+cu130 (cuda 13.0)
+transformers: 5.17.0
+trl: 1.15.0
+peft: 0.21.3
+datasets: 4.8.5
+bitsandbytes: 0.50.2
+device: NVIDIA GeForce RTX 3060, 12.00 GiB, capability 8.6
+free now: 10.93 of 12.00 GiB
+bf16 matmul on GPU: ok
+tokenizer_checks: pass
+pip_freeze_sha256_prefix: 7e347b65fb8f11cc
