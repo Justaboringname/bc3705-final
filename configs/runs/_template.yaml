@@ -16,7 +16,7 @@ run:
   output_dir: checkpoints/N1k-s0
 
 # §4.5 memory-test outcome; the same for every run: bf16_adamw | bf16_adamw8bit | qlora_adamw
-precision: null
+precision: qlora_adamw   # §4.5 memory test, docs/decisions.md 2026-11-17
 
 fixed:  # protocol §4.3: identical for every trained run; train_lora.py refuses to start if any value differs
   base_model: Qwen/Qwen3-4B-Base

@@ -14,7 +14,7 @@ run:
   seed: 0
   output_dir: checkpoints/smoke-s0
 
-precision: null   # pass --precision until the memory test decides it
+precision: qlora_adamw   # §4.5 memory test, docs/decisions.md 2026-11-17
 
 fixed:  # protocol §4.3: identical for every trained run; train_lora.py refuses to start if any value differs
   base_model: Qwen/Qwen3-4B-Base
