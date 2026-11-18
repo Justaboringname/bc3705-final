@@ -45,7 +45,7 @@ The full registry, including the bonus runs, is in [protocol §2](docs/protocol-
 | 11/12 | Both agree on the protocol |
 | 11/13 | Pre-registration commit + gate 1a (data frozen, training may start) |
 | 11/17 | Gate 1b (eval stack fixed; base and reference runs generated) |
-| 11/23 | **Course:** mid-project review due (3–4 page progress report, 10%) |
+| 11/25 | **Course:** mid-project review due (3–4 page progress report, 10%); moved from 11/23 (Emily, 2026-11-17) |
 | 11/29 | Gate 3, then the single scoring pass |
 | 12/9 | First draft. **Course:** presentations on 12/9 and 12/14 (5%) |
 | 12/14 | **Course:** final report due (25%) |
