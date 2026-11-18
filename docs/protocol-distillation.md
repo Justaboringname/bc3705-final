@@ -1,6 +1,6 @@
 # Experiment protocol: distilling DeepSeek-V4-Pro math reasoning into Qwen3-4B-Base
 
-_Draft protocol v1.1, 2026-11-05. This is v1 revised after an internal review (statistics, feasibility and accuracy). Not agreed yet: for Emily's review._
+_Draft protocol v1.1, 2026-11-05. This is v1 revised after an internal review (statistics, feasibility and accuracy). Emily agreed to it, including every item in "Changes from proposal v2", on 2026-11-18. It becomes the agreed protocol once Yihan confirms it in the pre-registration commit (§8)._
 
 Last updated: 2026-11-05
 
