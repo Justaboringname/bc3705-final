@@ -12,7 +12,7 @@ Project rules for anyone working in this repo with Claude Code. Read [README.md]
 
 BC3705 NLP final project, two people: Yihan and Emily.
 - We distill DeepSeek-V4-Pro math reasoning (nvidia/Nemotron-SFT-Math-v4, COT subset, ≤ 4,096 tokens) into Qwen3-4B-Base with LoRA or QLoRA.
-- We measure MATH-500 accuracy against the number of distilled problems (100 / 300 / 1,000) and the number of epochs (1 vs 3).
+- We measure MATH-500 accuracy against the number of distilled problems (100 / 300 / 1,000, plus 3,000 as a descriptive extension) and the number of epochs (1 vs 3).
 - A content-corrupted control and style markers separate ability from style.
 
 ## Hard rules

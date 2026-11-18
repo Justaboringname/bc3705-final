@@ -1,10 +1,10 @@
 # Experiment protocol: distilling DeepSeek-V4-Pro math reasoning into Qwen3-4B-Base
 
-_Draft protocol v1.1, 2026-11-05. This is v1 revised after an internal review (statistics, feasibility and accuracy). Emily agreed to it, including every item in "Changes from proposal v2", on 2026-11-18. It becomes the agreed protocol once Yihan confirms it in the pre-registration commit (§8)._
+_Draft protocol v1.1, 2026-11-05. This is v1 revised after an internal review (statistics, feasibility and accuracy). Emily agreed to it, including every item in "Changes from proposal v2", on 2026-11-18. Item 23 (N3k becomes a control run, after the course feedback) was added later the same day and still needs Emily's agreement. It becomes the agreed protocol once Yihan confirms it in the pre-registration commit (§8)._
 
-Last updated: 2026-11-05
+Last updated: 2026-11-18
 
-> **In three sentences.** We train Qwen3-4B-Base with LoRA on 100, 300 and 1,000 short DeepSeek-V4-Pro math solutions, plus a 1-epoch run and a numbers-corrupted copy, and score every model on MATH-500 the same way. Before any MATH-500 run we freeze this plan and our predictions in one commit, and all MATH-500 answers, except those of the two reference runs (B0m, Ref), are graded in a single pass at the end, so no choice can be steered by early scores (§8). Emily's first jobs are the 3060 environment, the memory test and the label test (§12).
+> **In three sentences.** We train Qwen3-4B-Base with LoRA on 100, 300, 1,000 and 3,000 short DeepSeek-V4-Pro math solutions, plus a 1-epoch run and a numbers-corrupted copy, and score every model on MATH-500 the same way. Before any MATH-500 run we freeze this plan and our predictions in one commit, and all MATH-500 answers, except those of the two reference runs (B0m, Ref), are graded in a single pass at the end, so no choice can be steered by early scores (§8). Emily's first jobs are the 3060 environment, the memory test and the label test (§12).
 
 **How this relates to the proposal.** [`proposal-distillation.md`](proposal-distillation.md) (v2) says *what* we test and *why*. This protocol says exactly *how*: data, training, evaluation, statistics and the decision rules. Once both of us agree it, we commit it before any MATH-500 evaluation. From then on the protocol wins over the proposal. Any later change goes into the deviations log (§8).
 
@@ -83,6 +83,15 @@ The research and the review forced these changes. Each needs Emily's agreement.
     - The eligible examples average 2,166 tokens before the answer filter [W], so the training budget is about 20M tokens, not 25M (§9.1).
     - [P]'s 500–1,500 tokens/s is an aggregate rate, so evaluation takes about 5–16 h, and up to about 64 h if outputs run to the cap (§9.1). [P] guessed 2–9 h.
 
+**After the course feedback on the one-pager (2026-11-18)**
+
+23. **N3k becomes a control run.** The feedback said that 100 examples may be too few and suggested a larger data set.
+    - N100 stays, because it is the P1 point.
+    - N3k-s0 (ranks 1–3,000) moves from bonus to control. Its data, manifest and paraphrase audit already exist (§3.2 steps 11–12). It is generated with the same k as the other students and graded in the single scoring pass (§8).
+    - It extends the amount curve past the scale of s1K and LIMO (about 1,000 examples). It is reported descriptively: it is in no Holm family and not on the P3 grid, so P1–P5 are unchanged (§6.4, §7.9).
+    - It is cut after N300-s1 and before E1 (§9.4), and trained after E1-s0 (§9.5).
+    - Cost at the measured speed: about 20.5M tokens, about 7.5 h on the 3060, plus one more student checkpoint to evaluate (§9.1).
+
 The course framing is unchanged. The learnability-gap paper is a poster in the 2nd AI for Math Workshop at ICML 2025, which we confirmed on [its ICML page](https://icml.cc/virtual/2025/52467) [W]. [M] had marked this UNVERIFIED because the arXiv record names no venue. Whether a workshop-paper replication counts for the course is still an open question [P].
 
 ---
@@ -91,7 +100,7 @@ The course framing is unchanged. The learnability-gap paper is a poster in the 2
 
 ### 1.1 Questions [P]
 
-1. **Amount:** how does MATH-500 accuracy change with the number of distilled problems N ∈ {0, 100, 300, 1,000}?
+1. **Amount:** how does MATH-500 accuracy change with the number of distilled problems N ∈ {0, 100, 300, 1,000}? N = 3,000 extends the curve descriptively (change 23).
 2. **Repetition:** at N = 1,000, do 3 epochs beat 1 epoch?
 3. **Ability vs style:**
    - Do style markers reach the teacher's level at a smaller N than accuracy does?
@@ -146,7 +155,7 @@ The proposal makes P3 and P5 conditional on P2 [P]. That is a logical preconditi
 | C1k-s0 | content-corrupted copy of N1k | 1,000 | 3 | 0 | 375 | k | P5 | core |
 | Ref | Qwen3-4B (official post-trained), thinking mode | – | – | – | – | 1 | What a full post-training pipeline reaches | reference |
 | S1k-s0 | step-shuffled copy of N1k | 1,000 | 3 | 0 | 375 | 1 | Structure control (optional) [P] | bonus |
-| N3k-s0 | clean, ranks 1–3,000 | 3,000 | 3 | 0 | 1,125 | 1 | Longer curve [P] | bonus |
+| N3k-s0 | clean, ranks 1–3,000 | 3,000 | 3 | 0 | 1,125 | k | Extends the amount curve past about 1,000 examples (course feedback, change 23); descriptive, in no Holm family | control |
 | N1k-ep1, N1k-ep2 | N1k-s0 checkpoints at the end of epochs 1 and 2 | 1,000 | (1), (2) | 0 | 125, 250 | 1 | Training dynamics only, not P4 (§4.8) | bonus |
 | Q17-N300, Q17-N1k | Qwen3-1.7B-Base, clean | 300, 1,000 | 3 | 0 | 114, 375 | 1 | Size axis across the 3B line [P] | bonus |
 | GSM8K-* | B0, N1k-s0 and Ref on GSM8K test | – | – | – | – | 1 | Secondary benchmark [P] | bonus |
@@ -710,6 +719,7 @@ As a preview, eligible sample rows average 2,166 tokens including the prompt (me
 - **Crossing point.**
   - *Accuracy:* the smallest N ∈ {100, 300, 1,000} with a′(N) ≥ 0.8. Accuracy therefore always crosses by N1k.
   - *Marker:* the smallest N with m′(N) in [0.8, 1.2]. m′ > 1.2 is reported as "overshoot" and does not count as crossed. A marker that never crosses gets "> 1,000".
+  - *N3k* is not on this grid, so P3 is unchanged. Its a′ and m′ are reported descriptively (§7.9).
   - Why the band: a student that rambles or loops to the 8,192 cap gets a length far above the teacher's, and degenerate "wait/hmm" loops inflate the reflection rate in the same way. Small-N SFT on long CoT inflating length is documented ([M]: Through the Valley; Sober Look Fig. 8). The band applies to markers only: accuracy above N1k's level is not degeneration.
 - **Bootstrap replicates.** In a replicate where a denominator (Acc\*(N1k) − Acc\*(B0), or m_teacher − m\*(B0)) is 0 or has the opposite sign to its full-sample value, the ordering counts as not holding.
 - **Dropping a marker.** If m_teacher lies inside the 95% bootstrap interval of m(B0), the marker cannot separate B0 from the teacher. It is dropped from P3, and the drop is reported. If one marker is dropped, P3 is judged on the other and labelled "one marker". If both are dropped, P3 is not tested.
@@ -827,7 +837,8 @@ Notes on the table:
 - E1 − N300, a near step-matched comparison of coverage and repetition.
 - D(N300, B0), and the per-set B0 accuracies (E0–E3).
 - The N1k-ep1 and N1k-ep2 checkpoints.
-- N3k, the 1.7B runs, S1k and GSM8K.
+- N3k: D(N3k, N1k) and D(N3k, B0), with their intervals and unadjusted p-values, and its a′ and m′ (§6.4). N3k is generated with the core k and graded in the single pass (§8), but it decides no prediction.
+- The 1.7B runs, S1k and GSM8K.
 - B0 and B0m next to the Qwen report's 54.10, after the single scoring pass (§8). The report labels it "MATH (4-shot, CoT)" with an unspecified prompt. [T] reads this as full MATH; [M] marks full MATH vs MATH-500 UNVERIFIED. Either way, it is not directly comparable to our MATH-500 number.
 - Ref@32k and Ref@8k. For orientation, the Qwen3 report gives Qwen3-4B (thinking) 97.0 on MATH-500 (Table 17) [T], with its own prompt and 32,768-token setup.
 - Accuracy against output length, hit-limit rate and repetition.
@@ -890,10 +901,11 @@ Each check below is computed for every decision it names. A verdict that changes
 | Training tokens, core + control | 9,400 example passes (N100 ×2 seeds, N300 ×2, N1k, E1, C1k) × 2,166 mean tokens [W] | ≈ 20.4M tokens | INFERRED; the mean is before the answer filter |
 | N100-d1 (optional control) | 300 × 2,166 | ≈ 0.65M tokens | INFERRED |
 | Training time on the 3060 | 20.4M ÷ 250–500 tokens/s [P] | ≈ 11–23 h | GUESS. Measured in week 1. |
-| N3k (bonus) | 9,000 × 2,166 | ≈ 19.5M tokens, ≈ 11–22 h | INFERRED / GUESS |
+| Training time, measured speed | 762 tokens/s over 49 steps (`results/week1/speed-qlora_adamw-2026-11-18.json`). Core + control with the actual subset means (`manifests/pool_counts.json`): ≈ 21.7M tokens | ≈ 7.9 h; ≈ 15.4 h with N3k | INFERRED from a measurement |
+| N3k (control since 2026-11-18) | 9,000 × 2,273 (the actual N3k mean, `manifests/pool_counts.json`) | ≈ 20.5M tokens, ≈ 7.5 h at 762 tokens/s | INFERRED from a measurement |
 | S1k (bonus) | 3,000 × 2,166 | ≈ 6.5M tokens, ≈ 4–7 h | INFERRED / GUESS |
 | Eval tokens per student checkpoint | 500 × k × L̄. If outputs resemble the training targets, L̄ ≈ 2.1k | ≈ 1.0M × k | INFERRED. L̄ measured on N1k-s0, the first student generated. |
-| Eval, 7 student checkpoints at k = 4 | ≈ 29M tokens ÷ 500–1,500 tokens/s aggregate ([P]'s guess was for the whole eval) | ≈ 5–16 h; up to ≈ 64 h if outputs run to the 8,192 cap | GUESS |
+| Eval, 8 student checkpoints at k = 4 (the original 7 plus N3k) | ≈ 33M tokens ÷ 500–1,500 tokens/s aggregate ([P]'s guess was for the whole eval) | ≈ 6–18 h; up to ≈ 73 h if outputs run to the 8,192 cap | GUESS (7-checkpoint values × 8/7) |
 | B0 and B0z | Two more checkpoints at the same k (§5.7). A zero-shot base model after `<think>\n` may often run to the cap. | lengths measured on 50 DEV problems | to be measured in week 1 |
 | DEV sensitivity runs (§6.3) | 200 × 2.1k per core checkpoint, k = 1 | ≈ 0.42M tokens each | INFERRED |
 | Ref | at most 500 × 32,768 ≈ 16.4M tokens; at most one full-length sequence fits per T4 (§5.4) | unknown; measured on 50 DEV problems | to be measured in week 1 |
@@ -968,20 +980,23 @@ Notes:
 **What may trigger a cut.** A cut is triggered only by the §9.1 compute numbers, logged in `docs/deviations.md` with those numbers and a timestamp before any trained checkpoint is scored.
 
 Cut in this order:
-1. The bonus runs: N3k, the 1.7B runs, S1k, N1k-ep1 and -ep2, GSM8K, and the DEV marker-sensitivity runs (§6.3).
+1. The bonus runs: the 1.7B runs, S1k, N1k-ep1 and -ep2, GSM8K, and the DEV marker-sensitivity runs (§6.3).
 2. N100-d1. P1 is then labelled "single data draw".
 3. N300-s1.
-4. E1. P4 then enters Holm with p = 1 and is reported as not tested.
-5. Lower k (8 → 4 → 2 → 1) for every checkpoint at once.
-6. Evaluate on the pre-registered 250-problem half of MATH-500 (MATH-250).
+4. N3k. The amount curve then ends at N1k, and the report says so (change 23).
+5. E1. P4 then enters Holm with p = 1 and is reported as not tested.
+6. Lower k (8 → 4 → 2 → 1) for every checkpoint at once.
+7. Evaluate on the pre-registered 250-problem half of MATH-500 (MATH-250).
    - Within each level, sort `unique_id` by `sha256("3705:" + unique_id)` and take the first L1 21, L2 45, L3 53, L4 64 and L5 67 problems. This is half of each level by largest remainder, with the one tie given to L3. [P]'s risk table proposes a stratified 250-problem subset; this fixes it in advance.
    - All contrasts, intervals, Holm tests and P3 values then use the same 250 problems for every arm, including arms already generated on all 500. Their 500-problem accuracies are reported descriptively only.
 
-B0m is generated and scored at gate 1b, so it is not in the cut order. B0z and Ref are kept unless step 6 is reached.
+B0m is generated and scored at gate 1b, so it is not in the cut order. B0z and Ref are kept unless step 7 is reached.
 
 ### 9.5 Training order (fixed)
 
-N1k-s0 → gate-2 DEV check → C1k-s0 → N300-s0 → N100-s0 → N100-s1 → E1-s0 → N300-s1 → N100-d1 → bonus runs.
+N1k-s0 → gate-2 DEV check → C1k-s0 → N300-s0 → N100-s0 → N100-s1 → E1-s0 → N3k-s0 → N300-s1 → N100-d1 → bonus runs.
+
+- N3k-s0 (1,125 steps, about 7.5 h at 762 tokens/s, §9.1) comes after the five never-cut runs and E1, so it cannot delay them (change 23).
 
 - C1k-s0 may start while N1k-s0's DEV check runs.
 - Students are generated on MATH-500 in this same order, so N1k-s0 is the first student for the k recomputation (§5.7), the dtype and parity repeats (§5.3, §5.8) and the token-id check (§5.8).
