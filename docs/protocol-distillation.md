@@ -1,6 +1,6 @@
 # Experiment protocol: distilling DeepSeek-V4-Pro math reasoning into Qwen3-4B-Base
 
-_Draft protocol v1.1, 2026-11-05. This is v1 revised after an internal review (statistics, feasibility and accuracy). Emily agreed to it, including every item in "Changes from proposal v2", on 2026-11-18. Item 23 (N3k becomes a control run, after the course feedback) was added later the same day and still needs Emily's agreement. It becomes the agreed protocol once Yihan confirms it in the pre-registration commit (§8)._
+_Draft protocol v1.1, 2026-11-05. This is v1 revised after an internal review (statistics, feasibility and accuracy). Emily agreed to it, including every item in "Changes from proposal v2", on 2026-11-18. Items 23 (N3k becomes a control run, after the course feedback) and 24 (one paraphrase-audit rater is an AI model) were added later the same day and still need Emily's agreement. It becomes the agreed protocol once Yihan confirms it in the pre-registration commit (§8)._
 
 Last updated: 2026-11-18
 
@@ -91,6 +91,14 @@ The research and the review forced these changes. Each needs Emily's agreement.
     - It extends the amount curve past the scale of s1K and LIMO (about 1,000 examples). It is reported descriptively: it is in no Holm family and not on the P3 grid, so P1–P5 are unchanged (§6.4, §7.9).
     - It is cut after N300-s1 and before E1 (§9.4), and trained after E1-s0 (§9.5).
     - Cost at the measured speed: about 20.5M tokens, about 7.5 h on the 3060, plus one more student checkpoint to evaluate (§9.1).
+
+**Paraphrase-audit rater (2026-11-18)**
+
+24. **One audit rater is an AI model.** In the paraphrase audit (§3.3 step 5), the verdicts in Yihan's rater file were made by Claude Mythos 5.2, run in Claude Code at Yihan's request. Yihan then reviewed the model's pass-1 verdicts, with its reasons shown, and agreed with all of them (2026-11-18). His review is not independent of the model, so the two raters are the model (with Yihan's review) and Emily.
+    - The model read every pass-1 pair and applied the same rule as a human rater: a pair is the same problem if solving one gives the other's answer.
+    - Emily still rates by hand, without looking at the model's verdicts. A pair is still blocked if either rater judges it the same problem.
+    - The file keeps its name, `manifests/audit_pass1_yihan.jsonl`, because `prep/audit.py` reads it under that name. `prep/` is unchanged.
+    - The report describes the audit as one human rater and one AI rater whose verdicts a human reviewed.
 
 The course framing is unchanged. The learnability-gap paper is a poster in the 2nd AI for Math Workshop at ICML 2025, which we confirmed on [its ICML page](https://icml.cc/virtual/2025/52467) [W]. [M] had marked this UNVERIFIED because the arXiv record names no venue. Whether a workshop-paper replication counts for the course is still an open question [P].
 
@@ -265,8 +273,8 @@ Steps:
    - `test/intermediate_algebra/1300` (3 rows, about 23k–30k tokens [D]; already removed by the cap).
 5. **Paraphrase audit**, for problems that are actually used.
    - Fit scikit-learn `TfidfVectorizer(analyzer='char', ngram_range=(5,5))` once on the whole eligible pool plus MATH-500. For every problem in N3k ∪ N100-d1 ∪ DEV ∪ exemplars, find its nearest MATH-500 problem by cosine similarity.
-   - Hand-check the 50 highest-scoring pairs. Two raters check independently (Yihan, and Emily as second rater). A pair is the same problem if solving one gives the other's answer, as in the three [D] leaks. A pair is blocked if either rater judges it the same problem.
-   - Confirmed pairs go on the blocklist, and steps 9–11 of §3.2 are regenerated. After each regeneration, hand-check every newly entered problem whose score exceeds the 50th audited pair's score. Stop when a pass confirms no new leak.
+   - Check the 50 highest-scoring pairs. Two raters check independently: Emily by hand, and Claude Mythos 5.2 (an AI model), whose verdicts Yihan reviews (change 24). The model's verdicts are recorded in Yihan's rater file. A pair is the same problem if solving one gives the other's answer, as in the three [D] leaks. A pair is blocked if either rater judges it the same problem.
+   - Confirmed pairs go on the blocklist, and steps 9–11 of §3.2 are regenerated. After each regeneration, the same two raters check every newly entered problem whose score exceeds the 50th audited pair's score. Stop when a pass confirms no new leak.
    - The method, the 50 and the stopping rule are protocol choices.
    - This targets reworded leaks that n-grams miss, as Yang et al. 2023 warn [M]. All three known leaks were rewordings [D].
 6. **GSM8K** (bonus only): run steps 1–4 against the GSM8K test set too. The 13-gram check finds 0 hits [D]. The 8-gram check finds 2 items and 2 problems (7 rows) [W].
@@ -1010,7 +1018,7 @@ N1k-s0 → gate-2 DEV check → C1k-s0 → N300-s0 → N100-s0 → N100-s1 → E
 
 | Threat | Why it matters | Mitigation |
 |---|---|---|
-| Contamination of the training data | All three confirmed leaks are AoPS rewordings that the card's claim does not cover [D] | Problem-level 13-gram, 8-gram and fuzzy checks, plus a two-rater hand audit of the 50 nearest pairs with a stopping rule (§3.3); counts reported |
+| Contamination of the training data | All three confirmed leaks are AoPS rewordings that the card's claim does not cover [D] | Problem-level 13-gram, 8-gram and fuzzy checks, plus a two-rater audit (one human, one AI model with human review) of the 50 nearest pairs with a stopping rule (§3.3); counts reported |
 | Contamination of the student's pretraining | Qwen3-4B-Base may have seen MATH problems | Shared by all arms, so it mainly shifts levels. It is not removed by pairing: training can change how much memorised MATH content is recalled, differently by arm (fine-tuning may unlock memorised answers). Reported as a limitation; claims are about MATH-500 accuracy, not uncontaminated ability. |
 | Length-cap selection bias | The cap favours shorter, likely easier problems. AoPS falls from 18.2% to 10.1% of the pool [D]. For 35.6% of length-eligible problems only their shorter solutions pass [D]. | Report the source mix and length distribution of every subset. The claims are about short-trace distillation [P]. Report per-level results. |
 | Answer-type selection (§3.2 step 6) | Math-Verify keeps about 30% of length-eligible rows and favours single-expression answers. On the sample, the AoPS share among passing rows is 12.3% vs 10.1%, and mean length is 2,068 vs 2,166 tokens [R]. | Report the pass rate by source, and the source and length mix before and after the filter. |
@@ -1141,7 +1149,7 @@ The roles follow [P]'s suggestion and can swap. The two lines hand off only thro
 - [ ] Agree the dollar cap for the rented-GPU fallback (§4.11)
 - [ ] Pin Qwen3-1.7B-Base (§3.1)
 - [ ] Write and commit the predictions file, update `predictions/README.md`, and push the pre-registration commit (§8, by 11/13)
-- [ ] The 50-pair paraphrase hand check, as two independent raters (§3.3 step 5)
+- [ ] The 50-pair paraphrase check, as two independent raters: Emily by hand, Claude Mythos 5.2 for Yihan (§3.3 step 5, change 24). The model's pass-1 verdicts were recorded and reviewed by Yihan on 2026-11-18; Emily's are open.
 - [ ] The blinded 100-output grader audit, after the scoring pass (§5.6)
 - [ ] Confirm the course rules: the Ed post on format and deadline, whether a workshop-paper replication counts, and the AI-use policy [P]
 
