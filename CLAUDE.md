@@ -1,6 +1,6 @@
 # CLAUDE.md — bc3705-final
 
-_Last updated: 2026-11-16_
+_Last updated: 2026-11-18_
 
 Project rules for anyone working in this repo with Claude Code. Read [README.md](README.md) first. Then read [docs/proposal-distillation.md](docs/proposal-distillation.md) (what and why) and [docs/protocol-distillation.md](docs/protocol-distillation.md) (exactly how). If the proposal and the protocol differ, the protocol wins.
 
@@ -27,7 +27,10 @@ BC3705 NLP final project, two people: Yihan and Emily.
 8. **Predictions are not conclusions.** Write "we predict" until the results are in. A refuted or inconclusive prediction is reported as such, using the wording rules in protocol §7.8.
 9. **Large files.** No datasets, checkpoints or raw outputs in git. Dataset text is never committed; manifests hold IDs and hashes only.
 10. **Secrets.** Keys only in `.env`, never committed or printed.
-11. **AI-use policy.** The course's AI-use and disclosure policy is not confirmed yet. Follow it once known.
+11. **AI-use policy** (the instructor's rules, as relayed by Yihan on 2026-11-16 and 2026-11-18).
+    - AI may help design the experiments, write and check code, and review our work, so commits may carry a Claude co-author line.
+    - **We write the reports ourselves** (the mid-project review and the final report). Do not draft report text with AI.
+    - After one of us has written a section, AI may refine it.
 
 ## Conventions
 
