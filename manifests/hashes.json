@@ -1,5 +1,37 @@
 {
-  "eval_files": {},
+  "eval_files": {
+    "data/eval/b0m_prompts_math500.jsonl": {
+      "lm_eval_version": "0.4.13",
+      "rows": 500,
+      "sha256": "5918a03b4c1c09dd7feb589974d2613e9e2e431cb45f2d6a0835667eee5541dd",
+      "task": "minerva_math500",
+      "task_version": "3.1"
+    },
+    "prompt_ids": {
+      "dev": {
+        "B0/E0": "e8fb589607be8a8b4769e896758538bef1c645e2e8417be56ca554c43c2c25c4",
+        "B0/E1": "b05b02e7b8505b603f513340f9047959f15686bf03bbf263d88739398a0165b6",
+        "B0/E2": "0a8c7d6013556527015fe7e9af13983f74a239edb18948148ff792303dd2d5a5",
+        "B0/E3": "49d85b760f448d6fb0bed6700605fd16b35acfc2efdc01f263dfa054b8a97851",
+        "B0z": "879b4959f886302e1567c7ebe126210c1aeef3441d6e4f449e74ecb19d5762b0",
+        "Ref": "cf226551b7512459e6754f96735837ee5cdf23a308445cf5c038f301b32eb133"
+      },
+      "math500": {
+        "B0/E0": "d1108bb9f655e158ebe7e5c1acd5f99f55b34b3c2d00b78703f2a1e28ca0efc9",
+        "B0/E1": "6edc6e9d1deb171447a1cbdd886ca416433fe5e27e3a3a437b69aec01afee984",
+        "B0/E2": "9240af2f60e4d30aba9ddd49bb2d1d1395e56b1b14e07528f0e03f09fb1702df",
+        "B0/E3": "1c1ddcfd38f492838e11c47f30d98f0e5babf930abcb1f4acac00e20a17131b3",
+        "B0m": "c0f893840f6c6093a495ead5e7d7d1652441b5bedfd920db836c621602231e96",
+        "B0z": "5bc0d8298166e359515a551d44674c0dcedcdbf718f0e1c94c34a2c9b7a8cdc1",
+        "Ref": "32862bb46ef8e6df1778ae026ba3a66728b774ef43d6339bdd224b486e51afd9"
+      },
+      "tokenizers": {
+        "base": "Qwen/Qwen3-4B-Base@906bfd4b4dc7f14ee4320094d8b41684abff8539",
+        "ref": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c"
+      },
+      "transformers": "5.23.0"
+    }
+  },
   "files": {
     "data/dev/DEV.jsonl": {
       "rows": 200,
@@ -158,9 +190,7 @@
     "reserve_smoke300.jsonl": "e7b00d2cc110901094e1105423b9b3a9f955190cd3a9fcb69e27dbca54606a89",
     "train_order.jsonl": "885d9a56baf461637496bdd1b612da80af0c11569e6daffa8ef269a07c56ae33"
   },
-  "pending": [
-    "the 500 rendered B0m prompts (eval line, §4.1), under eval_files"
-  ],
+  "pending": [],
   "prep": {
     "commit": "1a65fb5efe18810241dad523ae28517eb33158fd",
     "prep_py_sha256": "4f61696c42df93096c6e1ab3fef29b3615681b1b70a85106297d337f007bbea3",
