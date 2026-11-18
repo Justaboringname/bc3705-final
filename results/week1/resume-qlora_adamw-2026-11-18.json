@@ -1,0 +1,83 @@
+{
+  "test": "\u00a74.9 resume",
+  "precision": "qlora_adamw",
+  "train_file": "data/reserve/smoke300.jsonl",
+  "run_a": "30 steps uninterrupted",
+  "run_b": "save at 20, stop, resume to 30",
+  "steps": [
+    {
+      "step": 21,
+      "uuids_equal": true,
+      "loss_a": 0.6861746907234192,
+      "loss_b": 0.6861045956611633,
+      "rel_diff": 0.00010215337756331359
+    },
+    {
+      "step": 22,
+      "uuids_equal": true,
+      "loss_a": 0.7840376496315002,
+      "loss_b": 0.7843078374862671,
+      "rel_diff": 0.0003446108167048288
+    },
+    {
+      "step": 23,
+      "uuids_equal": true,
+      "loss_a": 0.7603932619094849,
+      "loss_b": 0.7613260746002197,
+      "rel_diff": 0.001226750337571906
+    },
+    {
+      "step": 24,
+      "uuids_equal": true,
+      "loss_a": 0.7664943933486938,
+      "loss_b": 0.7669703364372253,
+      "rel_diff": 0.0006209348596173984
+    },
+    {
+      "step": 25,
+      "uuids_equal": true,
+      "loss_a": 0.643915057182312,
+      "loss_b": 0.6451378464698792,
+      "rel_diff": 0.001898991604448426
+    },
+    {
+      "step": 26,
+      "uuids_equal": true,
+      "loss_a": 0.6969419121742249,
+      "loss_b": 0.6976127624511719,
+      "rel_diff": 0.0009625626830996485
+    },
+    {
+      "step": 27,
+      "uuids_equal": true,
+      "loss_a": 0.6329780220985413,
+      "loss_b": 0.6337538361549377,
+      "rel_diff": 0.0012256571781503443
+    },
+    {
+      "step": 28,
+      "uuids_equal": true,
+      "loss_a": 0.6232279539108276,
+      "loss_b": 0.6233317852020264,
+      "rel_diff": 0.0001666024294115453
+    },
+    {
+      "step": 29,
+      "uuids_equal": true,
+      "loss_a": 0.7456645965576172,
+      "loss_b": 0.7462857961654663,
+      "rel_diff": 0.0008330818047643774
+    },
+    {
+      "step": 30,
+      "uuids_equal": true,
+      "loss_a": 0.520194411277771,
+      "loss_b": 0.5204986929893494,
+      "rel_diff": 0.00058493844797554
+    }
+  ],
+  "max_rel_diff": 0.001898991604448426,
+  "all_uuids_equal": true,
+  "loss_tol": 0.01,
+  "pass": true
+}
