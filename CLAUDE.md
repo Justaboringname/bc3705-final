@@ -6,7 +6,7 @@ Project rules for anyone working in this repo with Claude Code. Read [README.md]
 
 **Current status (2026-11-09):** both of us agreed on the distillation direction, and the one-page course proposal ([docs/proposal-one-pager.md](docs/proposal-one-pager.md)) was submitted on 11/9. The protocol still needs both of us to agree (target 11/12). The earlier KV-sharing direction ([docs/plan.md](docs/plan.md)) was dropped after gate 1 failed. Don't build its A1–A3 training.
 
-**2026-11-16:** the data line ([prep/](prep/README.md), `manifests/`) and the training line ([training/](training/README.md), `configs/`) are on `main`. The training subsets are provisional until the paraphrase audit is done (see prep/README.md).
+**2026-11-16:** the data line ([prep/](prep/README.md), `manifests/`) and the training line ([training/](training/README.md), `configs/`) are on `main`. The paraphrase audit finished on 2026-11-18 (pass 1, 50 pairs, both raters found no leak), so the training subsets are no longer provisional (see prep/README.md).
 
 **2026-11-18:** the evaluation line ([eval/](eval/README.md), `analysis/stats.py`) is on `main`, tested with a fake engine only; nothing has run on Kaggle or on MATH-500 yet. Where the protocol leaves a choice open, the reading the code takes is listed in [eval/INTERFACES.md](eval/INTERFACES.md) §13–14; both of us should read that list before the pre-registration commit.
 
