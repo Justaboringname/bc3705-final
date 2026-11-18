@@ -1,0 +1,534 @@
+# Evaluation line: interface contract
+
+_Last updated: 2026-11-18_
+
+This file is the contract between the foundation (`eval/common.py`, `eval/prompts.py`, done) and the five builders who work in parallel on top of it. The protocol is `docs/protocol-distillation.md`. Where this file and the protocol differ, the protocol wins: report the conflict and do not change either file yourself. "§" means a protocol section.
+
+Hard rules for every builder, the same as for the foundation:
+- Write only to your own files (table in section 1).
+- Never write under `~/Projects`. `data/` in this worktree is a symlink into it, so every default path under `data/` is read-only for you. Tests use `tmp_path`.
+- No git commit, checkout, stash, reset or push. No `rm -rf`. Do not kill processes.
+- Never run a model, never download weights, never generate on or score MATH-500. Tests use toy strings, DEV rows and synthetic scores.
+- Python: the prep env (`~/venvs/bc3705-prep`, see `prep/README.md`). Never `pip install` into it.
+- vLLM, torch, PEFT, Math-Verify and lm-eval are imported inside the function that needs them, never at module level.
+
+## 1. Modules and owners
+
+| Owner | Files |
+|---|---|
+| foundation (done) | `eval/__init__.py`, `eval/common.py`, `eval/prompts.py`, `eval/tests/test_common.py`, `eval/tests/test_prompts.py`, `eval/requirements-eval.txt`, `analysis/__init__.py`, `analysis/tests/` (folder), this file |
+| extract-score builder | `eval/extract.py`, `eval/score.py`, `eval/grader_audit.py`, `eval/tests/test_extract.py`, `eval/tests/test_score.py` |
+| markers builder | `eval/markers.py`, `eval/tests/test_markers.py` |
+| generate builder | `eval/generate.py`, `eval/engines.py`, `eval/k_rule.py`, `eval/measure_r.py`, `eval/kaggle/` (day-1 check and run scripts), `eval/tests/test_generate.py` |
+| stats builder | `analysis/stats.py`, `analysis/tests/test_stats.py` |
+| aux builder | `eval/render_b0m.py`, `eval/logprob_ref.py`, `eval/logprob_vllm.py`, `eval/compare_logprobs.py`, `eval/make_random_adapter.py`, `eval/tests/test_aux.py`, `eval/README.md` |
+
+Never edit another owner's file. If you need something from `common.py` or `prompts.py` that is not there, write it as a private helper in your own module and list it in your report.
+
+### Who computes which per-row field
+
+| Field(s) | Defined in | Written by |
+|---|---|---|
+| every raw field (section 5) | `eval/generate.py` | `eval/generate.py` |
+| `extracted_answer`, `gold_answer`, `parse_status`, `correct`, `correct_strict`, `boxed`, `score_commit` | `eval/extract.py` (extraction, parse status), `eval/score.py` (verify) | `eval/score.py` |
+| `think_closed`, `n_reasoning_tokens`, `n_reflection`, `n_retok_tokens`, `rep4` | `eval/markers.py::marker_fields` | `eval/score.py`, which calls `markers.marker_fields` once per row |
+
+`generate.py` never computes a marker or a score. `markers.py` never reads raw files or writes score files. `score.py` never re-implements a marker. `analysis/stats.py` reads only `results/scores/` and `results/summary/teacher_markers.json` (§11 step 4).
+
+## 2. Conventions
+
+**Imports.** `eval/` and `analysis/` are packages. Every script and test starts with these lines:
+
+```python
+ROOT = Path(__file__).resolve().parents[1]          # parents[2] in eval/tests/ and analysis/tests/
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from eval import common as C                         # analysis: also `from eval import markers as M` etc.
+```
+
+- Never write a bare `import common`: `prep/common.py` has the same module name.
+- `common.py` loads `training/train_common.py` as `C.T` and `prep/common.py` as `C.P`, by file path under unique module names. Use `C.T.train_text`, `C.T.encode_example`, `C.P.wrap_gold` and `C.P.last_boxed_span` from there; do not copy them.
+- Scripts run from the repo root, e.g. `python eval/score.py ...`.
+
+**Tests.** The suite runs as `python -m pytest -q eval/tests analysis/tests`, and also together with `prep/tests` and `training/tests`.
+- Test files have no `__init__.py`, so basenames must be unique across `eval/tests` and `analysis/tests`.
+- A test that needs the pinned tokenizer skips when it cannot load (see `test_prompts.py::_tok`).
+- A test that needs `data/` skips when the folder is absent.
+- Ref prompts need jinja2. Use `pytest.importorskip("jinja2")`, because the prep venv does not have it.
+
+**Style.** Plain Python 3.11, type hints, small pure functions. Docstrings cite protocol sections ("§5.6 step 2"). Plain English comments. CLIs use argparse. Every path is a flag whose default is the protocol path.
+
+**Errors.** Library functions raise `ValueError`. A CLI turns that into `sys.exit(message)`. A guard failure is never a warning.
+
+## 3. Paths
+
+All paths are relative to the repo root. Each CLI takes `--data-root` (default `data`), `--results-root` (default `results`) and `--hashes` (default `manifests/hashes.json`) where relevant.
+
+| Path | What | Written by |
+|---|---|---|
+| `data/raw/math500-test.jsonl` | MATH-500, sha256 pinned in §3.1 | prep (read-only) |
+| `data/dev/DEV.jsonl` | DEV, sha256 in `hashes.json` `files` | prep (read-only) |
+| `data/exemplars/b0_prefix_E{0..3}.txt` | B0 prefixes, sha256 in `hashes.json` `files` | prep (read-only) |
+| `data/eval/b0m_prompts_math500.jsonl` | the 500 rendered B0m prompts (section 4.3) | `render_b0m.py` (Mac) |
+| `data/eval/b0m_prompts_dev.jsonl` | optional DEV rendering, for harness debugging of B0m | `render_b0m.py --dataset dev` |
+| `results/raw/<run_id>.part-<gpu>.jsonl` | MATH-500 raw rows, gitignored (§5.11) | `generate.py` |
+| `results/raw/dev/<run_id>.part-<gpu>.jsonl` | DEV raw rows, gitignored | `generate.py` |
+| `results/scores/<run_id>.jsonl` | MATH-500 score rows, committed (§11) | `score.py` |
+| `results/raw/scores-dev/<run_id>.jsonl` | DEV score rows, gitignored: `gold_answer` is DEV dataset text (§3.6; changed 2026-11-18 after review) | `score.py` |
+| `results/scores/single_pass.json` | marker that the single MATH-500 pass ran (section 7.3) | `score.py` |
+| `results/summary/health/<dataset>/<run_id>.json` | score-free health numbers (section 7.4) | `score.py --health` |
+| `results/summary/teacher_markers.json` | teacher reference values, §6.3 (section 8.3) | `markers.py teacher` |
+| `results/summary/` | every table and figure, each naming its run ids and commits (§11) | `stats.py`; `compare_logprobs.py` writes `results/summary/logprobs/` |
+| `results/sessions/<session_id>.json` | one per Kaggle session: image tag, driver, CUDA, vLLM KV-cache and max-concurrency lines, pip-freeze sha256, §5.12 checklist results, quota hours | `generate.py` / `eval/kaggle/` |
+| `results/raw/logprobs/<tag>.jsonl` | per-token log-probs, gitignored (section 10) | `logprob_ref.py`, `logprob_vllm.py` |
+| `checkpoints/random-r64/` | the random r = 64 adapter of the week-1 parity test, gitignored | `make_random_adapter.py` |
+
+Path helpers in `common.py`:
+- `raw_path(run_id, gpu, dataset, results_root)`, `raw_paths(run_id, dataset, results_root)`
+- `score_path(run_id, dataset, results_root)`, `single_pass_marker(results_root)`, `summary_dir(results_root)`
+- `b0m_prompts_path(dataset, data_root)`, `b0m_hash_key(dataset)`
+
+## 4. Datasets, groups and runs
+
+### 4.1 Datasets
+
+Two datasets, `"dev"` and `"math500"`; GSM8K (bonus) is not supported yet. Load them with `C.load_problems(dataset, data_root=C.DATA, hashes_path=C.HASHES, check_sha=True) -> list[C.Problem]`, which checks the file's sha256 first.
+
+```python
+@dataclass(frozen=True)
+class Problem:
+    dataset: str            # "dev" | "math500"
+    index: int              # 0-based position in the file; the GPU split is by index parity (§5.3)
+    unique_id: str          # MATH-500 unique_id (e.g. "test/precalculus/807.json"); DEV: the row's uuid
+    problem: str
+    answer: str             # MATH-500 `answer`; DEV `expected_answer`, unchanged
+    gold: str               # the g handed to Math-Verify: parse(g) (§5.6 step 3)
+    level: int | None       # 1-5 on MATH-500, None on DEV
+    subject: str | None     # None on DEV
+    reasoning_content: str | None = None   # DEV only: the teacher's chosen solution
+    content: str | None = None             # DEV only
+```
+
+`C.gold_answer(dataset, answer)` builds the gold string:
+- MATH-500: `"$" + answer + "$"`, always (§5.1, §5.6 step 3). Three golds contain `\$`.
+- DEV: `C.P.wrap_gold(expected_answer)`, the training answer filter's rule (§3.2 step 6). An answer already starting with `\(`, `\[` or `$` is kept as it is; anything else gets `$…$`. Nothing is stripped: 16 DEV answers start with a newline.
+
+Fixed selections, MATH-500 only, all 500 problems required:
+- `C.anchor_ids(problems) -> list[str]`: §5.9, the first 100 by `sha256("3705:anchor:" + unique_id)`.
+- `C.math250_ids(problems) -> list[str]`: §9.4 step 7. Within each level, sort by `sha256("3705:" + unique_id)` and take L1 21, L2 45, L3 53, L4 64, L5 67.
+- `C.select(problems, ids) -> list[Problem]` returns them in dataset index order.
+- `C.gpu_share(problems, gpu, n_gpus=2)` gives one process's half.
+
+Both selections are frozen by digests in `test_common.py`.
+
+DEV sub-samples ("50 DEV problems" in §5.4, §5.7 and §5.8; "20 DEV targets" in §5.3; "20 DEV examples" in §4.5) are the first N problems in DEV file order: `problems[:N]`.
+
+### 4.2 Groups
+
+| Group | Prompt (section 4.3) | Tokenizer | Weights | stop_token_ids / stop | max_tokens | max_model_len | Region / extraction (§5.6) |
+|---|---|---|---|---|---|---|---|
+| `B0` | A.2: prefix E(j mod 4) + test block, ends `Solution:\n` | base | base | [151643] / `"\n\nProblem:"` | 8,192 | 12,288 | whole output / last `\boxed{}` |
+| `B0z` | A.1, ends ids [151667, 198] | base | base | [151643] / `"\n\nProblem:"` | 8,192 | 12,288 | after last `</think>`, else whole / last `\boxed{}` |
+| `student` | A.1 (same ids as B0z) | base | base + LoRA adapter | [151643] / `"\n\nProblem:"` | 8,192 | 12,288 | as B0z |
+| `B0m` | A.3: rendered file | base | base | [151643] / `"Problem:"` | 8,192 | 12,288 | whole output / Math-Verify default extraction, `boxed_match_priority=0` |
+| `Ref` | A.4: Qwen3-4B chat template, `enable_thinking=True` | ref | Qwen3-4B | [151645, 151643] / none | 32,768 | longest Ref prompt + 32,768, ≤ 40,960 | as B0z |
+
+- "base" is `Qwen/Qwen3-4B-Base` @ `906bfd4b…` and "ref" is `Qwen/Qwen3-4B` @ `1cfa9a72…` (§3.1). Both are loaded with `C.load_tokenizer("base" | "ref")`.
+- In code, read the table's values from `C.MAX_TOKENS`, `C.STOP_TOKEN_IDS`, `C.STOP_STRINGS`, `C.REGION`, `C.EXTRACTION`, `C.model_for(group)` and `C.tokenizer_kind(group)`. Never retype them.
+- `C.max_model_len(group, longest_prompt_tokens)` returns the engine value and raises if the longest prompt does not fit. Pass the longest prompt over the **whole dataset** being generated, not one GPU's half, so both processes agree. Measured on 2026-11-18:
+
+| Longest prompt (tokens) | B0 (any set) | B0z / students | Ref | max_model_len, Ref |
+|---|---|---|---|---|
+| DEV | 1,559 | 241 | 242 | 33,010 |
+| MATH-500 | 2,131 | 813 | 814 | 33,582 |
+
+  B0m is not measured yet; `test_prompts.py` checks it once the rendered file exists.
+- Sampling (§5.3) is `C.sampling_kwargs(group, sample_idx)`. It gives the exact `SamplingParams` keyword arguments:
+  - temperature 0.6, top_p 0.95, top_k 20, min_p 0.0, presence_penalty 0.0;
+  - `n=1` and `seed=sample_idx`;
+  - max_tokens, `stop` (`None` for Ref) and `stop_token_ids` per group.
+
+  Names are checked against `vllm/sampling_params.py` at v0.33.0. Never one request with `n=k`.
+- Engine constants:
+  - `C.ENGINE_KWARGS = {"generation_config": "vllm", "dtype": "half"}`;
+  - `C.ENGINE_ENV = {"VLLM_ENABLE_V1_MULTIPROCESSING": "0"}`;
+  - `C.LORA_KWARGS = {"enable_lora": True, "max_lora_rank": 64, "max_loras": 1}`, students only;
+  - `C.REF_GPU_MEMORY_UTILIZATION = 0.95`, Ref only; the other groups keep vLLM's default.
+
+  The `EngineArgs` names (`generation_config`, `max_model_len`, `enable_lora`, `max_lora_rank`, `max_loras`, `tokenizer_revision`, `enforce_eager`, `tensor_parallel_size`, `pipeline_parallel_size`) exist in `vllm/engine/arg_utils.py` at v0.33.0.
+
+### 4.3 Prompts (`eval/prompts.py`)
+
+```python
+@dataclass(frozen=True)
+class Prompt:
+    token_ids: tuple[int, ...]   # pass to vLLM as TokensPrompt(prompt_token_ids=list(token_ids))
+    sha256: str                  # C.prompt_sha256(token_ids): the row's prompt_sha256
+    exemplar_set: int | None     # B0: j mod 4; None otherwise
+    text: str
+
+PR.make_context(groups, dataset, problems, *, data_root=C.DATA, hashes_path=C.HASHES,
+                base_tok=None, ref_tok=None, require_b0m_hash=True) -> PR.PromptContext
+PR.build_prompt(group, problem, sample_idx, ctx) -> PR.Prompt                       # cached per (builder, id, set)
+PR.longest_prompt(group, problems, ctx, samples=range(4)) -> tuple[int, str]       # (tokens, unique_id)
+PR.group_hashes(problems, ctx, groups) -> dict[str, str]                           # keys B0/E0..B0/E3, B0z, B0m, Ref
+PR.check_prompt_hashes(problems, ctx, groups, hashes_path=C.HASHES) -> list[str]   # §5.12 item 3; [] = pass
+PR.load_b0_prefixes(data_root, hashes_path) -> dict[int, str]                      # sha256 checked at load
+PR.load_b0m_prompts(dataset, problems, data_root, hashes_path, require_hash=True) -> dict[str, str]
+PR.a1_prompt_text(problem), PR.b0_prompt_text(problem, prefix), PR.ref_prompt_text(problem, ref_tok)
+```
+
+- Every prompt is tokenized by `C.encode(tok, text)`, which is `tok(text, add_special_tokens=False)["input_ids"]`. It is the same call as training, applied to the whole string in one call.
+- `prompt_sha256` is the sha256 of the id list serialised as compact JSON (`json.dumps(ids, separators=(",", ":"))`, UTF-8). Test vector: `[151667,198]` → `29feda09ec1e6eebbb07b9152ce58166fa0bf6f6161bc0098c73dcd85c051051`.
+- A group hash is `C.group_prompt_hash(per_problem_hashes)`: the sha256 of the per-problem `prompt_sha256` values, in dataset index order, joined by `"\n"`.
+- The B0 hash for set e uses sample j = e. Students share the `B0z` key.
+- `C.check_base_tokenizer(tok, dev_problem=None)` runs §3.2 step 3 on the base tokenizer, and on `llm.get_tokenizer()` of a base or student engine:
+  - `<think>\n` and `\n</think>\n\n` give the protocol ids;
+  - EOS is 151643 and `<|vision_pad|>` is 151654;
+  - with a DEV problem, its A.1 ids end in [151667, 198].
+- `C.check_ref_tokenizer(tok)` checks the Ref tokenizer: the same two think encodings, EOS 151645, and the ChatML ids 151644 and 151645. The §3.2 step 3 EOS assertion does not hold for Qwen3-4B (Protocol question 1).
+
+**B0m rendered file** (written by `render_b0m.py`, read by `prompts.py`). It is JSONL in prep's byte layout (`C.write_jsonl`), with one row per problem in dataset file order and keys in exactly this order:
+
+```json
+{"index": 0, "unique_id": "test/precalculus/807.json", "prompt": "Problem:\n...\n\nSolution:", "lm_eval_version": "0.4.13", "task": "minerva_math500", "task_version": "3.1", "num_fewshot": 4}
+```
+
+Each `prompt` is `task.fewshot_context(doc, num_fewshot=4)`, with `doc` built from **our pinned** MATH-500 row, never lm-eval's own download of the dataset. It starts with `Problem:\n` and ends with `Solution:`, with no trailing space or newline. For MATH-500 doc 0 it should tokenize to 690 tokens (§5.2). The aux builder confirms this against lm-eval 0.4.13 before the first render. Before writing, `render_b0m.py` also asserts that lm-eval's own `task.test_docs()` gives the same 500 `problem` strings, in the same order, as the pinned file. The two readings ("lm-eval's prompt" and "our pinned rows") then cannot silently differ (Protocol question 18).
+
+### 4.4 Run registry (`C.REGISTRY`, `C.get_run(run_id) -> C.Run`)
+
+| run_id | group | priority | k | score pass | problems | adapter from |
+|---|---|---|---|---|---|---|
+| `B0` | B0 | core, never cut | core k | single | all | – |
+| `B0z` | B0z | control (not cuttable, Protocol question 12) | core k | single | all | – |
+| `B0m` | B0m | control | 1 | early | all | – |
+| `N100-s0`, `N300-s0`, `N1k-s0`, `C1k-s0` | student | core, never cut | core k | single | all | `configs/runs/<id>.yaml` |
+| `N100-s1` | student | control, never cut | core k | single | all | `configs/runs/N100-s1.yaml` |
+| `N100-d1`, `N300-s1`, `E1-s0`, `N3k-s0` | student | control | core k | single | all | `configs/runs/<id>.yaml` |
+| `Ref` | Ref | reference | 1 | early | all | – |
+| `Ref@8k` | Ref | reference, **derived by score.py, never generated** | 1 | early | all | – |
+| `S1k-s0` | student | bonus | 1 (more only if budget allows) | bonus | all | `configs/runs/S1k-s0.yaml` |
+| `N1k-ep1`, `N1k-ep2` | student | bonus | 1 | bonus | all | `configs/runs/N1k-s0.yaml`, epoch 1 / 2 |
+| `Q17-N300`, `Q17-N1k` | student | bonus, **unsupported** (base not pinned) | – | – | – | – |
+| `B0-anchor-<session_id>` | B0 | anchor (§5.9), one per Kaggle session that generates on MATH-500 (Protocol question 26) | sample 0 only (E0, seed 0) | single | anchor-100 | – |
+| `N1k-s0-rerun` | student | rerun (§5.9 byte-identity) | sample 0 only | single | anchor-100 (Protocol question 7) | `configs/runs/N1k-s0.yaml` |
+| `GSM8K-*` | – | **unsupported** (needs a third dataset) | – | – | – | – |
+
+Helpers:
+- `C.sample_indices(run, k)` gives the j's to generate. It raises if k ∉ {8, 4, 2, 1}, or if B0m or Ref get k ≠ 1. Anchors and the re-run always get `[0]`.
+- `C.exemplar_set(group, j)` gives `j % 4` for B0 and `None` otherwise.
+- `C.problems_for_run(run, problems)` gives all problems, or the anchor-100 set.
+- `C.anchor_run_id(session_id)`: session ids match `[A-Za-z0-9_-]{1,64}`.
+- `C.SINGLE_PASS_RUNS` = the 11 core and control runs the single pass must account for.
+- `C.CUT_ORDER = ("N100-d1", "N300-s1", "N3k-s0", "E1-s0")` (§9.4; all bonus runs are cut first).
+
+The core k is chosen once by the §5.7 rule and recorded in `docs/decisions.md`; it is never a constant in code. Every CLI takes `--k`.
+
+**Adapter hand-off (§5.3).** Proposed for Emily's run configs; not there yet, so `generate.py` stops with a clear message until it is:
+
+```yaml
+adapter:                         # filled after training; read by C.expected_adapter_sha256(run)
+  sha256: <sha256 of adapter_model.safetensors of the final adapter>
+  epoch_sha256: {1: <sha256>, 2: <sha256>}      # N1k-s0.yaml only, for N1k-ep1 / N1k-ep2
+  kaggle_dataset: <owner>/<slug>                 # informative
+  kaggle_version: <int>                          # informative
+```
+
+## 5. Raw rows (written by `generate.py`)
+
+One row per problem × run × sample (§11). The authoritative field list is `C.RAW_FIELDS`, with the types in `C.FIELD_TYPES`; `C.validate_row(row, "raw")` must return `[]` for every row written. "ext" marks a field that is not in §11.
+
+| Field | Type | Value |
+|---|---|---|
+| `run_id` | str | registry id |
+| `group` (ext) | str | `C.get_run(run_id).group` |
+| `dataset` (ext) | str | `dev` / `math500` |
+| `unique_id`, `level`, `subject` | str, int\|null, str\|null | from `Problem` |
+| `sample_idx`, `sample_seed` | int, int | j and j |
+| `exemplar_set` | int\|null | 0–3 for B0 (E0–E3), null otherwise |
+| `prompt_sha256` | str | `Prompt.sha256` |
+| `n_prompt_tokens` (ext) | int | `len(Prompt.token_ids)` |
+| `output_text` | str | `CompletionOutput.text` as returned (raw only) |
+| `output_token_ids` | list[int] | `CompletionOutput.token_ids`, minus its last id **iff** `finish_reason == "stop"` and that id is in the group's `stop_token_ids` or is the engine EOS. Nothing else is removed (raw only). |
+| `n_gen_tokens` | int | `len(output_token_ids)` |
+| `finish_reason` | str | `stop` / `length` |
+| `stop_reason` (ext) | int\|str\|null | `CompletionOutput.stop_reason` |
+| `model_sha` | str | revision of `C.model_for(group)` |
+| `adapter_path`, `adapter_sha256` | str\|null | students: the adapter directory and the sha256 of its `adapter_model.safetensors`, checked equal to `C.expected_adapter_sha256(run)` before loading (§5.12 item 7) |
+| `engine` | str | `"vllm==<version>"`; debug backends use their own name, e.g. `"fake"` |
+| `dtype` | str | `float16` (or `float32` under the §5.8 fallback) |
+| `gpu` | str | device name, e.g. `Tesla T4` |
+| `part` (ext) | int | process index, the `<gpu>` in the file name |
+| `max_tokens`, `max_model_len` | int, int | the values actually used |
+| `temperature`, `top_p`, `top_k`, `min_p` (ext) | float, float, int, float | from `C.SAMPLING` |
+| `session_id` | str | `--session-id` |
+| `prereg_commit` (ext) | str\|null | `--prereg-commit`; required on MATH-500 |
+| `eval_commit` | str | `C.git_commit()` or `--eval-commit` (required where there is no `.git`, e.g. Kaggle) |
+| `timestamp` | str | `C.utc_now()`, e.g. `2026-11-20T10:00:00Z` |
+
+Raw rows never contain a score, a gold answer or a marker.
+
+## 6. `generate.py` (generate builder)
+
+```
+python eval/generate.py --run RUN_ID --dataset {dev,math500} --gpu {0,1} --k K --session-id ID
+                        [--n-gpus 2] [--prereg-commit SHA40] [--eval-commit SHA40] [--adapter-dir DIR]
+                        [--backend {vllm,fake}] [--subset {all,math250,first:N}] [--shard-size 50]
+                        [--data-root data] [--hashes manifests/hashes.json] [--results-root results]
+```
+
+**Guards** (all from `common.py`; a failure stops the run before the engine loads):
+- (i) `C.require_prereg_commit(dataset, value)`. MATH-500 needs a 40-hex `--prereg-commit`, and it goes into every row.
+- (iii) `C.check_backend(backend, dataset)`. Every backend except `vllm` refuses MATH-500.
+- `C.check_generate_allowed(run, dataset)` refuses `Ref@8k`, Q17 runs, and anchors or the re-run on DEV.
+- `--subset math250` is only for §9.4 step 7. `first:N` is for DEV only.
+
+**Startup** (§5.12, logged to `results/sessions/<session_id>.json`):
+1. `C.check_base_tokenizer(llm.get_tokenizer(), dev_problem=<DEV row 0 problem>)`. For Ref, use `C.check_ref_tokenizer`.
+2. The output-cap assertion: one request with `max_tokens=4096, ignore_eos=True` and no stops returns exactly 4,096 tokens, and the "Default … sampling parameters have been overridden" line is absent.
+3. `PR.check_prompt_hashes(...) == []` for the groups in use.
+4. The logged `SamplingParams`, stops, `max_tokens` and `max_model_len` equal section 4.2.
+5. Log the KV-cache-size and maximum-concurrency lines.
+6. The extraction tests pass. Run `pytest eval/tests/test_extract.py` in the session.
+7. The adapter sha256 matches the config.
+
+**Loop** (§5.11):
+- The problems are `C.gpu_share(C.problems_for_run(run, subset), gpu)`.
+- Work in shards of 50 problems × the run's samples.
+- Before the first shard, call `C.repair_tail(path)`. Skip every key in `C.done_keys(C.read_jsonl(path))`.
+- After each shard, call `C.append_jsonl(path, rows)` (it fsyncs).
+- One request per (problem, j): `TokensPrompt(prompt_token_ids=list(ids))` with `SamplingParams(**C.sampling_kwargs(group, j))`, plus `LoRARequest(name, 1, adapter_dir)` for students.
+
+**Engines** (`eval/engines.py`):
+- A `vllm` engine. Its `import vllm` stays inside the factory.
+- A deterministic `fake` engine for tests, with the same output shape: text, token_ids, finish_reason, stop_reason.
+- `logprob_vllm.py` does not import `engines.py`. It builds its own `LLM` from the same `C.ENGINE_KWARGS` / `C.LORA_KWARGS`.
+
+**k rule and R** (`k_rule.py`, `measure_r.py`): §5.7.
+- `measure_r.py` runs on Kaggle: base model, 200 DEV prompts in the A.1 template, k = 4, `min_tokens = max_tokens = L̄`, `ignore_eos=True`, wall-clock from process start. It writes `results/sessions/<session_id>-R.json`.
+- `k_rule.py` is pure arithmetic. It prints H(k) for k ∈ {8, 4, 2, 1} and the chosen k, for Yihan to copy into `docs/decisions.md`.
+
+**Still to verify at the v0.33.0 tag before relying on it** (the foundation did not):
+- Does `CompletionOutput.token_ids` contain the tokens of a matched **stop string**? `v1/core/sched/utils.py::check_stop` appends a stop-token id before checking, so a stop id is included. The stop-string path is in the output processor and was not traced. The row rule above holds either way, but report what you find.
+- Does `llm.get_tokenizer()` support `tok(s, add_special_tokens=False)["input_ids"]`, `.eos_token_id` and `.convert_tokens_to_ids`?
+- Which `eos_token_id` does the Ref engine use under `generation_config="vllm"`?
+- Is jinja2 present in the Kaggle image (it normally arrives with torch)? Check it on day 1.
+- Pass `tokenizer_revision` together with `revision`, because `output_text` comes from vLLM's own detokenizer.
+
+## 7. `extract.py`, `score.py`, `grader_audit.py` (extract-score builder)
+
+### 7.1 Extraction (§5.6)
+
+- Region:
+  - `C.REGION[group] == "after_think"`: the text after the last `</think>`, or the whole output if there is none (primary rule).
+  - The strict variant scores 0 when there is no `</think>`.
+  - `"whole"` (B0, B0m): the whole output. Here `correct_strict = correct`, because the strict variant does not apply (Protocol question 5).
+- Answer:
+  - The last brace-balanced `\boxed{…}` in the region, by `C.P.last_boxed_span` (the same matcher as prep). Hand Math-Verify only the string `\boxed{X}`.
+  - B0m: `parse(whole output, extraction_config=[LatexExtractionConfig(boxed_match_priority=0), ExprExtractionConfig()])`. The builder checks the exact config against Math-Verify 0.9.0.
+- `parse_status` ∈ `C.PARSE_STATUSES`: ok, no_box, unbalanced, parse_fail, timeout. Anything other than `ok` with `verify == True` scores 0.
+- `boxed` (ext) is True iff step 2 found a complete `\boxed{}`. It feeds the boxed-answer rate.
+- Verify: `verify(parse(gold), parse("\boxed{X}"))`, gold first. Run it in the main thread of a process-pool worker with Math-Verify's 5-second timeouts. A timeout gives `timeout` and 0.
+
+### 7.2 Score rows
+
+- Fields: `C.SCORE_FIELDS` = every raw field except `output_text` and `output_token_ids`, plus `extracted_answer` (str|null), `gold_answer` (str, the g handed to `parse`), `parse_status`, `correct` (0/1), `correct_strict` (0/1), `boxed` (bool), the five marker fields, and `score_commit` (str).
+- `C.validate_row(row, "score") == []` must hold for every row.
+- Rows are written with `C.write_jsonl` in raw-row order (part 0, then part 1).
+
+**Ref@8k** (§5.4) is derived from the Ref rows:
+- Keep `output_token_ids[:8192]`. A row with `n_gen_tokens >= 8192` gets `finish_reason = "length"` (an exactly-8,192-token output stopped only at token 8,193).
+- Decode the kept ids with the Ref tokenizer, `skip_special_tokens=True`, which matches vLLM's default. Use that text for extraction and markers.
+- Re-decoding is not byte-identical to vLLM's incremental text in every case (UNVERIFIED). List it as a limitation.
+
+### 7.3 CLI and guard (ii)
+
+```
+python eval/score.py --dataset dev --run RUN_ID [--run ...] [--k K]                    # DEV: any time
+python eval/score.py --dataset math500 --run B0m [--run Ref --run Ref@8k]             # early, §8 / gate 1b
+python eval/score.py --dataset math500 --single-pass --k K --runs <every scored core/control run> \
+                     [--cut <runs declared cut>] [--subset {all,math250}]               # the one blind pass
+python eval/score.py --dataset math500 --bonus-pass --run S1k-s0 [...]                 # after the single pass
+python eval/score.py --health --dataset {dev,math500} --run RUN_ID                     # score-free, any time
+common flags: [--workers N] [--data-root] [--hashes] [--results-root]
+```
+
+- Permission: call `C.check_score_allowed(dataset, run_ids, mode, cut, single_pass_done=C.single_pass_marker(root).exists())`, with mode `early` | `single` | `bonus`.
+  - On MATH-500, `early` admits only B0m, Ref and Ref@8k.
+  - `single` needs `runs ∪ cut == C.SINGLE_PASS_RUNS`. Never-cut runs and B0z cannot be cut, and the cuts must follow `C.CUT_ORDER`. It is refused if the marker exists ("scored once"; a re-score after a grader bug needs a logged deviation and a new flag, out of scope now).
+  - `bonus` needs the marker.
+- The single pass also scores, without listing them, every `B0-anchor-*` run and `N1k-s0-rerun` found under `results/raw/`.
+- Completeness: before scoring anything, `C.check_complete(rows, ids, samples) == []` for every run in the pass.
+  - ids: all 500, or `C.math250_ids` under `--subset math250`, or anchor-100 for anchors and the re-run.
+  - samples: `range(K)` for core-k runs, `[0]` for B0m, Ref, anchors and the re-run.
+  - If any run fails, nothing is scored and nothing is written.
+- At the end it writes `results/scores/single_pass.json`: `{"runs", "cut", "anchors", "k", "subset", "score_commit", "timestamp"}`.
+- Rows beyond the k in use (k lowered after generation, §5.7) are scored and kept. Analyses use `sample_idx < k`.
+
+### 7.4 Health mode (§8, §9.3 gate 1b)
+
+These are the only numbers that may be looked at before the single pass. They come from the raw rows of one run, and are written to `results/summary/health/<dataset>/<run_id>.json`:
+- `parse_status` counts from extraction and `parse()` of the prediction only (no gold, no `verify`);
+- hit-limit rate;
+- `n_gen_tokens` mean, median and max;
+- the share of outputs cut by the stop string before any `\boxed{}` (B0, B0z);
+- the §5.8 token-id check: the count of outputs with ≥ 50 consecutive token id 0.
+
+No marker, no `correct`, no gold string.
+
+### 7.5 Grader audit (§5.6 step 6)
+
+Run after the single pass:
+- 100 outputs, 50 correct and 50 wrong, stratified across runs.
+- Blind sheet with problem, gold and output text only, in random order: `results/audit/grader_audit_sheet.md`.
+- The unblinding key goes to `results/raw/grader_audit_key.json` (gitignored), opened only after both verdict files `results/audit/verdicts_{yihan,emily}.jsonl` exist.
+
+## 8. `markers.py` (markers builder)
+
+### 8.1 Per row (§6.2), called by `score.py`
+
+```python
+M.marker_fields(output_text: str, output_token_ids: list[int], tok) -> dict
+# keys exactly C.MARKER_FIELDS:
+#   think_closed: bool            151668 in output_token_ids
+#   n_reasoning_tokens: int|None  number of output_token_ids before the LAST 151668; None if there is none (Protocol question 6)
+#   n_reflection: int             non-overlapping matches of R1 in the lower-cased, whitespace-collapsed text
+#   n_retok_tokens: int           len(C.encode(tok, output_text)) with the pinned base tokenizer
+#   rep4: float|None              1 - distinct 4-grams / (L - 3) over the re-tokenized ids; None if L < 4
+R1 = r"\b(?:wait|hmm+|let me check|alternatively|verify)\b"
+```
+
+- Re-tokenization uses the pinned base tokenizer for every group, Ref included (§6.2 "the pinned tokenizer").
+- Generated length is `n_gen_tokens` from the raw row; it is not recomputed.
+
+### 8.2 Aggregation (used by `stats.py`)
+
+```python
+M.MARKERS = ("length", "reflection_rate", "hit_limit", "boxed", "think_closed", "rep4")
+M.P3_MARKERS = ("length", "reflection_rate")
+M.per_output(row: dict) -> dict          # length = n_gen_tokens; reflection_rate = 1000 * n_reflection / n_retok_tokens (None if 0);
+                                         # hit_limit = finish_reason == "length"; boxed; think_closed; rep4
+M.per_problem(rows, marker: str, *, stop_only: bool, k: int | None) -> dict[str, float]
+                                         # unique_id -> mean over that problem's samples (sample_idx < k) with a defined value;
+                                         # problems with none are omitted. P3 markers use stop_only=True (§6.2)
+M.run_value(per_problem: dict[str, float], ids=None) -> float   # mean over problems (over `ids` if given)
+```
+
+- Order of averaging (§6.2): per output, then per problem, then over problems.
+- The think-closure rate is reported for template runs only (B0z, students). `think_closed` is still filled on every row.
+
+### 8.3 Teacher values (§6.3)
+
+```
+python eval/markers.py teacher [--train data/train/N1k.jsonl] [--dev data/dev/DEV.jsonl] [--out results/summary/teacher_markers.json]
+```
+
+- The teacher "output" of a row is the target without EOS: `reasoning_content + "\n</think>\n\n" + content`, i.e. `C.T.train_text(...)[1]`. Its ids are `C.encode(base_tok, target)`. The same `marker_fields` code runs on them.
+- Output:
+
+```json
+{"N1k": {"length": float, "reflection_rate": float, "rep4": float, "boxed": float, "think_closed": float, "n": 1000},
+ "dev": {...the same over the 200 DEV teacher solutions...},
+ "sources": {"N1k": {"path": ..., "sha256": ...}, "dev": {...}}, "tokenizer": "Qwen/Qwen3-4B-Base@906bfd4b…", "eval_commit": ...}
+```
+
+## 9. `analysis/stats.py` (stats builder)
+
+- Inputs: `results/scores/*.jsonl` (MATH-500), `results/raw/scores-dev/*.jsonl` (DEV), `results/summary/teacher_markers.json`, and `--k K` (analyse `sample_idx < k`).
+- Problem order: dataset index order, by `C.load_problems("math500")`, or ids only via a `unique_id → index` map built from the score rows. With `--subset math250`, only `C.math250_ids` and n = 250.
+- Per-problem score: `s(r, i) = mean of correct` (or `correct_strict`) over `sample_idx < k` (§6.1).
+- Bootstrap (§7.2): one matrix, `numpy.random.default_rng(3705).integers(0, n, size=(10_000, n))`, shared by every run, contrast and marker.
+- Sign-flip (§7.3): `numpy.random.default_rng(3706)`, signs `rng.integers(0, 2, size=(10_000, n)) * 2 - 1`, p = (1 + #{|mean d*| ≥ |D|}) / 10,001.
+- The numpy calls above are the recommended exact forms; the stats builder may choose others but must write them down, because "statistics are bit-exact" (§11).
+- Also: TOST for P5 on ū and l̄ (§7.3), Holm with m = 4 fixed (§7.4), McNemar on sample 0, seed-inflated SEs (§7.6), P3 crossings (§6.4), robustness labels (§7.10, including strict extraction, B0z anchor, and session drift via `B0-anchor-*` against B0 sample 0 on anchor-100), MATH-250 mode (§9.4 step 7).
+- Outputs go to `results/summary/`. Every file records the run ids, `score_commit`s, the `prereg_commit`, the manifest hash (`hashes.json["manifest_sha256"]`) and k.
+
+## 10. Aux builder
+
+- **`render_b0m.py`** (Mac only; needs `lm-eval[math]==0.4.13`, never installed in the prep venv, so use a separate lm-eval venv).
+  - `python eval/render_b0m.py [--dataset math500] [--out data/eval/b0m_prompts_math500.jsonl] [--write-hashes PATH]` writes the file of section 4.3.
+  - It prints the `eval_files` entry `{"sha256", "rows", "lm_eval_version", "task", "task_version"}` under key `C.b0m_hash_key(dataset)`.
+  - Only with an explicit `--write-hashes PATH` does it call `C.update_eval_files(PATH, key, entry)`, which changes nothing but `eval_files` (and drops the B0m item from `pending`).
+  - Tests write to `tmp_path` only.
+- **Log-prob files** (`results/raw/logprobs/<tag>.jsonl`) have one row per DEV example:
+
+  ```json
+  {"uuid": str, "n_prompt": int, "target_ids": [int], "logprobs": [float], "model": "Qwen/Qwen3-4B-Base@906bfd4b…", "adapter_sha256": str|null, "dtype": "float32|float16", "engine": "transformers==… / vllm==…", "device": str}
+  ```
+
+  - `logprobs[t]` is log p(`target_ids[t]` | prefix), teacher-forced. `prompt + target` = `C.T.encode_example(base_tok, row)["input_ids"]`, EOS included.
+  - Examples are the first N DEV rows (50 for the dtype check, §5.8; 20 for the parity test, §5.3).
+  - `logprob_vllm.py` uses `SamplingParams(max_tokens=1, prompt_logprobs=0)`. `logprob_ref.py` uses transformers + PEFT in fp32 on MPS, or on CPU if MPS fails.
+- **`compare_logprobs.py A B --base-ref ... --out results/summary/logprobs/<tag>.json`** reports the non-finite count and the max and mean |Δ|. It also applies the parity pass rule of §5.3: mean |Δ| ≤ 2× the base fp16-vs-fp32 value, **and** the adapter moves the mean log-prob away from the bare base by more than that tolerance.
+- **`make_random_adapter.py`**: an r = 64 PEFT adapter on the 7 target modules (`C.T.FIXED["target_modules"]`), alpha 64, B ~ N(0, 0.02), base = the pinned revision, saved as safetensors to `checkpoints/random-r64/` with its sha256 printed.
+- **`eval/README.md`**: how to run the eval line, from the Mac renders through the Kaggle sessions to the single pass.
+
+## 11. `manifests/hashes.json` `eval_files`
+
+`prep/materialize.py` keeps this key untouched when it rebuilds the file. The eval line writes it only through `C.update_eval_files(path, key, value)`, from an explicit CLI flag. Committed form:
+
+```json
+"eval_files": {
+  "data/eval/b0m_prompts_math500.jsonl": {"sha256": "...", "rows": 500, "lm_eval_version": "0.4.13", "task": "minerva_math500", "task_version": "3.1"},
+  "prompt_ids": {
+    "dev":     {"B0/E0": "...", "B0/E1": "...", "B0/E2": "...", "B0/E3": "...", "B0z": "...", "Ref": "..."},
+    "math500": {"B0/E0": "...", "B0/E1": "...", "B0/E2": "...", "B0/E3": "...", "B0z": "...", "B0m": "...", "Ref": "..."},
+    "tokenizers": {"base": "Qwen/Qwen3-4B-Base@906bfd4b…", "ref": "Qwen/Qwen3-4B@1cfa9a72…"},
+    "transformers": "<version that computed them>"
+  }
+}
+```
+
+- Written by `python eval/prompts.py hashes --dataset {dev,math500} --write-hashes manifests/hashes.json`. Without the flag it only prints.
+- The Ref hashes need jinja2. Compute them in an env that has it, and commit before the first MATH-500 generation (§8 item 4).
+- Values computed on 2026-11-18 (transformers 5.23.0) for B0/B0z/Ref are in the foundation report. They are not written anywhere yet.
+
+## 12. Open items for builders
+
+- The Kaggle transformers (5.16.1–5.20.x under vLLM 0.33.0's pins) may render the Ref chat template differently from the Mac's 5.23.0. `PR.check_prompt_hashes` catches that at session start; if it fires, log it and do not "fix" it silently.
+- The adapter block in the run configs (section 4.4) needs Emily's agreement before `generate.py` can load any student.
+
+## 13. Protocol questions
+
+The foundation implemented the most literal reading of each point below and left the protocol unchanged. The numbers are referred to above.
+
+1. **The §3.2 step 3 EOS assertion fails on the Ref tokenizer.** Qwen3-4B's EOS is `<|im_end|>` 151645, so the assertion as written fails on it. Ref gets `check_ref_tokenizer` instead (think ids, EOS 151645, ChatML ids).
+2. **No dataset field in §11.** DEV and MATH-500 generations of the same run would share `results/raw/<run_id>.part-<gpu>.jsonl`. Added the `dataset` field, and DEV files live under `results/raw/dev/` and `results/scores/dev/`.
+3. **Fields not in §11:** `group`, `dataset`, `n_prompt_tokens`, `stop_reason`, `part`, `min_p`, `prereg_commit` (guard i), `boxed` (boxed rate), `n_retok_tokens` (reflection rate denominator), `score_commit`.
+4. **`exemplar_set` type.** §11 says "int or null" and "E0–E3", and the manifests use the strings "E0"–"E3". Stored as int 0–3.
+5. **Strict extraction for B0 and B0m.** Read literally, "no `</think>` → wrong" makes every B0 and B0m output wrong. For groups whose region is the whole output, `correct_strict = correct`.
+6. **`n_reasoning_tokens`.** "Tokens before `</think>`": counted before the **last** `</think>`, matching the §5.6 region. Null when there is none.
+7. **Byte-identity re-run (§5.9).** The protocol says "100 MATH-500 problems" without naming them. The re-run uses anchor-100.
+8. **DEV sub-samples** of 50 (§5.4, §5.7, §5.8) and 20 (§4.5, §5.3) are the first N in DEV file order.
+9. **Stop strings and token ids.** §6.2 excludes only "a final stop token". If vLLM's `token_ids` include the tokens of a matched stop string, those tokens stay in `output_token_ids` and count in `n_gen_tokens`, while `output_text` excludes the string.
+10. **Where the prompt hashes live.** §5.12 item 3 compares "the manifest values", but §3.6 lists no prompt-hash manifest. They go under `hashes.json["eval_files"]["prompt_ids"]`, one aggregate hash per group per dataset (section 11).
+11. **Health numbers.** §8's list of what may be inspected early is read as exhaustive, so markers are not computed in health mode. The gate-1b "share cut by the stop string before any `\boxed{}`" is included, from §9.3.
+12. **B0z and cuts.** §9.4 says "B0z and Ref are kept unless step 7 is reached". B0z is never cut. At step 7 it is evaluated on MATH-250 like every arm.
+13. **Ref@8k text.** It is made by re-decoding the first 8,192 ids, which approximates vLLM's own text. §5.4 already notes the result is exact only up to vLLM non-determinism.
+14. **Ref `max_model_len`.** "Longest rendered Ref prompt" is taken per dataset generated: DEV 33,010, MATH-500 33,582.
+15. **Mac environments.** The Mac env for the fp32 reference passes (torch, transformers, PEFT) is not pinned in §4.1. lm-eval 0.4.13 is in §4.1's "prep" row but not in `prep/requirements-prep.lock`.
+16. **jinja2.** The Ref prompt (`apply_chat_template`) needs jinja2, which is not in the prep lock. The Ref prompt hashes must be computed in an env that has it.
+17. **Bonus k.** For "Bonus runs use k = 1 unless the budget leaves room", any k ∈ {8, 4, 2, 1} is accepted for bonus runs.
+18. **Source of the B0m docs.** lm-eval's own `test_docs()` download uses the dataset's default revision, not the pinned one. B0m prompts are rendered from the pinned rows, after asserting that lm-eval's docs have the same problems in the same order.
+19. **Unsupported runs.** Q17-* (base not pinned yet, §3.1) and GSM8K-* (a third dataset) are not supported.
+20. **Adapter sha256 key.** §5.3 says the adapter sha256 "goes into `configs/runs/<id>.yaml`" but names no key. Proposed: the `adapter:` block of section 4.4.
+21. **Session-anchor run ids.** They are named `B0-anchor-<session_id>` and scored in the single pass, because they hold B0 outputs.
+22. **`hashes.json` "pending".** When the B0m entry is added to `eval_files`, `update_eval_files` drops the "B0m prompts" item from `pending` (prep's field).
+23. **Lowered k.** When k is lowered after generation, every row is scored and analyses use `sample_idx < k` ("analysed using their first k samples", §5.7).
+24. **MATH-500 gold wrapping.** The gold is always `"$" + answer + "$"`, including the three answers that contain `\$`.
+25. **Ref@8k as a run.** Ref@8k is scored early with Ref. It is a scoring variant, not a generation.
+26. **Session anchors versus guard (i).** §5.9 says "in every Kaggle eval session", but sessions before the pre-registration commit, and DEV-only sessions, may not generate on MATH-500 (§8, guard i). Anchors are generated only in sessions that generate on MATH-500.
+
+## 14. Review fixes (2026-11-18)
+
+Three reviewers' findings were fixed in `eval/` and `analysis/`; the points below are readings the code now takes, listed as protocol questions in the fix report.
+
+- **Guard (i)** is `C.require_prereg_commit` (syntax) plus `C.check_prereg`: a dated `predictions/<YYYY-MM-DD>-distillation.md` in the checkout, and with git the commit exists, lists that file and is an ancestor of every eval commit. `score.py` requires one `prereg_commit` on every MATH-500 row and runs the git checks (`--repo-root`); `single_pass.json` records `prereg_commit`, `prereg` (predictions sha256) and `sessions`; `stats.py` checks every row against it. A later commit that also contains the predictions file cannot be told apart (no recorded pre-registration sha).
+- **Adapters (§5.12 item 7):** the safetensors sha256 as before, plus `adapter_config.json` values (r, lora_alpha, target_modules, base model, no rsLoRA / patterns / DoRA / bias / modules_to_save), an optional `adapter.config_sha256` (`epoch_config_sha256`) in the run config, and the directory manifest in the session record. `generate.py adapter-block` prints the block.
+- **Students on MATH-500** need `--gate-record`: the `compare_logprobs.py` parity summary of the N1k-s0 adapter (§5.3, §5.8). Gates 1b and 2 have no machine record.
+- **Score schema:** new marker field `n_reflection_li` (Li keyword bank, §6.2 descriptive); `stats.py` reports `reflection_rate_li` per run on stop outputs.
+- **MATH-250** (`--subset math250`) needs every `CUT_ORDER` run cut and k = 1 (§9.4 steps 2–6 first).
+- **Anchors:** an incomplete anchor may be left out with `score.py --single-pass --drop-anchor <sid>` (recorded as `dropped_anchors`); anchors and a re-run of sessions after the single pass may be scored in the bonus pass and are reported apart from the drift label.
+- **fp32 fallback (§5.8):** `generate.py archive-fp16` moves fp16 MATH-500 parts to `results/raw/fp16/raw/`.
+- **§11 schema departures (finding, left as a protocol question):** nullable fields (`level`/`subject` on DEV, `adapter_path`/`adapter_sha256` for non-students, `n_reasoning_tokens` without `</think>`, `extracted_answer` for no_box/unbalanced, `rep4` when L < 4) and the raw/score split (raw rows hold the generate fields only; score rows hold the rest, without the text).

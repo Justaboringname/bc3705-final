@@ -1,0 +1,13 @@
+# Eval env: Kaggle T4 x2 (protocol §4.1). Install exactly these two pins:
+#   pip install -r eval/requirements-eval.txt
+# Then commit `pip freeze` as eval/requirements-eval.lock and log it for every eval session (§4.1, Kaggle
+# images change about every two weeks).
+#
+# vLLM fallback (§4.1): if 0.33.0 does not install and generate on Kaggle T4 on day 1, pin the newest release
+# that does (>= 0.8.5 for Qwen3) and record it in the protocol before the pre-registration commit.
+#
+# Not installed here (§4.1): lm-eval. The 500 B0m prompts are rendered once on the Mac with
+# lm-eval[math]==0.4.13 (task minerva_math500, version 3.1) by eval/render_b0m.py, in the prep env or a
+# side env, never in this one.
+vllm==0.33.0
+math-verify[antlr4_11_0]==0.9.0

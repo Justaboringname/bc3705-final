@@ -8,6 +8,8 @@ Project rules for anyone working in this repo with Claude Code. Read [README.md]
 
 **2026-11-16:** the data line ([prep/](prep/README.md), `manifests/`) and the training line ([training/](training/README.md), `configs/`) are on `main`. The training subsets are provisional until the paraphrase audit is done (see prep/README.md).
 
+**2026-11-18:** the evaluation line ([eval/](eval/README.md), `analysis/stats.py`) is on `main`, tested with a fake engine only; nothing has run on Kaggle or on MATH-500 yet. Where the protocol leaves a choice open, the reading the code takes is listed in [eval/INTERFACES.md](eval/INTERFACES.md) §13–14; both of us should read that list before the pre-registration commit.
+
 ## What the project is
 
 BC3705 NLP final project, two people: Yihan and Emily.

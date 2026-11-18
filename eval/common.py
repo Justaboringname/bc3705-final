@@ -1,0 +1,1000 @@
+"""Shared constants, run registry, data loaders, guards and file helpers for the evaluation line.
+
+Protocol references: §2 (run registry), §3.1 (pins), §3.2 step 3 (tokenizer checks), §3.2 step 6 and
+§5.6 step 3 (gold strings), §5.3-5.5 (generation settings), §5.9 (session anchor), §5.11 (raw files,
+resume), §8 (pre-registration, blind scoring), §9.4 (cut order, MATH-250), §11 (paths, row schema).
+
+No heavy imports at module level (transformers only inside load_tokenizer, yaml only inside
+expected_adapter_sha256), so the unit tests run anywhere and generate.py can import this module
+before vLLM is loaded.
+
+Import convention (see eval/INTERFACES.md): put the repo root on sys.path, then
+`from eval import common as C`. Never `import common`: prep/common.py has the same module name.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"                     # gitignored; a symlink in some checkouts, so never write here by default
+MANIFESTS = ROOT / "manifests"
+HASHES = MANIFESTS / "hashes.json"
+RESULTS = ROOT / "results"
+CONFIGS = ROOT / "configs" / "runs"
+
+
+def _load_by_path(alias: str, path: Path):
+    """Import a repo file under a unique module name, so it never collides with another `common`."""
+    if alias in sys.modules:
+        return sys.modules[alias]
+    spec = importlib.util.spec_from_file_location(alias, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[alias] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# The training template, the §3.2 step 3 assertions and the boxed / gold helpers are reused, not copied:
+# training/train_common.py builds the trained-run prompt ids (§5.2), prep/common.py built the DEV gold (§3.2 step 6).
+T = _load_by_path("bc3705_train_common", ROOT / "training" / "train_common.py")
+P = _load_by_path("bc3705_prep_common", ROOT / "prep" / "common.py")
+
+# ---------------------------------------------------------------- pins (§3.1)
+
+BASE_MODEL = T.BASE_MODEL                       # Qwen/Qwen3-4B-Base
+BASE_REVISION = T.BASE_REVISION                 # 906bfd4b4dc7f14ee4320094d8b41684abff8539
+REF_MODEL = "Qwen/Qwen3-4B"
+REF_REVISION = "1cfa9a7208912126459214e8b04321603b3df60c"
+MATH500 = P.MATH500                             # HuggingFaceH4/MATH-500
+MATH500_REV = P.MATH500_REV
+MATH500_SHA256 = P.MATH500_SHA256               # sha256 of test.jsonl
+
+INSTR = T.INSTR
+EOS_ID = T.EOS_ID                               # 151643 <|endoftext|>
+IM_START_ID = 151644                            # <|im_start|>
+IM_END_ID = 151645                              # <|im_end|>, ChatML turn end and the Qwen3-4B EOS
+PAD_ID = T.PAD_ID                               # 151654 <|vision_pad|>
+THINK_OPEN_ID = T.THINK_OPEN_ID                 # 151667 <think>
+THINK_CLOSE_ID = T.THINK_CLOSE_ID               # 151668 </think>
+THINK_OPEN_IDS = T.THINK_OPEN_IDS               # "<think>\n"      -> [151667, 198]
+THINK_CLOSE_IDS = T.THINK_CLOSE_IDS             # "\n</think>\n\n" -> [198, 151668, 271]
+
+# ---------------------------------------------------------------- generation settings (§5.3-5.5)
+
+GROUPS = ("B0", "B0z", "B0m", "Ref", "student")
+DATASETS = ("dev", "math500")
+N_MATH500 = 500
+N_DEV = P.N_DEV                                 # 200
+
+# §5.3: identical for every run, nothing tuned per model. seed = sample_idx and n = 1 are added per request.
+SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "presence_penalty": 0.0}
+SAMPLES_PER_REQUEST = 1                         # never one request with n=k (§5.3 "Seeds")
+K_CHOICES = (8, 4, 2, 1)                        # §5.7, largest first
+
+# §5.4
+MAX_TOKENS = {"B0": 8192, "B0z": 8192, "B0m": 8192, "student": 8192, "Ref": 32768}
+REF_8K_CAP = 8192                               # Ref@8k: Ref outputs cut at the students' cap, at scoring time
+
+# §5.5
+STOP_TOKEN_IDS = {"B0": [EOS_ID], "B0z": [EOS_ID], "student": [EOS_ID], "B0m": [EOS_ID],
+                  "Ref": [IM_END_ID, EOS_ID]}
+STOP_STRINGS = {"B0": ["\n\nProblem:"], "B0z": ["\n\nProblem:"], "student": ["\n\nProblem:"],
+                "B0m": ["Problem:"], "Ref": []}
+
+# §5.3 "Engine memory"
+MAX_MODEL_LEN = 12288                           # B0, B0z, B0m, students
+REF_MAX_POSITION = 40960                        # Qwen3-4B max_position_embeddings
+REF_GPU_MEMORY_UTILIZATION = 0.95               # Ref only; the other groups keep vLLM's default
+ENGINE_KWARGS = {"generation_config": "vllm", "dtype": "half"}     # §5.3, §5.8 (fp16 on T4)
+ENGINE_ENV = {"VLLM_ENABLE_V1_MULTIPROCESSING": "0"}               # §5.3 determinism
+LORA_KWARGS = {"enable_lora": True, "max_lora_rank": 64, "max_loras": 1}   # §5.3 serving
+OUTPUT_CAP_CHECK_TOKENS = 4096                  # §5.3 output-cap assertion: ignore_eos, no stops, exactly 4,096
+
+# §5.6 step 1: where the answer is looked for
+REGION = {"B0": "whole", "B0m": "whole", "B0z": "after_think", "student": "after_think", "Ref": "after_think"}
+# §5.6 step 2: last brace-balanced \boxed{} by our own matcher, except B0m (Math-Verify default, boxed priority 0)
+EXTRACTION = {"B0": "last_boxed", "B0z": "last_boxed", "student": "last_boxed", "Ref": "last_boxed",
+              "B0m": "math_verify_default"}
+PARSE_STATUSES = ("ok", "no_box", "unbalanced", "parse_fail", "timeout")
+FINISH_REASONS = ("stop", "length")
+
+REAL_BACKENDS = ("vllm",)                       # every other backend (fake, hf, ...) is a debug backend
+
+
+def model_for(group: str) -> tuple[str, str]:
+    """(repo id, revision) of the weights a group generates with; students add a LoRA adapter (§5.3)."""
+    _check_group(group)
+    return (REF_MODEL, REF_REVISION) if group == "Ref" else (BASE_MODEL, BASE_REVISION)
+
+
+def tokenizer_kind(group: str) -> str:
+    """"ref" (pinned Qwen3-4B) for Ref, "base" (pinned Qwen3-4B-Base) for every other group (§5.2)."""
+    _check_group(group)
+    return "ref" if group == "Ref" else "base"
+
+
+def sampling_kwargs(group: str, sample_idx: int) -> dict:
+    """The SamplingParams keyword arguments for sample j of a group (§5.3-5.5): one request per sample,
+    seed j. Names checked against vllm/sampling_params.py at the v0.33.0 tag."""
+    _check_group(group)
+    if not isinstance(sample_idx, int) or isinstance(sample_idx, bool) or sample_idx < 0:
+        raise ValueError(f"sample_idx must be an int >= 0, got {sample_idx!r}")
+    return {**SAMPLING, "n": SAMPLES_PER_REQUEST, "seed": sample_idx, "max_tokens": MAX_TOKENS[group],
+            "stop": list(STOP_STRINGS[group]) or None, "stop_token_ids": list(STOP_TOKEN_IDS[group])}
+
+
+def max_model_len(group: str, longest_prompt_tokens: int) -> int:
+    """§5.3 "Engine memory". 12,288 for every group but Ref, after asserting longest prompt + 8,192 <= 12,288.
+    Ref: longest rendered Ref prompt + 32,768, asserted <= 40,960. Pass the longest prompt of the dataset
+    being generated (so Ref's value differs between DEV and MATH-500)."""
+    _check_group(group)
+    need = longest_prompt_tokens + MAX_TOKENS[group]
+    if group == "Ref":
+        if need > REF_MAX_POSITION:
+            raise ValueError(f"Ref: longest prompt {longest_prompt_tokens} + {MAX_TOKENS['Ref']} = {need} > {REF_MAX_POSITION}")
+        return need
+    if need > MAX_MODEL_LEN:
+        raise ValueError(f"{group}: longest prompt {longest_prompt_tokens} + {MAX_TOKENS[group]} = {need} > {MAX_MODEL_LEN}")
+    return MAX_MODEL_LEN
+
+
+def _check_group(group: str) -> None:
+    if group not in GROUPS:
+        raise ValueError(f"unknown group {group!r}; one of {GROUPS}")
+
+# ---------------------------------------------------------------- run registry (§2, §9.4)
+
+
+@dataclass(frozen=True)
+class Run:
+    """One row of the §2 registry, plus the session-anchor, re-run and Ref@8k entries of §5.4 and §5.9."""
+    run_id: str
+    group: str                    # B0 | B0z | B0m | Ref | student
+    priority: str                 # core | control | reference | bonus | anchor | rerun
+    uses_core_k: bool             # True: the §5.7 k; False: k = 1 (B0m, Ref, bonus by default, anchors, re-run)
+    never_cut: bool = False       # §9.4 "Never cut"
+    score_pass: str = "single"    # early (B0m, Ref, any time) | single (the one blind pass) | bonus (after it), §8
+    train_data: str | None = None # name of data/train/<name>.jsonl for students
+    train_seed: int | None = None
+    config: str | None = None     # configs/runs/<id>.yaml that holds the adapter sha256 (§5.3 hand-off)
+    adapter_epoch: int | None = None   # 1 or 2 for N1k-ep1/-ep2; None = the final adapter
+    problems: str = "all"         # MATH-500 problem set: all | anchor100 (§5.9)
+    only_sample: int | None = None     # anchors and the re-run use sample seed 0 only
+    generated: bool = True        # False for Ref@8k, which score.py derives from the Ref rows
+    supported: bool = True        # False: Q17-* (base not pinned yet, §3.1) and GSM8K-* (a third dataset)
+
+
+def _student(run_id, priority, data, seed, *, never_cut=False, score_pass="single", config=None,
+             adapter_epoch=None, supported=True) -> Run:
+    return Run(run_id, "student", priority, uses_core_k=(priority in ("core", "control")), never_cut=never_cut,
+               score_pass=score_pass, train_data=data, train_seed=seed,
+               config=config or f"configs/runs/{run_id}.yaml", adapter_epoch=adapter_epoch, supported=supported)
+
+
+REGISTRY: dict[str, Run] = {r.run_id: r for r in [
+    Run("B0", "B0", "core", uses_core_k=True, never_cut=True),
+    Run("B0z", "B0z", "control", uses_core_k=True),
+    Run("B0m", "B0m", "control", uses_core_k=False, score_pass="early"),
+    _student("N100-s0", "core", "N100", 0, never_cut=True),
+    _student("N100-s1", "control", "N100", 1, never_cut=True),
+    _student("N100-d1", "control", "N100-d1", 0),
+    _student("N300-s0", "core", "N300", 0, never_cut=True),
+    _student("N300-s1", "control", "N300", 1),
+    _student("N1k-s0", "core", "N1k", 0, never_cut=True),
+    _student("E1-s0", "control", "N1k", 0),
+    _student("C1k-s0", "core", "C1k", 0, never_cut=True),
+    Run("Ref", "Ref", "reference", uses_core_k=False, score_pass="early"),
+    _student("S1k-s0", "bonus", "S1k", 0, score_pass="bonus"),
+    _student("N3k-s0", "control", "N3k", 0),
+    _student("N1k-ep1", "bonus", "N1k", 0, score_pass="bonus", config="configs/runs/N1k-s0.yaml", adapter_epoch=1),
+    _student("N1k-ep2", "bonus", "N1k", 0, score_pass="bonus", config="configs/runs/N1k-s0.yaml", adapter_epoch=2),
+    _student("Q17-N300", "bonus", "N300", 0, score_pass="bonus", supported=False),
+    _student("Q17-N1k", "bonus", "N1k", 0, score_pass="bonus", supported=False),
+    # derived and extra runs
+    Run("Ref@8k", "Ref", "reference", uses_core_k=False, score_pass="early", generated=False),
+    Run("N1k-s0-rerun", "student", "rerun", uses_core_k=False, train_data="N1k", train_seed=0,
+        config="configs/runs/N1k-s0.yaml", problems="anchor100", only_sample=0),
+]}
+
+ANCHOR_PREFIX = "B0-anchor-"
+SESSION_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
+COMMIT_RE = re.compile(r"[0-9a-f]{40}")
+
+# §9.4: cut in this order (bonus runs first, all of them, before any of these); E1 last
+CUT_ORDER = ("N100-d1", "N300-s1", "N3k-s0", "E1-s0")
+# the runs the single blind pass must cover, each either scored or declared cut (§8, §9.3 gate 3)
+SINGLE_PASS_RUNS = tuple(r.run_id for r in REGISTRY.values()
+                         if r.score_pass == "single" and r.priority in ("core", "control"))
+
+
+def anchor_run_id(session_id: str) -> str:
+    """Run id of the §5.9 session anchor generated in Kaggle session `session_id`."""
+    if not SESSION_ID_RE.fullmatch(session_id or ""):
+        raise ValueError(f"session_id must match {SESSION_ID_RE.pattern}, got {session_id!r}")
+    return ANCHOR_PREFIX + session_id
+
+
+def get_run(run_id: str) -> Run:
+    """Registry entry for a run id, including the per-session anchors `B0-anchor-<session_id>` (§5.9)."""
+    if run_id in REGISTRY:
+        return REGISTRY[run_id]
+    if run_id.startswith(ANCHOR_PREFIX) and SESSION_ID_RE.fullmatch(run_id[len(ANCHOR_PREFIX):]):
+        return Run(run_id, "B0", "anchor", uses_core_k=False, problems="anchor100", only_sample=0)
+    if run_id.startswith("GSM8K-"):
+        raise ValueError(f"{run_id}: GSM8K runs (bonus) need a third dataset; not supported by this eval code yet")
+    raise ValueError(f"unknown run id {run_id!r}; see eval/common.py REGISTRY (§2)")
+
+
+def sample_indices(run: Run, k: int) -> list[int]:
+    """Samples j = 0..k-1 for core and control runs at the §5.7 k; [0] for anchors and the re-run (§5.9);
+    range(k) with the k given otherwise (B0m and Ref must use k = 1, bonus runs k = 1 unless budget allows)."""
+    if k not in K_CHOICES:
+        raise ValueError(f"k must be one of {K_CHOICES}, got {k!r}")
+    if run.only_sample is not None:
+        return [run.only_sample]
+    if run.group in ("B0m", "Ref") and k != 1:
+        raise ValueError(f"{run.run_id} uses k = 1 (§2, §5.7), got {k}")
+    return list(range(k))
+
+
+def exemplar_set(group: str, sample_idx: int) -> int | None:
+    """B0 sample j uses exemplar set E(j mod 4) (§3.2.1); None for every other group."""
+    return sample_idx % P.EXEMPLAR_SETS if group == "B0" else None
+
+# ---------------------------------------------------------------- problems (§5.1, §5.10)
+
+
+@dataclass(frozen=True)
+class Problem:
+    """One evaluation problem, the same shape for DEV and MATH-500."""
+    dataset: str                   # "dev" | "math500"
+    index: int                     # 0-based position in the source file; the GPU split uses its parity (§5.3)
+    unique_id: str                 # MATH-500 `unique_id`; DEV: the chosen row's `uuid`
+    problem: str
+    answer: str                    # MATH-500 `answer`; DEV `expected_answer`, unchanged
+    gold: str                      # the string handed to Math-Verify's parse() (§5.6 step 3)
+    level: int | None              # MATH-500 level 1-5; None on DEV
+    subject: str | None            # MATH-500 subject; None on DEV
+    reasoning_content: str | None = None   # DEV only: the teacher's chosen solution (§5.3 parity test, §6.3)
+    content: str | None = None             # DEV only
+
+
+def gold_answer(dataset: str, answer: str) -> str:
+    """§5.6 step 3. MATH-500: "$" + answer + "$" (§5.1). DEV: the training answer filter's rule (§3.2 step 6),
+    i.e. prep/common.py::wrap_gold: as it is if it starts with \\(, \\[ or $, else wrapped in $...$.
+    Nothing is stripped (16 DEV answers start with a newline and passed the filter unstripped)."""
+    if dataset == "math500":
+        return "$" + answer + "$"
+    if dataset == "dev":
+        return P.wrap_gold(answer)
+    raise ValueError(f"unknown dataset {dataset!r}")
+
+
+def data_file(dataset: str, data_root: Path = DATA) -> Path:
+    if dataset == "math500":
+        return Path(data_root) / "raw" / "math500-test.jsonl"
+    if dataset == "dev":
+        return Path(data_root) / "dev" / "DEV.jsonl"
+    raise ValueError(f"unknown dataset {dataset!r}")
+
+
+def expected_sha256(dataset: str, hashes_path: Path = HASHES) -> str:
+    """MATH-500: the §3.1 pin. DEV: manifests/hashes.json files["data/dev/DEV.jsonl"]."""
+    if dataset == "math500":
+        return MATH500_SHA256
+    return load_hashes(hashes_path)["files"]["data/dev/DEV.jsonl"]["sha256"]
+
+
+def load_problems(dataset: str, data_root: Path = DATA, hashes_path: Path = HASHES,
+                  check_sha: bool = True) -> list[Problem]:
+    """All problems of a dataset in file order, after checking the file's sha256 (§3.1, §3.6)."""
+    path = data_file(dataset, data_root)
+    if check_sha:
+        got, want = sha256_file(path), expected_sha256(dataset, hashes_path)
+        if got != want:
+            raise ValueError(f"{path}: sha256 {got} != pinned {want}")
+    rows = read_jsonl(path)
+    out = []
+    for i, r in enumerate(rows):
+        if dataset == "math500":
+            out.append(Problem("math500", i, r["unique_id"], r["problem"], r["answer"], gold_answer("math500", r["answer"]),
+                               int(r["level"]), r["subject"]))
+        else:
+            out.append(Problem("dev", i, r["uuid"], r["problem"], r["expected_answer"],
+                               gold_answer("dev", r["expected_answer"]), None, None,
+                               r["reasoning_content"], r["content"]))
+    want_n = N_MATH500 if dataset == "math500" else N_DEV
+    if len(out) != want_n:
+        raise ValueError(f"{path}: {len(out)} rows, expected {want_n}")
+    if len({p.unique_id for p in out}) != len(out):
+        raise ValueError(f"{path}: duplicate ids")
+    return out
+
+
+def gpu_share(problems: list[Problem], gpu: int, n_gpus: int = 2) -> list[Problem]:
+    """The problems one process generates: index parity across the two T4s (§5.3 "Parallelism")."""
+    if not 0 <= gpu < n_gpus:
+        raise ValueError(f"gpu must be in 0..{n_gpus - 1}, got {gpu}")
+    return [p for p in problems if p.index % n_gpus == gpu]
+
+# ---------------------------------------------------------------- fixed selections (§5.9, §9.4 step 7)
+
+ANCHOR_SALT = "3705:anchor:"
+N_ANCHOR = 100
+MATH250_SALT = "3705:"
+MATH250_PER_LEVEL = {1: 21, 2: 45, 3: 53, 4: 64, 5: 67}     # half of each level, the one tie to L3 (§9.4 step 7)
+
+
+def _need_full_math500(problems: list[Problem]) -> None:
+    if len(problems) != N_MATH500 or any(p.dataset != "math500" for p in problems):
+        raise ValueError("the anchor and MATH-250 selections are defined on all 500 MATH-500 problems")
+
+
+def anchor_ids(problems: list[Problem]) -> list[str]:
+    """§5.9: the first 100 MATH-500 problems sorted by sha256("3705:anchor:" + unique_id), in that order.
+    Also the 100 problems of the byte-identity re-run (N1k-s0-rerun), a choice listed in INTERFACES.md."""
+    _need_full_math500(problems)
+    keyed = sorted(problems, key=lambda p: sha256_hex(ANCHOR_SALT + p.unique_id))
+    return [p.unique_id for p in keyed[:N_ANCHOR]]
+
+
+def math250_ids(problems: list[Problem]) -> list[str]:
+    """§9.4 step 7: within each level, sort unique_id by sha256("3705:" + unique_id) and take the first
+    L1 21, L2 45, L3 53, L4 64, L5 67. Returned level by level, each in key order."""
+    _need_full_math500(problems)
+    out = []
+    for level, n in MATH250_PER_LEVEL.items():
+        ids = sorted((p.unique_id for p in problems if p.level == level), key=lambda u: sha256_hex(MATH250_SALT + u))
+        out += ids[:n]
+    return out
+
+
+def select(problems: list[Problem], ids) -> list[Problem]:
+    """The problems whose unique_id is in `ids`, in dataset index order (so the GPU split stays by parity)."""
+    want = set(ids)
+    out = [p for p in problems if p.unique_id in want]
+    if len(out) != len(want):
+        raise ValueError(f"{len(want) - len(out)} ids are not in the dataset")
+    return out
+
+
+def problems_for_run(run: Run, problems: list[Problem]) -> list[Problem]:
+    """All problems, or the anchor-100 set for anchors and the re-run (MATH-500 only)."""
+    if run.problems == "all":
+        return problems
+    if problems and problems[0].dataset != "math500":
+        raise ValueError(f"{run.run_id} is defined on MATH-500 only")
+    return select(problems, anchor_ids(problems))
+
+# ---------------------------------------------------------------- tokenizers (§3.2 step 3, §5.2)
+
+
+def encode(tok, text: str) -> list[int]:
+    """The one way every prompt is tokenized: `tok(text, add_special_tokens=False)["input_ids"]`,
+    the same call training uses (training/train_common.py::encode_example, §5.2)."""
+    return list(tok(text, add_special_tokens=False)["input_ids"])
+
+
+def check_base_tokenizer(tok, dev_problem: str | None = None) -> None:
+    """§3.2 step 3 on the base tokenizer (also `llm.get_tokenizer()` of a base or student engine):
+    <think>\\n -> [151667, 198], \\n</think>\\n\\n -> [198, 151668, 271], EOS 151643 and pad <|vision_pad|> 151654
+    (training/train_common.py::check_tokenizer), plus, given a DEV problem, its A.1 prompt ids end in [151667, 198]."""
+    T.check_tokenizer(tok)
+    if dev_problem is not None:
+        ids = encode(tok, T.train_text(dev_problem, "", "")[0])
+        assert ids[-2:] == THINK_OPEN_IDS, f"A.1 prompt of the DEV problem ends in {ids[-4:]}, expected ...{THINK_OPEN_IDS}"
+
+
+def check_ref_tokenizer(tok) -> None:
+    """The Ref tokenizer (pinned Qwen3-4B) has EOS <|im_end|> 151645, so §3.2 step 3's EOS assertion does not
+    apply to it as written. Checked instead: the same two think-tag encodings, EOS 151645 and the ChatML ids."""
+    got_open, got_close = encode(tok, "<think>\n"), encode(tok, "\n</think>\n\n")
+    assert got_open == THINK_OPEN_IDS, f"'<think>\\n' -> {got_open}, expected {THINK_OPEN_IDS}"
+    assert got_close == THINK_CLOSE_IDS, f"'\\n</think>\\n\\n' -> {got_close}, expected {THINK_CLOSE_IDS}"
+    assert tok.eos_token_id == IM_END_ID, f"Ref eos id {tok.eos_token_id}, expected {IM_END_ID}"
+    chatml = encode(tok, "<|im_start|>"), encode(tok, "<|im_end|>")
+    assert chatml == ([IM_START_ID], [IM_END_ID]), f"ChatML ids {chatml}, expected [{IM_START_ID}], [{IM_END_ID}]"
+
+
+def load_tokenizer(kind: str = "base", local_files_only: bool = False):
+    """AutoTokenizer at the pinned revision (§3.1), checked (§3.2 step 3). kind: "base" or "ref".
+    Raw `tokenizers.Tokenizer.from_file` is never used: it splits <think> (the §3.2 step 3 trap)."""
+    from transformers import AutoTokenizer
+    if kind == "base":
+        tok = AutoTokenizer.from_pretrained(BASE_MODEL, revision=BASE_REVISION, local_files_only=local_files_only)
+        check_base_tokenizer(tok)
+    elif kind == "ref":
+        tok = AutoTokenizer.from_pretrained(REF_MODEL, revision=REF_REVISION, local_files_only=local_files_only)
+        check_ref_tokenizer(tok)
+    else:
+        raise ValueError(f"kind must be 'base' or 'ref', got {kind!r}")
+    tok.model_max_length = 10 ** 9     # nothing is ever truncated; this only silences length warnings
+    return tok
+
+# ---------------------------------------------------------------- guards (§8, §5.10)
+
+
+def require_prereg_commit(dataset: str, prereg_commit: str | None) -> str | None:
+    """Guard (i), first part: MATH-500 generation needs the pre-registration commit (§8), a full 40-hex sha, which
+    then goes into every row. DEV may run without one. check_prereg does the rest of guard (i)."""
+    if dataset not in DATASETS:
+        raise ValueError(f"unknown dataset {dataset!r}")
+    if dataset == "math500":
+        if not prereg_commit or not COMMIT_RE.fullmatch(prereg_commit):
+            raise ValueError("MATH-500 generation needs --prereg-commit <40-hex sha of the pre-registration commit> (§8)")
+    elif prereg_commit is not None and not COMMIT_RE.fullmatch(prereg_commit):
+        raise ValueError(f"--prereg-commit must be a 40-hex sha, got {prereg_commit!r}")
+    return prereg_commit
+
+
+# §8 item 2 and §11: predictions/YYYY-MM-DD-distillation.md, committed in the pre-registration commit
+PREDICTIONS_RE = re.compile(r"\d{4}-\d{2}-\d{2}-distillation\.md")
+
+
+def predictions_files(root: Path = ROOT) -> list[Path]:
+    """The dated predictions files predictions/YYYY-MM-DD-distillation.md of a checkout (§8 item 2, §11)."""
+    d = Path(root) / "predictions"
+    if not d.is_dir():
+        return []
+    return sorted(p for p in d.iterdir() if p.is_file() and PREDICTIONS_RE.fullmatch(p.name))
+
+
+def _git(root: Path, *args: str) -> subprocess.CompletedProcess | None:
+    """Run a read-only git command in `root`; None if git cannot run at all."""
+    try:
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def is_git_checkout(root: Path = ROOT) -> bool:
+    """True if `root` is the top folder of a git checkout. Asked of git itself, because in a worktree `.git` is a
+    file, not a folder, and a Kaggle copy may have none."""
+    p = _git(root, "rev-parse", "--show-toplevel")
+    return p is not None and p.returncode == 0 and Path(p.stdout.strip()).resolve() == Path(root).resolve()
+
+
+def git_is_commit(root: Path, sha: str) -> bool:
+    """`git cat-file -e <sha>^{commit}`: the sha names a commit of this repository."""
+    p = _git(root, "cat-file", "-e", f"{sha}^{{commit}}")
+    return p is not None and p.returncode == 0
+
+
+def git_tree_names(root: Path, sha: str, folder: str) -> list[str]:
+    """`git ls-tree --name-only <sha> <folder>/`: the paths directly under `folder` in that commit."""
+    p = _git(root, "ls-tree", "--name-only", sha, folder.rstrip("/") + "/")
+    if p is None or p.returncode != 0:
+        raise ValueError(f"git ls-tree {sha} {folder}/ failed: {(p.stderr if p else 'git not found').strip()}")
+    return [line for line in p.stdout.splitlines() if line]
+
+
+def git_is_ancestor(root: Path, ancestor: str, commit: str) -> bool | None:
+    """`git merge-base --is-ancestor`: True if `ancestor` is `commit` or one of its ancestors, False if not, None if
+    git cannot tell (e.g. `commit` is not in this repository; pull first)."""
+    p = _git(root, "merge-base", "--is-ancestor", ancestor, commit)
+    if p is None or p.returncode not in (0, 1):
+        return None
+    return p.returncode == 0
+
+
+def check_prereg(prereg_commit: str, root: Path = ROOT, eval_commits=(), *, require_git: bool = False) -> dict:
+    """Guard (i), second part (§8: one commit holding the protocol and predictions/<date>-distillation.md is pushed
+    before the first MATH-500 generation of any model, B0 included). Raises ValueError; returns what was checked.
+      (a) always: this checkout's predictions/ holds a dated *-distillation.md. Their sha256 values are returned for
+          the session record and the single-pass marker. This also works on a Kaggle copy without .git.
+      (b) where `root` is a git checkout: the sha names a commit of this repository, that commit's tree lists a dated
+          predictions/*-distillation.md, and it is an ancestor of (or equal to) every eval commit given.
+    require_git=True (the scoring Mac) refuses when (b) cannot run.
+    What (b) cannot tell: a later commit that also contains the predictions file passes too. The protocol records
+    the pre-registration sha nowhere the code could compare against (Protocol question)."""
+    if not prereg_commit or not COMMIT_RE.fullmatch(prereg_commit):
+        raise ValueError(f"the pre-registration commit must be a 40-hex sha, got {prereg_commit!r} (§8)")
+    files = predictions_files(root)
+    if not files:
+        raise ValueError(f"{Path(root) / 'predictions'} holds no dated <YYYY-MM-DD>-distillation.md: the "
+                         f"pre-registration commit (§8 item 2) is not in this checkout, so MATH-500 stays closed")
+    info = {"prereg_commit": prereg_commit,
+            "predictions": {f"predictions/{p.name}": sha256_file(p) for p in files}}
+    if not is_git_checkout(root):
+        if require_git:
+            raise ValueError(f"{root} is not a git checkout: guard (i) needs git to check the pre-registration "
+                             f"commit {prereg_commit} (run this from the repository on the Mac)")
+        info["git"] = "not checked: no git checkout here (e.g. a Kaggle copy); score.py checks it on the Mac"
+        return info
+    if not git_is_commit(root, prereg_commit):
+        raise ValueError(f"{prereg_commit} is not a commit of this repository (pull, or pass the pre-registration "
+                         f"commit, §8)")
+    in_commit = [n for n in git_tree_names(root, prereg_commit, "predictions")
+                 if PREDICTIONS_RE.fullmatch(n.rsplit("/", 1)[-1])]
+    if not in_commit:
+        raise ValueError(f"commit {prereg_commit} holds no predictions/<YYYY-MM-DD>-distillation.md, so it is not the "
+                         f"pre-registration commit (§8 item 2)")
+    for ec in dict.fromkeys(eval_commits):
+        anc = git_is_ancestor(root, prereg_commit, ec)
+        if anc is None:
+            raise ValueError(f"git cannot relate eval commit {ec} to {prereg_commit}: is {ec} in this repository?")
+        if not anc:
+            raise ValueError(f"eval commit {ec} does not descend from the pre-registration commit {prereg_commit}: "
+                             f"that code predates the pre-registration (§8)")
+    info.update(git="checked", predictions_in_commit=in_commit, eval_commits=sorted(set(eval_commits)))
+    return info
+
+
+def check_backend(backend: str, dataset: str) -> None:
+    """Guard (iii): only the real engine (vLLM) may generate on MATH-500; debug backends are DEV/toy only (§5.10)."""
+    if dataset == "math500" and backend not in REAL_BACKENDS:
+        raise ValueError(f"backend {backend!r} is a debug backend and refuses MATH-500 (§5.10); use DEV")
+
+
+def check_generate_allowed(run: Run, dataset: str) -> None:
+    if not run.supported:
+        raise ValueError(f"{run.run_id} is not supported by this eval code (see REGISTRY)")
+    if not run.generated:
+        raise ValueError(f"{run.run_id} is derived at scoring time and is never generated")
+    if run.problems != "all" and dataset != "math500":
+        raise ValueError(f"{run.run_id} is defined on MATH-500 only (§5.9)")
+
+
+SUBSETS = ("all", "math250")
+
+
+def validate_single_pass(runs, cut, subset: str = "all", k: int | None = None) -> list[str]:
+    """Guard (ii), the declaration of the single blind scoring pass (§8, §9.3 gate 3): every core and control
+    run is either scored or declared cut, never-cut runs and B0z are not cut, and the cuts follow §9.4's order.
+    MATH-250 is §9.4 step 7, the last resort: it is reached only after steps 2-5 (every run of CUT_ORDER cut) and
+    step 6 (k lowered 8 -> 4 -> 2 -> 1 "for every checkpoint at once"), so subset "math250" needs every CUT_ORDER
+    run cut and k = 1 (literal reading of the ordered list; Protocol question). k None skips the k check.
+    Returns a list of problems (empty = valid). Anchors and the re-run are added by score.py, not listed here."""
+    runs, cut = list(runs), list(cut)
+    errs = []
+    if subset not in SUBSETS:
+        errs.append(f"subset must be one of {SUBSETS}, got {subset!r}")
+    elif subset == "math250":
+        not_cut = [r for r in CUT_ORDER if r not in cut]
+        if not_cut:
+            errs.append(f"MATH-250 is §9.4 step 7: steps 2-5 come first, but {not_cut} are not declared cut")
+        if k is not None and k != 1:
+            errs.append(f"MATH-250 is §9.4 step 7: step 6 lowers k to 1 first, but k = {k}")
+    for r in runs + cut:
+        if r not in SINGLE_PASS_RUNS:
+            errs.append(f"{r} is not a core or control run of the single pass ({', '.join(SINGLE_PASS_RUNS)})")
+    if set(runs) & set(cut):
+        errs.append(f"both scored and cut: {sorted(set(runs) & set(cut))}")
+    if len(set(runs)) != len(runs) or len(set(cut)) != len(cut):
+        errs.append("a run is listed twice")
+    missing = [r for r in SINGLE_PASS_RUNS if r not in runs and r not in cut]
+    if missing:
+        errs.append(f"neither scored nor declared cut: {missing}")
+    for r in cut:
+        if r in REGISTRY and (REGISTRY[r].never_cut or r == "B0z"):
+            errs.append(f"{r} may not be cut (§9.4)")
+    ordered = [r for r in CUT_ORDER if r in cut]
+    if ordered != list(CUT_ORDER[:len(ordered)]):
+        errs.append(f"cuts must follow §9.4's order {CUT_ORDER}; got {ordered}")
+    return errs
+
+
+def check_score_allowed(dataset: str, run_ids, mode: str, cut=(), single_pass_done: bool = False,
+                        subset: str = "all", k: int | None = None, single_pass: dict | None = None) -> None:
+    """Guard (ii) for eval/score.py. DEV: always allowed. MATH-500:
+      mode "early":  only B0m, Ref and Ref@8k (§8: in no contrast, may be scored at gate 1b);
+      mode "single": the one blind pass, declared with the full run list, the cuts, the subset and k
+                     (validate_single_pass); refused if it already ran (single_pass_done): MATH-500 is scored once;
+      mode "bonus":  only after the single pass (§8 "Bonus runs are scored in a second pass"): bonus runs, plus a
+                     session anchor or the byte-identity re-run generated after the pass, i.e. one the single pass
+                     did not score whose session has no row in it (§5.9: "report D ... for every session").
+                     `single_pass` is the content of results/scores/single_pass.json.
+    Raises ValueError. The score-free health mode (score.py --health) needs no permission and never calls this."""
+    run_ids = list(run_ids)
+    if dataset == "dev":
+        return
+    if dataset != "math500":
+        raise ValueError(f"unknown dataset {dataset!r}")
+    runs = [get_run(r) for r in run_ids]
+    if mode == "early":
+        bad = [r.run_id for r in runs if r.score_pass != "early"]
+        if bad:
+            raise ValueError(f"MATH-500 scoring of {bad} is blind (§8): only B0m, Ref and Ref@8k may be scored "
+                             f"before the single pass; declare that pass with --single-pass")
+    elif mode == "single":
+        if single_pass_done:
+            raise ValueError("the single MATH-500 scoring pass already ran (§8); a re-score needs a logged deviation")
+        main = [r.run_id for r in runs if r.priority in ("core", "control")]
+        extra = [r.run_id for r in runs if r.priority not in ("core", "control", "anchor", "rerun")]
+        if extra:
+            raise ValueError(f"not part of the single pass: {extra}")
+        errs = validate_single_pass(main, cut, subset, k)
+        if errs:
+            raise ValueError("single-pass declaration rejected: " + "; ".join(errs))
+    elif mode == "bonus":
+        if not single_pass_done:
+            raise ValueError("bonus runs are scored only after the single pass (§8)")
+        sp = single_pass or {}
+        scored = set(sp.get("anchors", [])) | set(sp.get("rerun", [])) | set(sp.get("dropped_anchors", []))
+        sessions = set(sp.get("sessions", []))
+        bad = []
+        for r in runs:
+            if r.score_pass == "bonus":
+                continue
+            if r.priority == "anchor" and r.run_id not in scored and r.run_id[len(ANCHOR_PREFIX):] not in sessions:
+                continue                  # a session that started after the single pass
+            if r.priority == "rerun" and r.run_id not in scored:
+                continue                  # generated after the single pass; its sessions are checked by score.py
+            bad.append(r.run_id)
+        if bad:
+            raise ValueError(f"not bonus runs, nor anchors or a re-run generated after the single pass: {bad}")
+    else:
+        raise ValueError(f"mode must be early, single or bonus, got {mode!r}")
+
+
+# §5.9 byte-identity re-run: the settings that must be identical to N1k-s0's ("identical settings")
+RERUN_FIELDS = ("model_sha", "adapter_sha256", "engine", "dtype", "max_tokens", "max_model_len", "temperature",
+                "top_p", "top_k", "min_p")
+
+
+def rerun_problems(rerun_rows: list[dict], original_rows: list[dict]) -> list[str]:
+    """§5.9 "Re-run N1k-s0, sample seed 0, ... in a fresh session with identical settings": what makes a re-run not
+    such a re-run, comparing each re-run row (sample 0) with N1k-s0's sample-0 row of the same problem. Empty =
+    a fresh-session, identical-settings re-run. Works on raw and on score rows (both keep these fields)."""
+    orig = {r["unique_id"]: r for r in original_rows if r["sample_idx"] == 0}
+    pairs = [(r, orig.get(r["unique_id"])) for r in rerun_rows if r["sample_idx"] == 0]
+    errs = []
+    missing = [r["unique_id"] for r, o in pairs if o is None]
+    if missing:
+        errs.append(f"{len(missing)} re-run problems have no N1k-s0 sample-0 row, e.g. {missing[:3]}")
+    have = [(r, o) for r, o in pairs if o is not None]
+    shared = sorted({r.get("session_id") for r, _ in have} & {o.get("session_id") for _, o in have}, key=str)
+    if shared:
+        errs.append(f"not a fresh session: the re-run and N1k-s0 share session(s) {shared}")
+    diff = sorted({f for r, o in have for f in RERUN_FIELDS if r.get(f) != o.get(f)})
+    if diff:
+        errs.append(f"settings differ from N1k-s0 in {diff}")
+    return errs
+
+
+def check_complete(rows: list[dict], unique_ids, samples) -> list[str]:
+    """A run is complete when every (unique_id, sample_idx) of the required set has exactly one row (§8 "all core
+    and control runs have been generated"). Extra rows (more samples after k was lowered, §5.7; more problems
+    than MATH-250, §9.4) are allowed. Returns a list of problems (empty = complete)."""
+    seen: dict[tuple[str, int], int] = {}
+    for r in rows:
+        key = (r["unique_id"], r["sample_idx"])
+        seen[key] = seen.get(key, 0) + 1
+    errs = [f"duplicate row {k}" for k, n in seen.items() if n > 1]
+    need = [(u, j) for u in unique_ids for j in samples]
+    miss = [k for k in need if k not in seen]
+    if miss:
+        errs.append(f"{len(miss)} of {len(need)} (unique_id, sample_idx) pairs missing, e.g. {miss[:3]}")
+    return errs
+
+# ---------------------------------------------------------------- paths (§5.11, §11)
+
+
+def raw_path(run_id: str, gpu: int, dataset: str, results_root: Path = RESULTS) -> Path:
+    """results/raw/<run_id>.part-<gpu>.jsonl for MATH-500 (§5.11); results/raw/dev/<run_id>.part-<gpu>.jsonl for DEV."""
+    base = Path(results_root) / "raw"
+    return (base if dataset == "math500" else base / _dev(dataset)) / f"{run_id}.part-{gpu}.jsonl"
+
+
+def raw_paths(run_id: str, dataset: str, results_root: Path = RESULTS) -> list[Path]:
+    """Every existing part file of a run, sorted by gpu index."""
+    base = Path(results_root) / "raw"
+    d = base if dataset == "math500" else base / _dev(dataset)
+    return sorted(d.glob(f"{glob_escape(run_id)}.part-*.jsonl"))
+
+
+def score_path(run_id: str, dataset: str, results_root: Path = RESULTS) -> Path:
+    """results/scores/<run_id>.jsonl for MATH-500 (§11, committed); results/raw/scores-dev/<run_id>.jsonl for DEV.
+    DEV score rows carry gold_answer, the training dataset's expected_answer (§5.6 step 3, §3.2 step 6), and dataset
+    text is never committed (§3.6, §3.7), so they live under the gitignored results/raw/. Their per-run reports
+    (results/summary/scoring/dev/, counts and accuracies only) stay committable."""
+    if dataset == "math500":
+        return Path(results_root) / "scores" / f"{run_id}.jsonl"
+    return Path(results_root) / "raw" / f"scores-{_dev(dataset)}" / f"{run_id}.jsonl"
+
+
+def single_pass_marker(results_root: Path = RESULTS) -> Path:
+    """Written by score.py when the single MATH-500 pass finishes; its existence means "already scored" (§8)."""
+    return Path(results_root) / "scores" / "single_pass.json"
+
+
+def summary_dir(results_root: Path = RESULTS) -> Path:
+    return Path(results_root) / "summary"
+
+
+def b0m_prompts_path(dataset: str, data_root: Path = DATA) -> Path:
+    """The rendered B0m prompts (§4.1, Appendix A.3), written on the Mac by eval/render_b0m.py."""
+    if dataset not in DATASETS:
+        raise ValueError(f"unknown dataset {dataset!r}")
+    return Path(data_root) / "eval" / f"b0m_prompts_{dataset}.jsonl"
+
+
+def b0m_hash_key(dataset: str) -> str:
+    """Key of the rendered file under manifests/hashes.json["eval_files"]."""
+    return f"data/eval/b0m_prompts_{dataset}.jsonl"
+
+
+def _dev(dataset: str) -> str:
+    if dataset != "dev":
+        raise ValueError(f"unknown dataset {dataset!r}")
+    return "dev"
+
+
+def glob_escape(s: str) -> str:
+    return re.sub(r"([*?\[\]])", r"[\1]", s)
+
+# ---------------------------------------------------------------- JSONL and hashes
+
+
+def sha256_hex(s: str) -> str:
+    return hashlib.sha256(s.encode("utf-8")).hexdigest()
+
+
+def sha256_file(path: str | Path) -> str:
+    return P.sha256_file(path)
+
+
+def prompt_sha256(ids) -> str:
+    """§5.2 `prompt_sha256`: sha256 of the token id list serialised as compact JSON, e.g. "[151667,198]"."""
+    ids = list(ids)
+    if not all(isinstance(i, int) and not isinstance(i, bool) for i in ids):
+        raise ValueError("prompt ids must be ints")
+    return sha256_hex(json.dumps(ids, separators=(",", ":")))
+
+
+def group_prompt_hash(per_problem_hashes) -> str:
+    """One value per group for the §5.12 item 3 check: sha256 of the per-problem prompt_sha256 values,
+    in dataset index order, joined by "\\n"."""
+    return sha256_hex("\n".join(per_problem_hashes))
+
+
+def append_jsonl(path: str | Path, rows) -> int:
+    """Append rows (one JSON object per line, UTF-8, "\\n") and fsync, so a finished shard survives a
+    killed session (§5.11). Repairs a torn last line first. Returns the number of rows written."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    repair_tail(path)
+    n = 0
+    with open(path, "a", encoding="utf-8", newline="\n") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+            n += 1
+        f.flush()
+        os.fsync(f.fileno())
+    return n
+
+
+def repair_tail(path: str | Path) -> int:
+    """Cut an incomplete last line (a write interrupted mid-line). Returns the number of bytes removed."""
+    path = Path(path)
+    if not path.exists() or path.stat().st_size == 0:
+        return 0
+    data = path.read_bytes()
+    if data.endswith(b"\n"):
+        return 0
+    keep = data.rfind(b"\n") + 1
+    with open(path, "r+b") as f:
+        f.truncate(keep)
+        f.flush()
+        os.fsync(f.fileno())
+    return len(data) - keep
+
+
+def read_jsonl(path: str | Path) -> list[dict]:
+    """Every row of a JSONL file. A torn last line (no final newline) is ignored; any other bad line raises."""
+    data = Path(path).read_bytes()
+    lines = data.split(b"\n")
+    if lines and lines[-1] and not data.endswith(b"\n"):
+        lines = lines[:-1]
+    return [json.loads(line) for line in lines if line.strip()]
+
+
+def write_jsonl(path: str | Path, rows) -> int:
+    """Whole-file write in prep's byte layout (prep/common.py::write_jsonl): ensure_ascii=False, "\\n"."""
+    return P.write_jsonl(path, rows)
+
+
+def write_json(path: str | Path, obj) -> None:
+    """prep/common.py::write_json: indent 2, sorted keys, final newline (the layout of manifests/hashes.json)."""
+    P.write_json(path, obj)
+
+
+def read_raw(run_id: str, dataset: str, results_root: Path = RESULTS) -> list[dict]:
+    """All raw rows of a run across its part files."""
+    rows = []
+    for p in raw_paths(run_id, dataset, results_root):
+        rows += read_jsonl(p)
+    return rows
+
+
+def done_keys(rows) -> set[tuple[str, int]]:
+    """(unique_id, sample_idx) pairs already generated; generate.py skips them on restart (§5.11)."""
+    return {(r["unique_id"], r["sample_idx"]) for r in rows}
+
+
+def load_hashes(hashes_path: Path = HASHES) -> dict:
+    return json.loads(Path(hashes_path).read_text(encoding="utf-8"))
+
+
+def eval_files(hashes_path: Path = HASHES) -> dict:
+    """manifests/hashes.json["eval_files"]: the eval line's entries (prep/materialize.py keeps this key)."""
+    return load_hashes(hashes_path).get("eval_files", {}) or {}
+
+
+def update_eval_files(hashes_path: Path, key: str, value) -> None:
+    """Set hashes.json["eval_files"][key] and change nothing else (prep/materialize.py keeps eval_files when it
+    rebuilds the file). Adding the B0m entry also drops the "B0m prompts" item from "pending", which that entry
+    resolves. Written with prep's write_json, so untouched keys keep their bytes. Only render_b0m.py and
+    prompts.py call this, and only with an explicit --write-hashes path."""
+    h = load_hashes(hashes_path)
+    h.setdefault("eval_files", {})[key] = value
+    if key.startswith("data/eval/b0m_prompts_") and isinstance(h.get("pending"), list):
+        h["pending"] = [p for p in h["pending"] if "B0m" not in p]
+    write_json(hashes_path, h)
+
+# ---------------------------------------------------------------- run metadata
+
+
+def utc_now() -> str:
+    """Row timestamps: UTC, ISO 8601, seconds, e.g. 2026-11-18T18:04:05Z."""
+    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def git_commit(root: Path = ROOT) -> str | None:
+    """HEAD of the checkout, or None (e.g. a Kaggle copy without .git; then pass --eval-commit)."""
+    try:
+        out = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    sha = out.stdout.strip()
+    return sha if COMMIT_RE.fullmatch(sha) else None
+
+
+def expected_adapter_sha256(run: Run, configs_root: Path = ROOT) -> str:
+    """The adapter sha256 that generate.py checks before loading (§5.3 "Hand-off", §5.12 item 7): the sha256 of
+    adapter_model.safetensors, from the run config's `adapter:` block (`sha256`, or `epoch_sha256: {1: .., 2: ..}`
+    for N1k-ep1/-ep2). The block is filled after training; until then this raises."""
+    if run.group != "student" or not run.config:
+        raise ValueError(f"{run.run_id} has no adapter")
+    import yaml
+    cfg = yaml.safe_load((Path(configs_root) / run.config).read_text(encoding="utf-8")) or {}
+    block = cfg.get("adapter") or {}
+    sha = (block.get("epoch_sha256") or {}).get(run.adapter_epoch) if run.adapter_epoch else block.get("sha256")
+    if sha is None and run.adapter_epoch:
+        sha = (block.get("epoch_sha256") or {}).get(str(run.adapter_epoch))
+    if not sha or not re.fullmatch(r"[0-9a-f]{64}", str(sha)):
+        raise ValueError(f"{run.config}: no adapter sha256 for {run.run_id} (adapter.sha256 / adapter.epoch_sha256)")
+    return str(sha)
+
+
+def expected_adapter_config_sha256(run: Run, configs_root: Path = ROOT) -> str | None:
+    """Optional: the sha256 of adapter_config.json from the run config's `adapter:` block (`config_sha256`, or
+    `epoch_config_sha256: {1: .., 2: ..}` for N1k-ep1/-ep2). None if the block does not give one; generate.py then
+    checks the config's values only (generate.adapter_config_errors)."""
+    if run.group != "student" or not run.config:
+        raise ValueError(f"{run.run_id} has no adapter")
+    import yaml
+    cfg = yaml.safe_load((Path(configs_root) / run.config).read_text(encoding="utf-8")) or {}
+    block = cfg.get("adapter") or {}
+    if run.adapter_epoch:
+        by_epoch = block.get("epoch_config_sha256") or {}
+        sha = by_epoch.get(run.adapter_epoch, by_epoch.get(str(run.adapter_epoch)))
+    else:
+        sha = block.get("config_sha256")
+    if sha is None:
+        return None
+    if not re.fullmatch(r"[0-9a-f]{64}", str(sha)):
+        raise ValueError(f"{run.config}: adapter config sha256 for {run.run_id} is not a 64-hex sha256: {sha!r}")
+    return str(sha)
+
+# ---------------------------------------------------------------- row schema (§11 plus extensions)
+
+# (field, allowed types, nullable, who computes it). "generate" fields are in raw and score rows;
+# "score" and "markers" fields only in score rows (markers.py computes, score.py writes, §6.2).
+# Fields not in §11 are marked "ext" and listed in eval/INTERFACES.md.
+_FIELDS = [
+    ("run_id", str, False, "generate"),
+    ("group", str, False, "generate"),                 # ext
+    ("dataset", str, False, "generate"),               # ext: "dev" | "math500"
+    ("unique_id", str, False, "generate"),
+    ("level", int, True, "generate"),                  # null on DEV
+    ("subject", str, True, "generate"),                # null on DEV
+    ("sample_idx", int, False, "generate"),
+    ("sample_seed", int, False, "generate"),           # = sample_idx (§5.3)
+    ("exemplar_set", int, True, "generate"),           # 0-3 = E0-E3 for B0, null otherwise
+    ("prompt_sha256", str, False, "generate"),
+    ("n_prompt_tokens", int, False, "generate"),       # ext
+    ("output_text", str, False, "generate"),           # raw only
+    ("output_token_ids", list, False, "generate"),     # raw only; without the final stop token
+    ("n_gen_tokens", int, False, "generate"),          # = len(output_token_ids)
+    ("finish_reason", str, False, "generate"),         # stop | length
+    ("stop_reason", (int, str), True, "generate"),     # ext: vLLM CompletionOutput.stop_reason
+    ("model_sha", str, False, "generate"),             # base or Ref revision
+    ("adapter_path", str, True, "generate"),
+    ("adapter_sha256", str, True, "generate"),
+    ("engine", str, False, "generate"),                # e.g. "vllm==0.33.0"
+    ("dtype", str, False, "generate"),                 # float16 | float32
+    ("gpu", str, False, "generate"),                   # device name, e.g. "Tesla T4"
+    ("part", int, False, "generate"),                  # ext: process index, the <gpu> of the file name
+    ("max_tokens", int, False, "generate"),
+    ("max_model_len", int, False, "generate"),
+    ("temperature", float, False, "generate"),
+    ("top_p", float, False, "generate"),
+    ("top_k", int, False, "generate"),
+    ("min_p", float, False, "generate"),               # ext
+    ("session_id", str, False, "generate"),
+    ("prereg_commit", str, True, "generate"),          # ext; required on MATH-500 (guard i)
+    ("eval_commit", str, False, "generate"),
+    ("timestamp", str, False, "generate"),
+    ("extracted_answer", str, True, "score"),
+    ("gold_answer", str, False, "score"),              # the g handed to Math-Verify (§5.6 step 3)
+    ("parse_status", str, False, "score"),
+    ("correct", int, False, "score"),
+    ("correct_strict", int, False, "score"),
+    ("boxed", bool, False, "score"),                   # ext: §5.6 step 2 found a complete \boxed{} (boxed rate)
+    ("think_closed", bool, False, "markers"),
+    ("n_reasoning_tokens", int, True, "markers"),
+    ("n_reflection", int, False, "markers"),
+    ("n_reflection_li", int, False, "markers"),        # ext: Li et al.'s keyword bank, §6.2 secondary variant
+    ("n_retok_tokens", int, False, "markers"),         # ext: length of the re-tokenized decoded text (§6.2)
+    ("rep4", float, True, "markers"),                  # null when the re-tokenized length is < 4
+    ("score_commit", str, False, "score"),             # ext
+]
+FIELD_TYPES = {f: (t, nullable) for f, t, nullable, _ in _FIELDS}
+FILLED_BY = {f: who for f, _, _, who in _FIELDS}
+SECTION_11_FIELDS = (
+    "run_id", "unique_id", "level", "subject", "sample_idx", "sample_seed", "exemplar_set", "prompt_sha256",
+    "output_text", "output_token_ids", "n_gen_tokens", "n_reasoning_tokens", "finish_reason", "think_closed",
+    "extracted_answer", "gold_answer", "parse_status", "correct", "correct_strict", "n_reflection", "rep4",
+    "model_sha", "adapter_path", "adapter_sha256", "engine", "dtype", "gpu", "max_tokens", "max_model_len",
+    "temperature", "top_p", "top_k", "session_id", "eval_commit", "timestamp")
+EXTENSION_FIELDS = tuple(f for f, *_ in _FIELDS if f not in SECTION_11_FIELDS)
+RAW_ONLY_FIELDS = ("output_text", "output_token_ids")
+RAW_FIELDS = tuple(f for f, *_ in _FIELDS if FILLED_BY[f] == "generate")
+SCORE_FIELDS = tuple(f for f, *_ in _FIELDS if f not in RAW_ONLY_FIELDS)
+MARKER_FIELDS = tuple(f for f, *_ in _FIELDS if FILLED_BY[f] == "markers")
+
+
+def validate_row(row: dict, kind: str) -> list[str]:
+    """Problems with a raw ("raw") or score ("score") row: missing or extra fields, wrong types, bad enums."""
+    fields = RAW_FIELDS if kind == "raw" else SCORE_FIELDS if kind == "score" else None
+    if fields is None:
+        raise ValueError("kind must be 'raw' or 'score'")
+    errs = [f"missing {f}" for f in fields if f not in row]
+    errs += [f"unexpected field {f}" for f in row if f not in fields]
+    for f in fields:
+        if f not in row:
+            continue
+        v, (types, nullable) = row[f], FIELD_TYPES[f]
+        if v is None:
+            if not nullable:
+                errs.append(f"{f} is null")
+            continue
+        types = types if isinstance(types, tuple) else (types,)
+        ok = isinstance(v, types) and not (isinstance(v, bool) and bool not in types)
+        if float in types and isinstance(v, int) and not isinstance(v, bool):
+            ok = True
+        if not ok:
+            errs.append(f"{f} has type {type(v).__name__}")
+    if row.get("dataset") not in DATASETS:
+        errs.append(f"dataset {row.get('dataset')!r}")
+    if row.get("group") not in GROUPS:
+        errs.append(f"group {row.get('group')!r}")
+    if row.get("finish_reason") not in FINISH_REASONS:
+        errs.append(f"finish_reason {row.get('finish_reason')!r}")
+    if kind == "score" and row.get("parse_status") not in PARSE_STATUSES:
+        errs.append(f"parse_status {row.get('parse_status')!r}")
+    if row.get("dataset") == "math500" and not row.get("prereg_commit"):
+        errs.append("MATH-500 row without prereg_commit")
+    if kind == "raw" and isinstance(row.get("output_token_ids"), list) and row.get("n_gen_tokens") != len(row["output_token_ids"]):
+        errs.append("n_gen_tokens != len(output_token_ids)")
+    return errs
