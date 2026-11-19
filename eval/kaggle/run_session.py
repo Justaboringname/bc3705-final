@@ -94,6 +94,8 @@ def generate_cmd(run_id: str, gpu: int, a, adapters: dict[str, str]) -> list[str
     gmu = getattr(a, "gpu_memory_utilization", None)
     if gmu is not None and C.get_run(run_id).group != "Ref":
         cmd += ["--gpu-memory-utilization", str(gmu)]
+        if a.enforce_eager:                           # lab 3060: no CUDA graphs, so the KV cache fits (reading 47)
+            cmd.append("--enforce-eager")
     # The Ref retries of §5.3 apply to Ref only; under the §5.8 fp32 fallback every run needs both T4s.
     if C.get_run(run_id).group == "Ref" or a.dtype == "float32":
         if a.enforce_eager:
@@ -241,7 +243,8 @@ def main(argv=None) -> int:
     r.add_argument("--prereg-commit")
     r.add_argument("--subset", default="all")
     r.add_argument("--dtype", default="half", choices=["half", "float32"], help="float32: §5.8 fallback only")
-    r.add_argument("--enforce-eager", action="store_true", help="Ref retry 1 (§5.3)")
+    r.add_argument("--enforce-eager", action="store_true",
+                   help="Ref retry 1 (§5.3); for non-Ref runs only with --gpu-memory-utilization (lab 3060, reading 47)")
     r.add_argument("--tensor-parallel-size", type=int, default=1, help="Ref retry 2 / §5.8; with --n-gpus 1")
     r.add_argument("--pipeline-parallel-size", type=int, default=1, help="§5.8 fallback; with --n-gpus 1")
     r.add_argument("--resume-from", nargs="*", default=[])
