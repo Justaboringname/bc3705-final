@@ -1,7 +1,8 @@
 # Run config template (protocol §4.10, §11). Copy to configs/runs/<run_id>.yaml.
 # Between trained runs only the "run" block may differ: data (N, draw, corruption),
 # epochs, training seed (§4.11). max_steps / warmup_steps are the integers of §4.4:
-#   N100 39/1   N300 114/3   N1k, C1k, S1k 375/11   E1 125/4   N3k 1125/34
+#   N100 39/1   N300 114/3   N1k, C1k, S1k 375/11   E1 125/4   N3k 1125/34   H1k 375/11 (H300 114/3)
+# H1k-s0 (change 25): train_file data/train/H1k.jsonl and its sha256 come from `python eval/select_hard.py build`.
 run:
   run_id: N1k-s0
   kind: core                      # core | control | bonus | smoke

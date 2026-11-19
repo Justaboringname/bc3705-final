@@ -25,6 +25,12 @@
         "B0z": "5bc0d8298166e359515a551d44674c0dcedcdbf718f0e1c94c34a2c9b7a8cdc1",
         "Ref": "32862bb46ef8e6df1778ae026ba3a66728b774ef43d6339bdd224b486e51afd9"
       },
+      "n3k": {
+        "B0/E0": "b5e9091620251e253272815d9604e36bb24d3b85001cebffea184a64498bfce3",
+        "B0/E1": "8740ecb8583c4695d263832b068efdb700bd001116147dd2e9934ad3fb9f7b5a",
+        "B0/E2": "53e1d2f1c11bb320f874f1936f95e6d1c7de149b328181d932b40899fe4ee4d6",
+        "B0/E3": "0d9d1c1bcac0243afa52fa30f0225a20ead3640be24ab5fd25ad64da9337cf0a"
+      },
       "tokenizers": {
         "base": "Qwen/Qwen3-4B-Base@906bfd4b4dc7f14ee4320094d8b41684abff8539",
         "ref": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c"

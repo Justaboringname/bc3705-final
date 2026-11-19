@@ -8,13 +8,15 @@ Project rules for anyone working in this repo with Claude Code. Read [README.md]
 
 **2026-11-16:** the data line ([prep/](prep/README.md), `manifests/`) and the training line ([training/](training/README.md), `configs/`) are on `main`. The paraphrase audit finished on 2026-11-18 (pass 1, 50 pairs, both raters found no leak), so the training subsets are no longer provisional (see prep/README.md).
 
-**2026-11-18:** the evaluation line ([eval/](eval/README.md), `analysis/stats.py`) is on `main`, tested with a fake engine only; nothing has run on Kaggle or on MATH-500 yet. Where the protocol leaves a choice open, the reading the code takes is listed in [eval/INTERFACES.md](eval/INTERFACES.md) §13–14; both of us should read that list before the pre-registration commit.
+**2026-11-18 (later):** protocol change 25 adds H1k, a control run on the N3k problems that the base model fails twice. The rule is in protocol §3.2 step 15 and the code is `eval/select_hard.py`. The selection pass has not run. Emily proposed the run; the written rule still needs her agreement.
+
+**2026-11-18:** the evaluation line ([eval/](eval/README.md), `analysis/stats.py`) is on `main`, tested with a fake engine only; nothing has run on Kaggle or on MATH-500 yet. Where the protocol leaves a choice open, the reading the code takes is listed in [eval/INTERFACES.md](eval/INTERFACES.md) §13–15; both of us should read that list before the pre-registration commit.
 
 ## What the project is
 
 BC3705 NLP final project, two people: Yihan and Emily.
 - We distill DeepSeek-V4-Pro math reasoning (nvidia/Nemotron-SFT-Math-v4, COT subset, ≤ 4,096 tokens) into Qwen3-4B-Base with LoRA or QLoRA.
-- We measure MATH-500 accuracy against the number of distilled problems (100 / 300 / 1,000, plus 3,000 as a descriptive extension) and the number of epochs (1 vs 3).
+- We measure MATH-500 accuracy against the number of distilled problems (100 / 300 / 1,000, plus 3,000 as a descriptive extension, plus a descriptive run on 1,000 problems that the base model fails) and the number of epochs (1 vs 3).
 - A content-corrupted control and style markers separate ability from style.
 
 ## Hard rules

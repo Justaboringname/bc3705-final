@@ -5,12 +5,13 @@ BC3705 NLP final project. Two-person team: Yihan and Emily.
 > **Status (2026-11-09): both of us agreed on the direction, and the one-page proposal is submitted.**
 > - **Course proposal (submitted 11/9):** the [one-pager](docs/proposal-one-pager.md) ([PDF](docs/proposal-one-pager.pdf)) is what we submitted on Gradescope. Rebuild the PDF with `docs/build-one-pager.sh`.
 > - **Start here:** the [proposal](docs/proposal-distillation.md) says what we test and why; the [experiment protocol](docs/protocol-distillation.md) says exactly how.
-> - The protocol is long (~1,280 lines). Read these first: its three-sentence summary at the top, the "Changes from proposal v2" list, and §12 (who does what in week 1).
+> - The protocol is long (~1,350 lines). Read these first: its three-sentence summary at the top, the "Changes from proposal v2" list, and §12 (who does what in week 1).
 > - The earlier direction (cross-layer KV sharing) was dropped after its first gate failed. See [below](#earlier-direction-cross-layer-kv-sharing).
 >
-> **Course feedback on the one-pager (2026-11-18).** Description, related work and plan were praised. Two things to act on:
+> **Course feedback on the one-pager (2026-11-18).** Description, related work and plan were praised. Things to act on:
 > - **"In the final, be sure to cite LIMO and s1 directly."** Ye et al. (2025), *LIMO: Less is More for Reasoning*, arXiv:2502.03387 (COLM 2025 per arXiv). Muennighoff et al. (2025), *s1: Simple test-time scaling*, EMNLP 2025 ([ACL Anthology 2025.emnlp-main.1025](https://aclanthology.org/2025.emnlp-main.1025/)). Both showed that about 1,000 examples suffice for 32B instruct models; our N1k is s1K-sized. In the report, write the seed replicates as "seed 1" and the step-shuffled control as "Shuf-1k", so readers don't confuse them with s1 / s1K.
 > - **"100 examples may be too few; use a larger data set."** N100 stays (it is the P1 point), and N3k (3,000 problems) moves from bonus to control ([protocol change 23](docs/protocol-distillation.md#changes-from-proposal-v2)). Answer this in the 11/25 mid-project report.
+> - **A second reading: "train on the problems the small model does badly on".** s1 and LIMO both drop problems that smaller models already solve. The main experiment stays random, and one control run is added: H1k, the first 1,000 N3k problems that the base model gets wrong twice, compared with N1k (protocol change 25, proposed by Emily; the wording waits for her agreement).
 
 ## The idea
 
@@ -28,6 +29,7 @@ We teach Qwen3-4B-Base with short math solutions written by DeepSeek-V4-Pro, fro
 | B0, B0z, B0m | none (base model, 4-shot / zero-shot / Minerva 4-shot) | floor and sanity checks |
 | N100, N300, N1k | 100 / 300 / 1,000 clean problems, 3 epochs (N100 and N300 with 2 seeds) | the amount curve |
 | N3k | 3,000 clean problems, 3 epochs | extends the curve past about 1,000 (added after the course feedback; descriptive) |
+| H1k | 1,000 problems that the base model fails, 3 epochs | failed problems vs random problems of the same size (added after the course feedback; descriptive) |
 | E1 | 1,000 problems, 1 epoch | does repetition help? |
 | C1k | 1,000 problems, numbers corrupted | ability vs style |
 | Ref | none (official Qwen3-4B, thinking mode) | what full post-training reaches |

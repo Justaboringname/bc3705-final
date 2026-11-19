@@ -37,6 +37,18 @@ LEVELS = [1 + i % 5 for i in range(N)]
 SUBJECTS = [("Algebra", "Geometry", "Number Theory")[i % 3] for i in range(N)]
 B0, B0Z, N100, N100_S1, N100_D1 = S.B0, S.B0Z, S.N100, S.N100_S1, S.N100_D1
 N300, N300_S1, N1K, E1, C1K, N3K = S.N300, S.N300_S1, S.N1K, S.E1, S.C1K, S.N3K
+H1K, H300 = S.H1K, S.H300
+
+
+@pytest.fixture(autouse=True)
+def h_manifests(tmp_path, monkeypatch):
+    """manifests/hard_stats.json as the selection rule leaves it with W = 1,500 (H1k-s0), in a tmp folder: S.run
+    reads it (change 25), and the tests must not depend on the repository's own file."""
+    d = tmp_path / "h-manifests"
+    d.mkdir()
+    C.write_json(d / C.H_STATS_NAME, {"n_failed": 1500, "run_id": "H1k-s0"})
+    monkeypatch.setattr(C, "MANIFESTS", d)
+    return d
 
 
 @pytest.fixture(scope="module")
@@ -63,7 +75,8 @@ def _core(k: int = K, **over) -> dict:
     n1k = np.minimum(b0 + 2, k)
     n100 = np.maximum(b0 - 1, 0)
     out = {B0: b0, B0Z: b0.copy(), N100: n100, N100_S1: n100.copy(), N100_D1: n100.copy(),
-           N300: b0.copy(), N300_S1: b0.copy(), N1K: n1k, E1: n1k.copy(), C1K: n1k.copy(), N3K: n1k.copy()}
+           N300: b0.copy(), N300_S1: b0.copy(), N1K: n1k, E1: n1k.copy(), C1K: n1k.copy(), N3K: n1k.copy(),
+           H1K: n1k.copy()}
     out.update(over)
     return out
 
@@ -341,7 +354,7 @@ def test_decide_clear_cut_scenario(mats):
 
 def test_decide_p4_cut_enters_holm_with_p_1(mats):
     counts = _core()
-    d = S.decide(_sc({r: c for r, c in counts.items() if r != E1}, mats), cut={N100_D1, N300_S1, N3K, E1})
+    d = S.decide(_sc({r: c for r, c in counts.items() if r != E1}, mats), cut={N100_D1, N300_S1, N3K, H1K, E1})
     assert d["holm"]["raw"]["P4"] is None and d["holm"]["adjusted"]["P4"] == 1.0
     assert d["verdicts"]["P4"]["verdict"] == S.NOT_TESTED
     assert "single data draw" in d["verdicts"]["P1"]["labels"]
@@ -486,7 +499,7 @@ def test_inconclusive_p4_is_worded_with_the_detectable_difference():
 
 
 def test_cuts_follow_9_4():
-    res = _analyse(_core(), cut=(N100_D1, N300_S1, N3K, E1))
+    res = _analyse(_core(), cut=(N100_D1, N300_S1, N3K, H1K, E1))
     assert res["verdicts"]["P4"]["verdict"] == S.NOT_TESTED
     assert res["primary"]["holm"]["adjusted"]["P4"] == 1.0
     assert "single data draw" in res["verdicts"]["P1"]["labels"]
@@ -657,8 +670,29 @@ def test_strata_and_exemplar_sets():
     assert sorted(lv) == ["1", "2", "3", "4", "5"] and sum(x["n"] for x in lv.values()) == N
     assert "P2" in lv["1"]["contrasts"] and set(res["exploratory"]["b0_exemplar_sets"]) == {"E0", "E1", "E2", "E3"}
     assert res["exploratory"]["proposal_p5_wording"]["label"].startswith("not a test of P5")
-    assert {"D(E1-s0, N300-s0)", "D(N300-s0, B0)", "D(N3k-s0, N1k-s0)", "D(N3k-s0, B0)"} <= \
-        set(res["exploratory"]["contrasts"])
+    assert {"D(E1-s0, N300-s0)", "D(N300-s0, B0)", "D(N3k-s0, N1k-s0)", "D(N3k-s0, B0)",
+            "D(H1k-s0, N1k-s0)", "D(H1k-s0, B0)"} <= set(res["exploratory"]["contrasts"])
+
+
+def test_h_run_is_one_place_under_two_names():
+    """Change 25: H1k-s0 if at least 1,000 problems qualify, else H300-s0, which is compared with N300-s0. Either
+    way the run is descriptive: it is in no verdict and not in the Holm family."""
+    base = _analyse(_core())
+    c = _core()
+    c[H300] = c.pop(H1K)
+    res = _analyse(c)
+    ex = set(res["exploratory"]["contrasts"])
+    assert {"D(H300-s0, N300-s0)", "D(H300-s0, B0)"} <= ex and not any("H1k" in name for name in ex)
+    assert H300 in res["accuracy"] and H1K not in res["accuracy"]
+    assert res["verdicts"] == base["verdicts"] and res["primary"]["holm"] == base["primary"]["holm"]
+    cut = _analyse({r: v for r, v in _core().items() if r != H1K}, cut=(N100_D1, N300_S1, N3K, H1K))
+    assert H1K not in cut["accuracy"] and not any("H1k" in name for name in cut["exploratory"]["contrasts"])
+    cut300 = _analyse({r: v for r, v in _core().items() if r != H1K}, cut=(N100_D1, N300_S1, N3K, H300))
+    assert cut300["verdicts"] == cut["verdicts"]
+    with pytest.raises(ValueError, match="neither scored nor declared cut"):
+        _analyse({r: v for r, v in _core().items() if r != H1K})
+    assert S.cuttable_runs({B0, H300}) == (N100_D1, N300_S1, N3K, H300, E1)
+    assert S.cuttable_runs({B0}) == S.CUTTABLE_RUNS == (N100_D1, N300_S1, N3K, H1K, E1)
 
 # ---------------------------------------------------------------- end to end through the CLI path
 
@@ -701,17 +735,20 @@ def _score_row(run, p, j, correct, *, session="sA", n_gen=1000, n_refl=2):
             "n_reflection_li": n_refl + 1, "n_retok_tokens": 1000, "rep4": 0.1, "score_commit": "c" * 40}
 
 
-def _write_results(tmp_path, problems, *, k, cut=(), subset="all"):
-    """Synthetic single-pass results under tmp_path/results (never under the repo's results/)."""
+def _write_results(tmp_path, problems, *, k, cut=(), subset="all", h_run=H1K):
+    """Synthetic single-pass results under tmp_path/results (never under the repo's results/). h_run: the H run of
+    this pass (H1k-s0, H300-s0, or None when there is none). single_pass.json records what the h_manifests fixture's
+    hard_stats.json says at this moment, as score.py does."""
     root = tmp_path / "results"
     rng = np.random.default_rng(21)
     theta = rng.normal(0, 1.5, len(problems))
     shift = {B0: -0.8, B0Z: -0.9, N100: -1.2, N100_S1: -1.2, N100_D1: -1.2, N300: -0.2, N300_S1: -0.2,
-             N1K: 1.0, E1: 0.9, C1K: 0.95, N3K: 1.2}
+             N1K: 1.0, E1: 0.9, C1K: 0.95, N3K: 1.2, H1K: 1.1, H300: 0.1}
     length = {B0: 600, B0Z: 3000, N100: 1900, N100_S1: 1900, N100_D1: 1900, N300: 2000, N300_S1: 2000,
-              N1K: 2050, E1: 2000, C1K: 2050, N3K: 2100}
-    refl = {B0: 1, B0Z: 3, N100: 5, N100_S1: 5, N100_D1: 5, N300: 5, N300_S1: 5, N1K: 5, E1: 5, C1K: 5, N3K: 5}
-    for run in S.REQUIRED_RUNS + S.CUTTABLE_RUNS:
+              N1K: 2050, E1: 2000, C1K: 2050, N3K: 2100, H1K: 2300, H300: 2300}
+    refl = {B0: 1, B0Z: 3, N100: 5, N100_S1: 5, N100_D1: 5, N300: 5, N300_S1: 5, N1K: 5, E1: 5, C1K: 5, N3K: 5, H1K: 5, H300: 5}
+    runs = [h_run if r == H1K else r for r in S.REQUIRED_RUNS + S.CUTTABLE_RUNS if not (r == H1K and h_run is None)]
+    for run in runs:
         if run in cut:
             continue
         p_ok = 1 / (1 + np.exp(-(theta + shift[run])))
@@ -722,7 +759,9 @@ def _write_results(tmp_path, problems, *, k, cut=(), subset="all"):
     b0 = {(r["unique_id"]): r["correct"] for r in C.read_jsonl(C.score_path(B0, "math500", root)) if r["sample_idx"] == 0}
     C.write_jsonl(C.score_path("B0-anchor-sA", "math500", root),
                   [_score_row("B0-anchor-sA", p, 0, b0[p.unique_id]) for p in anchors])
-    C.write_json(C.single_pass_marker(root), {"runs": [r for r in C.SINGLE_PASS_RUNS if r not in cut], "cut": list(cut),
+    declared = [h_run if r == H1K else r for r in C.SINGLE_PASS_RUNS if not (r == H1K and h_run is None)]
+    C.write_json(C.single_pass_marker(root), {"runs": [r for r in declared if r not in cut], "cut": list(cut),
+                                              "h_rule": C.h_rule_output(), "h_stats_sha256": C.h_stats_sha256(),
                                               "anchors": ["B0-anchor-sA"], "rerun": [], "dropped_anchors": [],
                                               "k": k, "subset": subset, "prereg_commit": "a" * 40, "sessions": ["sA"],
                                               "score_commit": "c" * 40, "timestamp": "2026-11-29T00:00:00Z"})
@@ -794,9 +833,81 @@ def test_end_to_end_all_500(tmp_path):
 
 
 @needs_data
+def test_end_to_end_with_h300_and_with_no_h_run(tmp_path, h_manifests):
+    """Change 25: the statistics name the H run that manifests/hard_stats.json gives. H300-s0 is compared with
+    N300-s0; with fewer than 300 failed problems, or a selection pass that never finished, there is no H run and
+    no other run is affected. A hard_stats.json that changed after the single pass is refused."""
+    problems = C.load_problems("math500")
+    kw = dict(k=2, subset=None, teacher_path=None, marker_fn=_fake_marker_fn)
+    stats_file = h_manifests / C.H_STATS_NAME
+    root_a = _write_results(tmp_path / "a", problems, k=2)                      # the fixture's manifest: H1k-s0
+    base = S.run(root_a, C.DATA, C.HASHES, out_dir=tmp_path / "sa", **kw)
+    assert {"D(H1k-s0, N1k-s0)", "D(H1k-s0, B0)"} <= set(base["exploratory"]["contrasts"])
+    assert base["meta"]["h_rule"] == H1K and base["meta"]["h_stats_sha256"] == C.sha256_file(stats_file)
+    C.write_json(stats_file, {"n_failed": 1600, "run_id": H1K})                # the same run id, another list
+    with pytest.raises(ValueError, match="H list changed"):
+        S.run(root_a, C.DATA, C.HASHES, out_dir=tmp_path / "sa", **kw)
+    marker = json.loads(C.single_pass_marker(root_a).read_text())
+    C.write_json(C.single_pass_marker(root_a), {x: v for x, v in marker.items() if x != "h_rule"})
+    with pytest.raises(ValueError, match="no h_rule"):                          # a marker score.py did not write
+        S.run(root_a, C.DATA, C.HASHES, out_dir=tmp_path / "sa", **kw)
+
+    C.write_json(stats_file, {"n_failed": 600, "run_id": H300})
+    res = S.run(_write_results(tmp_path / "b", problems, k=2, h_run=H300), C.DATA, C.HASHES, out_dir=tmp_path / "sb", **kw)
+    ex = set(res["exploratory"]["contrasts"])
+    assert {"D(H300-s0, N300-s0)", "D(H300-s0, B0)"} <= ex and not any("H1k" in c for c in ex)
+    assert H300 in res["accuracy"] and res["verdicts"] == base["verdicts"] and res["meta"]["h_rule"] == H300
+    with pytest.raises(ValueError, match="gave H300-s0"):                       # a pass that named H1k-s0 instead
+        S.run(_write_results(tmp_path / "c", problems, k=2), C.DATA, C.HASHES, out_dir=tmp_path / "sc", **kw)
+
+    C.write_json(stats_file, {"n_failed": 150, "run_id": None})
+    none = S.run(_write_results(tmp_path / "d", problems, k=2, h_run=None), C.DATA, C.HASHES, out_dir=tmp_path / "sd", **kw)
+    assert not any("H1k" in c or "H300" in c for c in none["exploratory"]["contrasts"])
+    assert H1K not in none["accuracy"] and N3K in none["accuracy"] and none["meta"]["h_rule"] == C.H_NO_RUN
+    # (E1's synthetic rows come later in _write_results' random stream, so only the shape is compared here;
+    # test_analyse_without_an_h_run checks on fixed counts that no verdict moves)
+    assert set(none["verdicts"]) == set(base["verdicts"]) and none["verdicts"]["P2"]["verdict"] == S.SUPPORTED
+    assert none["meta"]["cut"] == []
+    with pytest.raises(ValueError, match="no H run"):                           # a pass that scored an H run anyway
+        S.run(_write_results(tmp_path / "e", problems, k=2), C.DATA, C.HASHES, out_dir=tmp_path / "se", **kw)
+
+    stats_file.unlink()                                                         # the selection pass never finished
+    with pytest.raises(ValueError, match="not been applied"):
+        S.run(_write_results(tmp_path / "f", problems, k=2), C.DATA, C.HASHES, out_dir=tmp_path / "sf", **kw)
+    und = S.run(_write_results(tmp_path / "g", problems, k=2, h_run=None), C.DATA, C.HASHES, out_dir=tmp_path / "sg", **kw)
+    assert und["meta"]["h_rule"] == C.H_UNDECIDED and und["meta"]["h_stats_sha256"] is None
+    assert H1K not in und["accuracy"] and N3K in und["accuracy"] and und["meta"]["cut"] == []
+    with pytest.raises(ValueError, match="not been applied"):                   # and it is not declared as a cut
+        S.run(_write_results(tmp_path / "h", problems, k=2, cut=(N100_D1, N300_S1, N3K, H1K)), C.DATA, C.HASHES,
+              out_dir=tmp_path / "sh", **kw)
+
+
+def test_analyse_without_an_h_run():
+    c = {r: v for r, v in _core().items() if r != H1K}
+    res = _analyse(c, h_rule=C.H_NO_RUN)
+    assert res["verdicts"] == _analyse(_core())["verdicts"] and N3K in res["accuracy"]
+    assert not any("H1k" in name or "H300" in name for name in res["exploratory"]["contrasts"])
+    for h_rule in (C.H_NO_RUN, C.H_UNDECIDED):
+        assert _analyse(c, h_rule=h_rule)["verdicts"] == res["verdicts"]
+        with pytest.raises(ValueError, match="do not fit"):                     # an H run named where none exists
+            _analyse(c, cut=(N100_D1, N300_S1, N3K, H1K), h_rule=h_rule)
+        with pytest.raises(ValueError, match="do not fit"):
+            _analyse(_core(), h_rule=h_rule)
+        assert S.cuttable_runs({B0}, h_rule) == (N100_D1, N300_S1, N3K, E1)
+    # the library entry point checks the names too: both H runs at once, or the one the rule did not give
+    both = {**_core(), H300: _core()[H1K]}
+    for h_rule in (None, H1K, H300):
+        with pytest.raises(ValueError, match="do not fit"):
+            _analyse(both, h_rule=h_rule)
+    with pytest.raises(ValueError, match="do not fit"):
+        _analyse(_core(), h_rule=H300)
+    assert _analyse(_core(), h_rule=H1K)["verdicts"] == _analyse(_core())["verdicts"]
+
+
+@needs_data
 def test_end_to_end_math250_with_every_cut(tmp_path):
     problems = C.load_problems("math500")
-    cut = (N100_D1, N300_S1, N3K, E1)
+    cut = (N100_D1, N300_S1, N3K, H1K, E1)
     root = _write_results(tmp_path, problems, k=1, cut=cut, subset="math250")
     res = S.run(root, C.DATA, C.HASHES, k=None, subset=None, teacher_path=None, out_dir=tmp_path / "s",
                 marker_fn=_fake_marker_fn)
@@ -881,7 +992,7 @@ def test_math250_with_b0_on_250_problems_reports_drift_as_not_assessed(tmp_path)
     """§5.9 with §9.4 step 7, review finding: 48 anchor problems lie outside MATH-250, so with B0 generated on the 250
     problems only, session_drift raised and stats.run produced nothing."""
     problems = C.load_problems("math500")           # ids, levels and subjects only
-    cut = (N100_D1, N300_S1, N3K, E1)
+    cut = (N100_D1, N300_S1, N3K, H1K, E1)
     root = _write_results(tmp_path, problems, k=1, cut=cut, subset="math250")
     keep = set(C.math250_ids(problems))
     p = C.score_path(B0, "math500", root)

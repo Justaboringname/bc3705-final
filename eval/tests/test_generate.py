@@ -875,8 +875,8 @@ def test_part_record_needs_exact_lengths():
 
 def test_projected_hours_formula():
     lb = K.lbars_for(C.SINGLE_PASS_RUNS, 2000, 500, 4000)
-    assert lb["B0"] == 500 and lb["B0z"] == 4000 and lb["N1k-s0"] == 2000 and len(lb) == 11
-    want = 2 * (500 * 4 * (500 + 4000 + 9 * 2000)) / (3600 * 1000)
+    assert lb["B0"] == 500 and lb["B0z"] == 4000 and lb["N1k-s0"] == 2000 and len(lb) == 12
+    want = 2 * (500 * 4 * (500 + 4000 + 10 * 2000)) / (3600 * 1000)
     assert K.projected_hours(4, lb, 1000.0, 2.0) == pytest.approx(want)
     assert K.projected_hours(4, lb, 1000.0, 1.0) == pytest.approx(want / 2)
     with pytest.raises(ValueError):
@@ -899,8 +899,8 @@ def test_recompute_lowers_k_and_never_raises_it():
     out = K.recompute(4, 1000.0, lens, 10.0, 500, 4000)
     assert out["R_effective"] == pytest.approx(6e6 / (10.0 / 2 * 3600)) and out["lbar_student"] == 3000
     assert out["k_rule"] == 8 and out["k"] == 4 and not out["lowered"]          # the rule would allow 8: no raise
-    tight = K.recompute(4, 100.0, lens, 10.0, 500, 4000)      # H(1) = 26.25 h, so 0.6 x 100 h fits k = 2
-    assert tight["H"][1] == pytest.approx(26.25) and tight["k"] == 2 and tight["lowered"]
+    tight = K.recompute(4, 100.0, lens, 10.0, 500, 4000)      # H(1) = 28.75 h, so 0.6 x 100 h fits k = 2
+    assert tight["H"][1] == pytest.approx(28.75) and tight["k"] == 2 and tight["lowered"]
     assert K.recompute(4, 0.001, lens, 10.0, 500, 4000)["k"] is None
     with pytest.raises(ValueError):
         K.recompute(3, 10.0, lens, 1.0, 1, 1)

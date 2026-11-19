@@ -16,7 +16,7 @@ into docs/decisions.md by hand (§8 "Values fixed after the commit by pre-regist
 The rule (§5.7):
   H(k) = q x sum over core and control checkpoints c of 500 x k x L_c / (3,600 x R)    [Kaggle quota hours]
   k    = the largest k in {8, 4, 2, 1} with H(k) <= 0.6 x the available quota hours.
-- c runs over C.SINGLE_PASS_RUNS: B0, B0z and the nine students (B0m, at k = 1, and Ref are in the 40% reserve).
+- c runs over C.SINGLE_PASS_RUNS: B0, B0z and the ten students (B0m, at k = 1, and Ref are in the 40% reserve).
 - L_c: B0 and B0z from their DEV lengths; every student from the N1k target mean (before any student exists).
 - R: aggregate generated tokens per second of one Kaggle T4 x2 session (eval/measure_r.py).
 - q: quota hours charged per session hour; 2 until the day-1 meter reading says otherwise (§5.7 "Quota conversion").
@@ -167,7 +167,7 @@ def main(argv=None) -> None:
         p.add_argument("--lbar-b0z", type=float, required=True)
         p.add_argument("--quota-per-session-hour", type=float, default=DEFAULT_Q)
         p.add_argument("--runs", nargs="+", default=list(C.SINGLE_PASS_RUNS),
-                       help="core and control checkpoints (default: all 11; a declared cut removes one)")
+                       help="core and control checkpoints (default: all 12; a declared cut removes one)")
     ch.add_argument("--lbar-student", type=float, required=True)
     ch.add_argument("--r", type=float, help="aggregate tokens/s; or --r-json")
     ch.add_argument("--r-json", type=Path, help="results/sessions/<sid>-R.json from measure_r.py")

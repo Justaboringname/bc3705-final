@@ -1,10 +1,10 @@
 # Experiment protocol: distilling DeepSeek-V4-Pro math reasoning into Qwen3-4B-Base
 
-_Draft protocol v1.1, 2026-11-05. This is v1 revised after an internal review (statistics, feasibility and accuracy). Emily agreed to it, including every item in "Changes from proposal v2", on 2026-11-18. Items 23 (N3k becomes a control run, after the course feedback) and 24 (one paraphrase-audit rater is an AI model) were added later the same day, and Emily agreed to both on 2026-11-18. It becomes the agreed protocol once Yihan confirms it in the pre-registration commit (§8)._
+_Draft protocol v1.1, 2026-11-05. This is v1 revised after an internal review (statistics, feasibility and accuracy). Emily agreed to it, including every item in "Changes from proposal v2", on 2026-11-18. Items 23 (N3k becomes a control run, after the course feedback) and 24 (one paraphrase-audit rater is an AI model) were added later the same day, and Emily agreed to both on 2026-11-18. Item 25 (H1k, a control run on the problems the base model fails) follows Emily's proposal of 2026-11-18; the wording here was written on Yihan's side and waits for Emily's agreement. It becomes the agreed protocol once Yihan confirms it in the pre-registration commit (§8)._
 
 Last updated: 2026-11-18
 
-> **In three sentences.** We train Qwen3-4B-Base with LoRA on 100, 300, 1,000 and 3,000 short DeepSeek-V4-Pro math solutions, plus a 1-epoch run and a numbers-corrupted copy, and score every model on MATH-500 the same way. Before any MATH-500 run we freeze this plan and our predictions in one commit, and all MATH-500 answers, except those of the two reference runs (B0m, Ref), are graded in a single pass at the end, so no choice can be steered by early scores (§8). Emily's first jobs are the 3060 environment, the memory test and the label test (§12).
+> **In three sentences.** We train Qwen3-4B-Base with LoRA on 100, 300, 1,000 and 3,000 short DeepSeek-V4-Pro math solutions, plus a 1-epoch run, a numbers-corrupted copy and a set of 1,000 problems that the base model fails, and score every model on MATH-500 the same way. Before any MATH-500 run we freeze this plan and our predictions in one commit, and all MATH-500 answers, except those of the two reference runs (B0m, Ref), are graded in a single pass at the end, so no choice can be steered by early scores (§8). Emily's first jobs are the 3060 environment, the memory test and the label test (§12).
 
 **How this relates to the proposal.** [`proposal-distillation.md`](proposal-distillation.md) (v2) says *what* we test and *why*. This protocol says exactly *how*: data, training, evaluation, statistics and the decision rules. Once both of us agree it, we commit it before any MATH-500 evaluation. From then on the protocol wins over the proposal. Any later change goes into the deviations log (§8).
 
@@ -100,6 +100,22 @@ The research and the review forced these changes. Each needs Emily's agreement.
     - The file keeps its name, `manifests/audit_pass1_yihan.jsonl`, because `prep/audit.py` reads it under that name. `prep/` is unchanged.
     - The report describes the audit as one human rater and one AI rater whose verdicts a human reviewed.
 
+**A second reading of the course feedback (2026-11-18)**
+
+25. **H1k: a control run on the problems the base model fails.** The feedback can also be read as "train on the problems the small model does badly on". Emily proposed this run.
+    - **Precedent.** [s1](https://arxiv.org/html/2501.19393v3) (Section 2) removes questions that Qwen2.5-7B-Instruct or Qwen2.5-32B-Instruct can solve. [LIMO](https://arxiv.org/html/2502.03387v3) filters first with Qwen2.5-Math-7B-Instruct and then with DeepSeek-R1-Distill-Qwen-32B (both read on 2026-11-18). Both fine-tune a 32B instruct model [M], so their result does not carry over to a 4B base student by itself. s1 also reports that selecting by difficulty alone gives a worse set than difficulty, diversity and quality together.
+    - **The main experiment stays random.** N100, N300, N1k, N3k and P1–P5 are unchanged.
+    - **Selection pass (B0-sel).** The base model answers each of the 3,000 N3k problems twice with the B0 prompt, and is scored as on DEV. A problem counts as failed if both answers are wrong. The exact rule is §3.2 step 15.
+    - **H1k-s0** trains on the first 1,000 failed problems in rank order, for 3 epochs with seed 0 and the §4.3 settings. It is compared with N1k-s0: the same size and settings, and only the choice of problems differs.
+    - **Fallback.** If fewer than 1,000 problems fail but at least 300 do, the run is H300-s0 on the first 300, compared with N300-s0. If fewer than 300 fail, there is no run and the count is reported.
+    - **The rule is fixed here, before the selection pass runs.** The list it gives is a rule output (§8), not a choice.
+    - **No MATH-500.** The selection pass uses training-pool problems only, so blind scoring (§8) is untouched. H1k is a subset of N3k, so decontamination and the paraphrase audit already cover it (§3.2 step 12).
+    - **Descriptive only**, like N3k. H1k-s0 is generated with the same k and graded in the single scoring pass. It is in no Holm family and not on the P3 grid, and no prediction is made for it, so P1–P5 are unchanged (§7.9).
+    - **What it cannot show.** H1k differs from N1k in more than difficulty: the failed problems probably have longer solutions and a different mix of sources. The report gives the length and source mix of both sets next to the comparison, and words the result as "problems the base model failed vs random problems" (§7.9, §10).
+    - It is cut after N3k and before E1 (§9.4), and trained after E1-s0 and before N3k-s0 (§9.5).
+    - Cost: 6,000 base-model outputs for the selection pass, about 2.5 h of training on the 3060, and one more student checkpoint to evaluate (§9.1).
+    - A second point at 100 failed problems (H100) is not added. It would cost another checkpoint of evaluation for a second descriptive number.
+
 The course framing is unchanged. The learnability-gap paper is a poster in the 2nd AI for Math Workshop at ICML 2025, which we confirmed on [its ICML page](https://icml.cc/virtual/2025/52467) [W]. [M] had marked this UNVERIFIED because the arXiv record names no venue. Whether a workshop-paper replication counts for the course is still an open question [P].
 
 ---
@@ -108,7 +124,7 @@ The course framing is unchanged. The learnability-gap paper is a poster in the 2
 
 ### 1.1 Questions [P]
 
-1. **Amount:** how does MATH-500 accuracy change with the number of distilled problems N ∈ {0, 100, 300, 1,000}? N = 3,000 extends the curve descriptively (change 23).
+1. **Amount:** how does MATH-500 accuracy change with the number of distilled problems N ∈ {0, 100, 300, 1,000}? N = 3,000 extends the curve descriptively (change 23). At N = 1,000, a set of problems that the base model fails (H1k) is compared with the random set, also descriptively (change 25).
 2. **Repetition:** at N = 1,000, do 3 epochs beat 1 epoch?
 3. **Ability vs style:**
    - Do style markers reach the teacher's level at a smaller N than accuracy does?
@@ -164,12 +180,14 @@ The proposal makes P3 and P5 conditional on P2 [P]. That is a logical preconditi
 | Ref | Qwen3-4B (official post-trained), thinking mode | – | – | – | – | 1 | What a full post-training pipeline reaches | reference |
 | S1k-s0 | step-shuffled copy of N1k | 1,000 | 3 | 0 | 375 | 1 | Structure control (optional) [P] | bonus |
 | N3k-s0 | clean, ranks 1–3,000 | 3,000 | 3 | 0 | 1,125 | k | Extends the amount curve past about 1,000 examples (course feedback, change 23); descriptive, in no Holm family | control |
+| B0-sel | Qwen3-4B-Base with the B0 prompt on the 3,000 N3k problems, never on MATH-500; samples 0 and 1 (exemplar sets E0 and E1) | 0 | – | – | – | 2 (fixed) | Selection pass for H1k (§3.2 step 15, change 25). It decides a training set and enters no accuracy contrast. | selection |
+| H1k-s0 | clean, the first 1,000 N3k problems that the base model failed in the selection pass. If fewer than 1,000 failed: H300-s0, the first 300. | 1,000 (300) | 3 | 0 | 375 (114) | k | Problems chosen by base-model failure against random problems of the same size: N1k-s0 (N300-s0 for H300). Course feedback, change 25; descriptive, in no Holm family | control |
 | N1k-ep1, N1k-ep2 | N1k-s0 checkpoints at the end of epochs 1 and 2 | 1,000 | (1), (2) | 0 | 125, 250 | 1 | Training dynamics only, not P4 (§4.8) | bonus |
 | Q17-N300, Q17-N1k | Qwen3-1.7B-Base, clean | 300, 1,000 | 3 | 0 | 114, 375 | 1 | Size axis across the 3B line [P] | bonus |
 | GSM8K-* | B0, N1k-s0 and Ref on GSM8K test | – | – | – | – | 1 | Secondary benchmark [P] | bonus |
 
 Notes:
-- **Nesting.** N100 ⊂ N300 ⊂ N1k ⊂ N3k. E1, C1k and S1k use exactly the N1k problems and solutions. N100-d1 uses ranks 3,001–3,100, outside N3k.
+- **Nesting.** N100 ⊂ N300 ⊂ N1k ⊂ N3k. E1, C1k and S1k use exactly the N1k problems and solutions. N100-d1 uses ranks 3,001–3,100, outside N3k. H1k is a subset of N3k with the same solutions. It shares with N1k every failed problem of rank ≤ 1,000, and this overlap is reported.
 - **Replicate seeds.** The s1 runs change only the training seed, which sets the LoRA initialisation and the per-epoch shuffle. The problems and solutions stay the same.
 - **Data-draw replicate.** N100-d1 changes only which 100 problems (and therefore which solutions) are used. It has seed 0 and the same hyperparameters.
 - **Free step-matched contrast (exploratory).** E1 makes 1,000 example passes in 125 steps. N300 makes 900 passes in 114 steps. So E1 − N300 roughly compares coverage with repetition at a matched budget.
@@ -239,7 +257,17 @@ Each step logs its input and output counts to `manifests/pool_counts.json`.
 11. **Training subsets** are prefixes of the order: N100 = ranks 1–100, N300 = 1–300, N1k = 1–1,000, N3k = 1–3,000. N100-d1 = ranks 3,001–3,100.
 12. **Paraphrase audit** of the problems actually used (N3k ∪ N100-d1 ∪ DEV ∪ exemplars). See §3.3, step 5.
 13. **Derived copies.** C1k (§3.4) and S1k (§3.5) are made from N1k.
-14. **Manifests and hashes** are written (§3.6). After the pre-registration commit (§8) they are frozen.
+14. **Manifests and hashes** are written (§3.6). After the pre-registration commit (§8) they are frozen, except for the rule outputs of step 15.
+15. **H1k (change 25).** This step follows a fixed rule. It may run as soon as change 25 is agreed and committed, before or after the pre-registration commit, because it uses no MATH-500 problem. H1k-s0 itself trains only after that commit, like every N-sweep run (§8).
+    - **Selection pass (B0-sel).** The base model answers each of the 3,000 N3k problems twice with the B0 prompt of §5.2: sample 0 with exemplar set E0 and seed 0, and sample 1 with set E1 and seed 1. The engine, sampling, token cap and stop rules are those of §5.3–5.5, on vLLM only. The §5.12 checklist runs at the start of the session.
+    - **Machine.** The whole pass runs on one kind of machine: Kaggle T4 ×2, or the lab 3060 with the same vLLM pin. Every row then has the same engine version, dtype, GPU model and code commit, and the rule refuses a pass where they differ. That commit must already hold the rule's script (`eval/select_hard.py`), which shows that the rule was written before the pass ran.
+    - **Scoring.** As for B0 on DEV (§5.6, §5.10): the whole output, the last `\boxed{}`, and the gold answer built from `expected_answer` as in step 6. A sample with no parsable answer scores 0 like any other wrong answer. A sample cut at the token cap is scored like any other sample, on its last `\boxed{}` if it has one (§5.6).
+    - **Failed.** A problem is failed if both samples score 0. W is the number of failed problems among the 3,000.
+    - **Size.** If W ≥ 1,000, H1k is the first 1,000 failed problems in the order of step 9. If 300 ≤ W < 1,000, H300 is the first 300. If W < 300, there is no run.
+    - **Solutions.** Each problem keeps the solution it has in N3k. The training file is those lines of `N3k.jsonl`, unchanged and in rank order.
+    - **Once.** The list is made once and committed (§3.6) before the run trains. W, the size, the run id and the machine go into `docs/decisions.md` in the same commit (§8). If the eval harness changes later (§5.12), the list is kept, and the report names the commit that made it.
+    - **One name.** The single scoring pass and the statistics read `manifests/hard_stats.json`. They accept only the H run that the rule gave. If the rule gave no run (W < 300), or was never applied because the selection pass did not finish, there is no H run and they expect none. Neither case is a cut under §9.4, and neither affects any other run. The report says which case applied.
+    - **Not a test of the harness.** The pass is not used to debug or tune anything. A defect is fixed only through the §5.12 checklist or a failing DEV test, as for every other run.
 
 #### 3.2.1 B0 exemplar rules (protocol choice)
 
@@ -335,8 +363,10 @@ A worked toy example, produced by the reference script, is in Appendix B.
 | `manifests/blocklist.jsonl` | One line per blocked problem: `problem_id`, check that flagged it (13g / 8g / fuzzy / audit), matched benchmark id |
 | `manifests/train_order.jsonl` | Ranks 1–3,100: `rank`, `problem_id`, `uuid`, `source`, `n_tokens`. N100, N300, N1k and N3k are rank prefixes; N100-d1 is ranks 3,001–3,100 |
 | `manifests/dev.jsonl`, `manifests/exemplars.jsonl` | Same fields, for DEV and the 16 exemplars (plus `exemplar_set` E0–E3) |
-| `manifests/hashes.json` | sha256 of every built file (each training set, C1k, S1k, the 4 B0 prompt prefixes, the 500 rendered B0m prompts, MATH-500 `test.jsonl`), plus the git commit of `prep/` |
+| `manifests/hashes.json` | sha256 of every built file (each training set, C1k, S1k, the 4 B0 prompt prefixes, the 500 rendered B0m prompts, MATH-500 `test.jsonl`), plus the git commit of `prep/`. For the selection pass it also holds the B0 prompt hashes on the N3k problems, and later the H1k (or H300) training file. |
 | `manifests/c1k_stats.json`, `manifests/s1k_stats.json` | Per-example m, ⌈m/2⌉, digits changed, token-length change, paragraphs |
+| `manifests/hard_select.jsonl` | Change 25, written after the selection pass (§3.2 step 15). One row per rank 1–3,000: the two B0-sel scores, their `parse_status` and `finish_reason`, `failed` and `selected`. No dataset text. |
+| `manifests/hard_stats.json` | Change 25: W, the size and run id that the rule gives, the sha256 of the H1k (or H300) training file, and the training-sequence length (`n_tokens`) and source mix of the selected set and of the random set of the same size |
 
 - Dataset text is never committed; it is rebuilt from the pinned shards and the manifests (§3.7, §11).
 - **Prep environment.** `prep/requirements-prep.lock` pins numpy and tokenizers. Any machine that rebuilds the data uses this lock. NumPy guarantees `Generator` streams only on the same build of numpy on the same machine, and allows stream changes in X.Y releases (numpy `doc/source/reference/random/compatibility.rst`) [R]. C1k, S1k and the bootstrap matrix depend on it. A sha256 mismatch against `hashes.json` blocks training.
@@ -417,6 +447,8 @@ We use separate frozen environments for data preparation, training and evaluatio
 | N1k, C1k, S1k | 1,000 | 3 | 125 | 375 | 11 | 3,000 |
 | E1 | 1,000 | 1 | 125 | 125 | 4 | 1,000 |
 | N3k | 3,000 | 3 | 375 | 1,125 | 34 | 9,000 |
+| H1k (change 25) | 1,000 | 3 | 125 | 375 | 11 | 3,000 |
+| H300 (only if H1k's fallback applies) | 300 | 3 | 38 | 114 | 3 | 900 |
 
 - The last batch of an epoch may be short (no drop_last). The trainer rounds steps per epoch up, which matches this table [R: transformers 5.17.0 `trainer.py` L2439–2442].
 - **Set integers, not ratios.** Each run config sets `warmup_steps` to the integer in this table (1, 3, 11, 4, 34) and `max_steps` to the table's total, never a ratio. transformers 5.17.0 has no `warmup_ratio`, and a float `warmup_steps` below 1 becomes `ceil(total × value)`, which would give 2/4/12/4/34 instead (`training_args.py` L2122–2129) [R].
@@ -619,7 +651,7 @@ Under these toy variances, going from 4 to 8 gains little. For similar arms (N1k
   - L̄ is the mean generated length. Before any student exists, it is the mean target length of the N1k manifest. For B0 and B0z it is their mean length measured on 50 DEV problems.
   - R is the aggregate tokens per second of one Kaggle T4 ×2 session, measured with the two-process layout of §5.3. The workload is the base model on 200 DEV prompts in the training template, k = 4, with `SamplingParams(min_tokens=L̄, max_tokens=L̄, ignore_eos=True)`. Wall-clock runs from process start, so model load and compile are included. R depends on output length through concurrency, so an R taken from short (B0) or long (Ref) outputs would not transfer to the students.
   - **Quota conversion.** Whether a T4 ×2 hour is charged as 1 or 2 quota hours is UNVERIFIED [T]. On day 1, read the quota meter before and after a 30-minute T4 ×2 session. Until then, count each session hour as 2 quota hours.
-- **Choice.** Pick the largest k ∈ {8, 4, 2, 1} with H(k) ≤ 0.6 × the available hours. The other 40% is a reserve for Ref, reruns, session anchors (§5.9), DEV sensitivity runs (§6.3) and bonus runs.
+- **Choice.** Pick the largest k ∈ {8, 4, 2, 1} with H(k) ≤ 0.6 × the available hours. The other 40% is a reserve for Ref, reruns, session anchors (§5.9), DEV sensitivity runs (§6.3), bonus runs, and the selection pass (§3.2 step 15) if it runs on Kaggle.
 - **Same k everywhere.** Every core and control checkpoint uses the same k.
 - **Lowering k.** After N1k-s0, the first student in the §9.5 order, is generated, H is recomputed from N1k-s0's measured quota hours per sample and its `n_gen_tokens`, without scoring. k is lowered if and only if the rule then gives a smaller k, and never raised. Checkpoints already generated are analysed using their first k samples.
 - **Ref** uses k = 1. It is a descriptive anchor, not part of any contrast.
@@ -655,6 +687,8 @@ DEV (200 held-out problems from the training pool, §3.2) is used for:
 - the DEV marker sensitivity runs (§6.3).
 
 DEV is scored exactly like MATH-500 (§5.6), with the gold `g` built from `expected_answer` as in §3.2 step 6. DEV scores may be looked at any time.
+
+**The selection pass (change 25)** runs on the 3,000 N3k problems, which come from the training pool like DEV. It is scored the same way, and its scores may be looked at any time. It involves no MATH-500 problem, so it is outside blind scoring (§8). It is not one of DEV's uses: nothing is debugged or tuned on it (§3.2 step 15).
 
 MATH-500 is used only for the pre-registered runs, after the pre-registration commit, and is scored once (§8).
 
@@ -728,6 +762,7 @@ As a preview, eligible sample rows average 2,166 tokens including the prompt (me
   - *Accuracy:* the smallest N ∈ {100, 300, 1,000} with a′(N) ≥ 0.8. Accuracy therefore always crosses by N1k.
   - *Marker:* the smallest N with m′(N) in [0.8, 1.2]. m′ > 1.2 is reported as "overshoot" and does not count as crossed. A marker that never crosses gets "> 1,000".
   - *N3k* is not on this grid, so P3 is unchanged. Its a′ and m′ are reported descriptively (§7.9).
+  - *H1k* (change 25) is not on this grid either. Its accuracy and markers appear in the per-run tables only.
   - Why the band: a student that rambles or loops to the 8,192 cap gets a length far above the teacher's, and degenerate "wait/hmm" loops inflate the reflection rate in the same way. Small-N SFT on long CoT inflating length is documented ([M]: Through the Valley; Sober Look Fig. 8). The band applies to markers only: accuracy above N1k's level is not degeneration.
 - **Bootstrap replicates.** In a replicate where a denominator (Acc\*(N1k) − Acc\*(B0), or m_teacher − m\*(B0)) is 0 or has the opposite sign to its full-sample value, the ordering counts as not holding.
 - **Dropping a marker.** If m_teacher lies inside the 95% bootstrap interval of m(B0), the marker cannot separate B0 from the teacher. It is dropped from P3, and the drop is reported. If one marker is dropped, P3 is judged on the other and labelled "one marker". If both are dropped, P3 is not tested.
@@ -846,6 +881,10 @@ Notes on the table:
 - D(N300, B0), and the per-set B0 accuracies (E0–E3).
 - The N1k-ep1 and N1k-ep2 checkpoints.
 - N3k: D(N3k, N1k) and D(N3k, B0), with their intervals and unadjusted p-values, and its a′ and m′ (§6.4). N3k is generated with the core k and graded in the single pass (§8), but it decides no prediction.
+- H1k (change 25): D(H1k, N1k) and D(H1k, B0), with their intervals and unadjusted p-values. If the fallback applies, D(H300, N300) and D(H300, B0) instead.
+  - Next to them, from `manifests/hard_stats.json`: W, the mean training-sequence length (`n_tokens`: prompt, target and EOS) and the source mix of H1k and of N1k, the number of problems in both sets, and how the failed samples failed (wrong answer, no parsable answer, cut at the cap).
+  - H1k is generated with the core k and graded in the single pass (§8), but it decides no prediction.
+  - Wording: "problems the base model failed vs random problems". A difference is not attributed to difficulty alone, and never worded as "hard problems teach more" (§10).
 - The 1.7B runs, S1k and GSM8K.
 - B0 and B0m next to the Qwen report's 54.10, after the single scoring pass (§8). The report labels it "MATH (4-shot, CoT)" with an unspecified prompt. [T] reads this as full MATH; [M] marks full MATH vs MATH-500 UNVERIFIED. Either way, it is not directly comparable to our MATH-500 number.
 - Ref@32k and Ref@8k. For orientation, the Qwen3 report gives Qwen3-4B (thinking) 97.0 on MATH-500 (Table 17) [T], with its own prompt and 32,768-token setup.
@@ -878,11 +917,11 @@ Each check below is computed for every decision it names. A verdict that changes
 **What is committed, and when.** One commit, pushed **before the first MATH-500 generation of any model (B0 included)** and before any N-sweep training run. Target date: 11/13, together with gate 1a. It contains:
 1. this protocol, agreed by both of us;
 2. `predictions/2026-11-xx-distillation.md`: P1–P5, the decision rules of §7.8, and the date. The file follows the rules in `predictions/README.md`: a dated file name, never edited, committed before the runs. `predictions/README.md` is updated in the same commit, because it is worded for the KV-sharing plan: "what was measured on A0" becomes "what was measured before the runs (here: B0/DEV pilot numbers, if any)", and "before the conversions" becomes "before the runs or evaluations it covers";
-3. all manifests and hashes from §3.6. Gate 1a (pool, decontamination and frozen manifests) is therefore due 11/13;
+3. all manifests and hashes from §3.6, except the two change-25 manifests and the entry of the H1k (or H300) training file in `hashes.json`, which are rule outputs and may be written later (§3.2 step 15). Gate 1a (pool, decontamination and frozen manifests) is therefore due 11/13;
 4. the run-config template `configs/runs/*.yaml` with every §4.3 value, plus the eval and scoring code;
 5. the dollar cap for the rented-GPU fallback (§4.11).
 
-**Values fixed after the commit by pre-registered rules.** The precision option (§4.5), k (§5.7), the eval device and dtype (§5.8), the LoRA serving path (§5.3) and the vLLM pin if the fallback is used (§4.1). Run-time fields (git commit, GPU, driver, pip-freeze hash) are filled in at run time. Each rule output goes into `docs/decisions.md` with the measurement that triggered it, and is committed before the first run or generation that uses it. A rule output is not a deviation; a departure from a rule is.
+**Values fixed after the commit by pre-registered rules.** The precision option (§4.5), k (§5.7), the eval device and dtype (§5.8), the LoRA serving path (§5.3), the vLLM pin if the fallback is used (§4.1), and the H1k problem list with its size (§3.2 step 15). Run-time fields (git commit, GPU, driver, pip-freeze hash) are filled in at run time. Each rule output goes into `docs/decisions.md` with the measurement that triggered it, and is committed before the first run or generation that uses it. A rule output is not a deviation; a departure from a rule is.
 
 **Smoke tests.** Week-1 smoke tests may run before the commit if they use only DEV, the reserve pool or toy data, and are never scored on MATH-500.
 
@@ -906,14 +945,16 @@ Each check below is computed for every decision it names. A verdict that changes
 
 | Item | Basis | Estimate | Status |
 |---|---|---|---|
-| Training tokens, core + control | 9,400 example passes (N100 ×2 seeds, N300 ×2, N1k, E1, C1k) × 2,166 mean tokens [W] | ≈ 20.4M tokens | INFERRED; the mean is before the answer filter |
+| Training tokens, core + original controls (without N3k and H1k) | 9,400 example passes (N100 ×2 seeds, N300 ×2, N1k, E1, C1k) × 2,166 mean tokens [W] | ≈ 20.4M tokens | INFERRED; the mean is before the answer filter |
 | N100-d1 (optional control) | 300 × 2,166 | ≈ 0.65M tokens | INFERRED |
 | Training time on the 3060 | 20.4M ÷ 250–500 tokens/s [P] | ≈ 11–23 h | GUESS. Measured in week 1. |
-| Training time, measured speed | 762 tokens/s over 49 steps (`results/week1/speed-qlora_adamw-2026-11-18.json`). Core + control with the actual subset means (`manifests/pool_counts.json`): ≈ 21.7M tokens | ≈ 7.9 h; ≈ 15.4 h with N3k | INFERRED from a measurement |
+| Training time, measured speed | 762 tokens/s over 49 steps (`results/week1/speed-qlora_adamw-2026-11-18.json`). Core + control with the actual subset means (`manifests/pool_counts.json`): ≈ 21.7M tokens | ≈ 7.9 h; ≈ 15.4 h with N3k; ≈ 17.9 h with N3k and H1k | INFERRED from a measurement |
 | N3k (control since 2026-11-18) | 9,000 × 2,273 (the actual N3k mean, `manifests/pool_counts.json`) | ≈ 20.5M tokens, ≈ 7.5 h at 762 tokens/s | INFERRED from a measurement |
+| Selection pass B0-sel (change 25) | 3,000 problems × 2 samples × B0's mean output length, which is measured on 50 DEV problems (§5.7) | 6,000 outputs. About 3.6M tokens if B0 writes about 600 tokens per answer; at most 49M at the cap | GUESS until B0's length is measured. On Kaggle it counts against the eval quota. |
+| H1k (control since change 25) | 3,000 × 2,303 (the actual N1k mean, `manifests/pool_counts.json`; the failed problems may have longer solutions) | ≈ 6.9M tokens, ≈ 2.5 h at 762 tokens/s, plus one more student checkpoint to evaluate (≈ 1.0M × k tokens) | INFERRED from a measurement |
 | S1k (bonus) | 3,000 × 2,166 | ≈ 6.5M tokens, ≈ 4–7 h | INFERRED / GUESS |
 | Eval tokens per student checkpoint | 500 × k × L̄. If outputs resemble the training targets, L̄ ≈ 2.1k | ≈ 1.0M × k | INFERRED. L̄ measured on N1k-s0, the first student generated. |
-| Eval, 8 student checkpoints at k = 4 (the original 7 plus N3k) | ≈ 33M tokens ÷ 500–1,500 tokens/s aggregate ([P]'s guess was for the whole eval) | ≈ 6–18 h; up to ≈ 73 h if outputs run to the 8,192 cap | GUESS (7-checkpoint values × 8/7) |
+| Eval, 9 student checkpoints at k = 4 (the original 7 plus N3k and H1k) | ≈ 37M tokens ÷ 500–1,500 tokens/s aggregate ([P]'s guess was for the whole eval) | ≈ 7–21 h; up to ≈ 82 h if outputs run to the 8,192 cap | GUESS (7-checkpoint values × 9/7) |
 | B0 and B0z | Two more checkpoints at the same k (§5.7). A zero-shot base model after `<think>\n` may often run to the cap. | lengths measured on 50 DEV problems | to be measured in week 1 |
 | DEV sensitivity runs (§6.3) | 200 × 2.1k per core checkpoint, k = 1 | ≈ 0.42M tokens each | INFERRED |
 | Ref | at most 500 × 32,768 ≈ 16.4M tokens; at most one full-length sequence fits per T4 (§5.4) | unknown; measured on 50 DEV problems | to be measured in week 1 |
@@ -921,7 +962,7 @@ Each check below is computed for every decision it names. A verdict that changes
 
 Notes:
 - **Ceiling from T4 bandwidth (INFERRED).** A T4 has 320+ GB/s of memory bandwidth [R: nvidia.com T4 page]. With 8.04 GB of fp16 weights, that is at most about 40 decode steps per second per GPU. With concurrency bounded by a ~36k-token KV cache (§5.4), that gives roughly 300–600 tokens/s per T4 at 2–3k-token outputs, and much less near 8k.
-- **64 h is more than two weeks** of one account's 30 h/week quota [T]. That is why k follows a rule (§5.7), both of us evaluate on our own accounts (§9.2), and the cut order (§9.4) exists.
+- **64 h (the original 7 checkpoints at the cap; about 82 h with N3k and H1k) is more than two weeks** of one account's 30 h/week quota [T]. That is why k follows a rule (§5.7), both of us evaluate on our own accounts (§9.2), and the cut order (§9.4) exists.
 
 ### 9.2 Machines
 
@@ -933,6 +974,7 @@ Notes:
 | Colab T4 | Spare. Runs must checkpoint and resume [P]. | – |
 
 - **Kaggle accounts.** Each of us evaluates under our own Kaggle account; the quota hours used per account are logged.
+- **Selection pass (change 25).** It is generation on training-pool problems, not evaluation of a reported run. It may run on Kaggle or on the lab 3060, with the same vLLM pin and the §5.12 checklist, and on one kind of machine for the whole pass (§3.2 step 15).
 
 ### 9.3 Gates
 
@@ -991,7 +1033,11 @@ Cut in this order:
 1. The bonus runs: the 1.7B runs, S1k, N1k-ep1 and -ep2, GSM8K, and the DEV marker-sensitivity runs (§6.3).
 2. N100-d1. P1 is then labelled "single data draw".
 3. N300-s1.
-4. N3k. The amount curve then ends at N1k, and the report says so (change 23).
+4. The two controls added after the course feedback: N3k first, then H1k (or H300).
+   - Without N3k, the amount curve ends at N1k, and the report says so (change 23).
+   - Without H1k, there is no failed-problem comparison, and the report says so (change 25).
+   - H1k is cut here only when its list exists (§3.2 step 15) and the run cannot be trained or generated in time.
+   - If there is no list, there is no H run: either the rule gave none (W < 300), or the selection pass never finished. Neither is a cut, and neither requires N3k or any other run to be cut. The report says which case applied.
 5. E1. P4 then enters Holm with p = 1 and is reported as not tested.
 6. Lower k (8 → 4 → 2 → 1) for every checkpoint at once.
 7. Evaluate on the pre-registered 250-problem half of MATH-500 (MATH-250).
@@ -1002,9 +1048,10 @@ B0m is generated and scored at gate 1b, so it is not in the cut order. B0z and R
 
 ### 9.5 Training order (fixed)
 
-N1k-s0 → gate-2 DEV check → C1k-s0 → N300-s0 → N100-s0 → N100-s1 → E1-s0 → N3k-s0 → N300-s1 → N100-d1 → bonus runs.
+N1k-s0 → gate-2 DEV check → C1k-s0 → N300-s0 → N100-s0 → N100-s1 → E1-s0 → H1k-s0 → N3k-s0 → N300-s1 → N100-d1 → bonus runs.
 
 - N3k-s0 (1,125 steps, about 7.5 h at 762 tokens/s, §9.1) comes after the five never-cut runs and E1, so it cannot delay them (change 23).
+- H1k-s0 (375 steps, about 2.5 h) comes before N3k-s0 because it is three times cheaper. If its list (§3.2 step 15) is not committed when its turn comes, training moves on, and H1k-s0 trains as soon as the list is committed (change 25).
 
 - C1k-s0 may start while N1k-s0's DEV check runs.
 - Students are generated on MATH-500 in this same order, so N1k-s0 is the first student for the k recomputation (§5.7), the dtype and parity repeats (§5.3, §5.8) and the token-id check (§5.8).
@@ -1033,6 +1080,7 @@ N1k-s0 → gate-2 DEV check → C1k-s0 → N300-s0 → N100-s0 → N100-s1 → E
 | Forking paths | Fixes, cuts or statistics chosen after seeing MATH-500 bias the verdicts | Blind single scoring pass (§8); mechanics-only gate 2 (§9.3); cuts triggered by compute numbers only (§9.4); one deciding statistic per prediction (§7.8) |
 | Extraction leniency differs by arm | The no-`</think>` fallback helps runs that hit the cap more often | Fallback-only correct counts reported (§5.6); every decision re-checked under the strict rule (§7.10) |
 | C1k breaks coherence rather than content | A small student may be confused by inconsistent numbers in a way a 32B model is not | Corruption rate kept below Li et al.'s cliff (§3.4). The optional S1k separates structure from content. "C1k ≈ B0" is read as "content or coherence matters", not as proof that content matters. |
+| H1k differs from N1k in more than difficulty (change 25) | Problems that the base model fails probably have longer solutions and a different mix of sources. "Failed" also covers outputs with no parsable answer and correct answers that Math-Verify cannot match. s1 reports that selecting by difficulty alone gives a worse set than difficulty, diversity and quality together. | One descriptive run with no prediction. The length and source mix of both sets, their overlap and the way each failed sample failed are reported (§7.9). The result is worded as "problems the base model failed vs random problems". |
 | Single student family | Qwen only; the 1.7B bonus run is the same family | Stated as a limitation |
 | Eval device and dtype | fp16 on T4. Sober Look reports swings of up to 6–8 points across five clusters on AIME'24, a 30-problem benchmark [M]. | One device and dtype for every checkpoint, the fp32 reference check, the session anchors and the re-run check (§5.8–5.9) |
 | Grader errors | Math-Verify has edge cases [T] | Unit tests, the parse-status breakdown, and the blinded 100-output hand audit (§5.6) |
@@ -1053,7 +1101,7 @@ configs/runs/<run_id>.yaml         one per run in §2
 manifests/                         ids and hashes (§3.6), committed
 prep/                              build_pool.py, decontam.py, make_subsets.py, corrupt.py, shuffle_steps.py, tests/, requirements-prep.lock
 training/                          train_lora.py, requirements-train.lock
-eval/                              generate.py, score.py, markers.py, requirements-eval.lock
+eval/                              generate.py, score.py, markers.py, select_hard.py (change 25), requirements-eval.lock
 analysis/                          stats.py, figures.py
 results/scores/<run_id>.jsonl      per-sample scores without text (small), committed
 results/summary/                   tables and figures, each naming its run ids and commit
@@ -1087,10 +1135,10 @@ The existing `eval/vartrack.py` and `training/task_finetune_test.py` belong to t
 | `eval_commit`, `timestamp` | str | Code version and time |
 
 **Regenerating every number.**
-1. `prep/` rebuilds the data from the pinned shards and the manifests, with `prep/requirements-prep.lock`, and checks `hashes.json`. The lab PC rebuilds the training files this way. Alternatively, Yihan sends the built files privately; they are never committed. Either way, `hashes.json` must match before the first training step.
+1. `prep/` rebuilds the data from the pinned shards and the manifests, with `prep/requirements-prep.lock`, and checks `hashes.json`. The lab PC rebuilds the training files this way. Alternatively, Yihan sends the built files privately; they are never committed. Either way, `hashes.json` must match before the first training step. The H1k file is rebuilt from `manifests/hard_select.jsonl` by `eval/select_hard.py build`, which checks its sha256 against `manifests/hard_stats.json` (change 25).
 2. `training/train_lora.py --config configs/runs/<id>.yaml` retrains a run.
 3. `eval/generate.py` and then `eval/score.py` produce `results/raw` and `results/scores`.
-4. `analysis/stats.py` reads only `results/scores` and the teacher values, and writes every table and figure.
+4. `analysis/stats.py` reads only `results/scores`, the teacher values and `manifests/hard_stats.json` (which H run exists, §3.2 step 15), and writes every table and figure.
 
 Each summary records the commits, the config hashes and the manifest hash. Retraining is not bit-exact; scoring and statistics are.
 
@@ -1150,6 +1198,7 @@ The roles follow [P]'s suggestion and can swap. The two lines hand off only thro
 - [ ] Pin Qwen3-1.7B-Base (§3.1)
 - [ ] Write and commit the predictions file, update `predictions/README.md`, and push the pre-registration commit (§8, by 11/13)
 - [ ] The 50-pair paraphrase check, as two independent raters: Emily by hand, Claude Mythos 5.2 for Yihan (§3.3 step 5, change 24). The model's pass-1 verdicts were recorded and reviewed by Yihan on 2026-11-18; Emily's are open.
+- [ ] The selection pass for H1k (change 25): B0-sel on the N3k problems, on the lab 3060 when it is free (Emily) or on Kaggle (Yihan). Yihan scores it, applies the rule and commits the two manifests before H1k-s0 trains (§3.2 step 15).
 - [ ] The blinded 100-output grader audit, after the scoring pass (§5.6)
 - [ ] Confirm the course rules: the Ed post on format and deadline, whether a workshop-paper replication counts, and the AI-use policy [P]
 
@@ -1252,6 +1301,7 @@ What it shows:
 | Indel similarity | How few insertions and deletions turn one text into the other, as a 0–1 score |
 | Decontamination | Removing training problems that also appear in the test set |
 | Nested subsets | The 100 problems are inside the 300, which are inside the 1,000 |
+| Selection pass | The base model tries each of the 3,000 candidate problems twice. The first 1,000 problems it gets wrong both times, in the fixed order, form the H1k set (the first 300 if fewer than 1,000 fail; none below 300; change 25). |
 | DEV set | Held-out practice problems used for debugging, so the test set is never used to make choices |
 | Style marker | A measurable habit of the output (length, "wait" words), separate from being right |
 | Rescaled score | 0 = the base model's level, 1 = the target level |

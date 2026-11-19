@@ -9,7 +9,7 @@ How to run generation on Kaggle T4 ×2 (protocol §4.1, §5.3, §5.7, §5.11, §
 | Dataset | Contents | When to make a new version |
 |---|---|---|
 | `bc3705-code` | the repo at one commit: `git archive --format=zip -o /tmp/bc3705-code.zip HEAD` | whenever the eval code changes. Note the commit sha: it is `--eval-commit`, because the upload has no `.git`. |
-| `bc3705-data` | the gitignored inputs, with this layout: `raw/math500-test.jsonl`, `dev/DEV.jsonl`, `exemplars/b0_prefix_E0.txt` … `E3.txt`, `eval/b0m_prompts_math500.jsonl` (and `eval/b0m_prompts_dev.jsonl` if rendered) | when a file changes. Every file is sha256-checked against `manifests/hashes.json` at load. |
+| `bc3705-data` | the gitignored inputs, with this layout: `raw/math500-test.jsonl`, `dev/DEV.jsonl`, `exemplars/b0_prefix_E0.txt` … `E3.txt`, `eval/b0m_prompts_math500.jsonl` (and `eval/b0m_prompts_dev.jsonl` if rendered), and `train/N3k.jsonl` for the selection pass (change 25) | when a file changes. Every file is sha256-checked against `manifests/hashes.json` at load. |
 | one per adapter | Emily's adapter folder (`adapter_model.safetensors`, `adapter_config.json`), §5.3 "Hand-off" | each checkpoint |
 
 Never upload anything else from `data/`. Dataset text stays private.
@@ -89,6 +89,7 @@ The cell is:
 - **Order of students**: the §9.5 order, starting with N1k-s0.
 - **Exit code 3 after N1k-s0** means the §5.8 token-id rule fired. Stop, and record the fp32 fallback in `docs/decisions.md`.
 - **For DEV runs**, use `--dataset dev` (no anchor, no `--prereg-commit` needed).
+- **For the selection pass** (protocol §3.2 step 15, change 25), use `--dataset n3k --k 2 --runs B0-sel` (no anchor, no `--prereg-commit` needed). It needs `train/N3k.jsonl` in `bc3705-data`, covers all 3,000 problems, and nothing else runs on that dataset. Afterwards, on the Mac: `python eval/score.py --dataset n3k --run B0-sel --k 2`, then `python eval/select_hard.py select --write --write-hashes manifests/hashes.json`.
 - **Ref and B0m** always get `k = 1`. If Ref fails vLLM's KV-capacity check at startup, retry with `--enforce-eager`, then with `--tensor-parallel-size 2 --n-gpus 1` (§5.3). Both flags go to `run_session.py run`, which passes them on to `generate.py`.
 
 Click **Save & Run All**. A version stops at 12 h. Rows are saved per shard of 50 problems, so the next version, with `--resume-from` the previous output, carries on where it stopped (§5.11).

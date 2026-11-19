@@ -24,6 +24,7 @@ Every script runs from the repo root (`python eval/score.py ...`), and every pat
 | `generate.py` | Raw outputs of one run on one GPU: guards, the §5.12 checklist, shards of 50, resume | Kaggle (DEV debugging: Mac) | §5.2–5.5, §5.9, §5.11 |
 | `extract.py` | Answer region, last `\boxed{}`, parse status, the Math-Verify calls | (library) | §5.6 |
 | `score.py` | Scores DEV, the early B0m/Ref pass, the single MATH-500 pass, the bonus pass; `--health` is score-free | Mac | §5.6, §8 |
+| `select_hard.py` | The H1k rule: reads the scored selection pass (B0-sel on the N3k problems), writes `manifests/hard_select.jsonl`, `manifests/hard_stats.json` and the training file; `build` rebuilds the file from the manifest | Mac (`build`: lab PC) | §3.2 step 15, change 25 |
 | `markers.py` | Style markers per output (called by `score.py`) and the teacher values | Mac | §6.2, §6.3 |
 | `grader_audit.py` | The blinded 100-output hand audit | Mac | §5.6 step 6 |
 | `../analysis/stats.py` | Every pre-registered test and table | Mac | §7 |
@@ -78,6 +79,24 @@ The Ref hashes need transformers and jinja2 together. The prep env has no jinja2
 
 **4. Measure R and choose k (Kaggle, then Mac).** Run `k_rule.py lbar`, then `run_session.py measure-r --lbar <L̄>`, then `k_rule.py choose`. Copy the printed k into `docs/decisions.md` before B0's first MATH-500 generation. After N1k-s0 has been generated, run `k_rule.py recompute`: k may go down, never up.
 
+**4b. The selection pass for H1k (protocol §3.2 step 15, change 25).** It may run once change 25 is agreed and committed. It uses no MATH-500 problem, so it needs no `--prereg-commit` and has no session anchor.
+```bash
+python eval/prompts.py hashes --dataset n3k --write-hashes manifests/hashes.json      # Mac, once (already committed)
+python eval/kaggle/run_session.py run --session-id <id> --dataset n3k --k 2 --runs B0-sel \
+    --eval-commit <40-hex> --data-root <data> --results-root <results>                # real engine only
+python eval/score.py --dataset n3k --run B0-sel --k 2                                 # Mac; may be looked at any time
+python eval/select_hard.py select                                                     # prints W and the size; writes nothing
+python eval/select_hard.py select --write --write-hashes manifests/hashes.json        # once; then commit manifests/
+python eval/select_hard.py build                                                      # lab PC: rebuilds data/train/H1k.jsonl
+```
+The rule is fixed in the protocol: a problem is failed if both samples score 0, and H1k is the first 1,000 failed problems by rank (H300, the first 300, if fewer than 1,000 fail; no run below 300).
+- **On the lab 3060** (one GPU), the same `run_session.py run` command takes `--n-gpus 1`, and it runs in fp16 as on the T4. Use one layout for the whole pass: on a two-T4 box, a `--n-gpus 1` process records a different GPU name than the two-process layout.
+- The whole pass must come from one kind of machine and one code commit: `generate.py` refuses to resume a pass on another, and `select` refuses rows with more than one engine version, dtype, GPU model or `eval_commit`. That commit must already hold `eval/select_hard.py`, so run `select` in the git checkout.
+- `select` also checks that the rows were made from the committed B0 prompts (`prompt_ids.n3k`), scored against this N3k file's golds, and that `score.py`'s report lists no gold that could not be parsed.
+- `select --write` refuses to replace an existing list. After it, record W, the size, the run id and the machine in `docs/decisions.md` (§8) and commit that with `manifests/hard_select.jsonl` and `manifests/hard_stats.json`.
+- `build` re-checks that the committed list follows the rule, rebuilds the file, checks its sha256 and prints the values for `configs/runs/H1k-s0.yaml`.
+- The single scoring pass and `analysis/stats.py` read `manifests/hard_stats.json` (`--manifests`). They accept only the H run the rule gave: `H1k-s0`, `H300-s0`, or none if fewer than 300 problems failed. Without the file (the selection pass never finished) there is no H run either: none may be listed, scored or cut, and no other run is affected. The single pass records the file's sha256, and the statistics refuse a file that changed afterwards.
+
 **5. Generation (Kaggle).** It starts after the pre-registration commit and gate 1b, with B0, B0z, B0m and Ref. Students follow once gate 2 has passed, in the §9.5 order (students on MATH-500 also need `--gate-record`, step 3). For each adapter, print the `adapter:` block of its run config with `python eval/generate.py adapter-block --adapter-dir <dir> [--epoch-dir 1=<dir> --epoch-dir 2=<dir>]` and paste it into `configs/runs/<id>.yaml` (the training line's file):
 ```bash
 python eval/kaggle/run_session.py run --session-id <id> --dataset math500 --k <k> --runs B0 B0z \
@@ -96,7 +115,7 @@ It runs once: it refuses if `results/scores/single_pass.json` exists. Before it 
 
 **7. Markers (Mac).** `score.py` writes the six marker fields into every score row (`n_reflection_li` is the Li et al. keyword-bank variant, §6.2, descriptive). The teacher values come from `python eval/markers.py teacher` (N1k and DEV targets only, so it may run any time).
 
-**8. Statistics (Mac).** `python analysis/stats.py` reads only `results/scores/` and `results/summary/teacher_markers.json` (and, for the §6.3 DEV crossings, the DEV score rows). It refuses to run before the single pass.
+**8. Statistics (Mac).** `python analysis/stats.py` reads only `results/scores/`, `results/summary/teacher_markers.json` and `manifests/hard_stats.json` (and, for the §6.3 DEV crossings, the DEV score rows). It refuses to run before the single pass.
 
 **DEV score rows** are written to `results/raw/scores-dev/<run_id>.jsonl`, under the gitignored `results/raw/`: they carry `gold_answer`, the DEV `expected_answer`, which is dataset text (§3.6). Their per-run reports in `results/summary/scoring/dev/` hold counts and accuracies only.
 

@@ -108,13 +108,13 @@ def test_engine_constants():
 
 
 SECTION_2 = ["B0", "B0z", "B0m", "N100-s0", "N100-s1", "N100-d1", "N300-s0", "N300-s1", "N1k-s0", "E1-s0",
-             "C1k-s0", "Ref", "S1k-s0", "N3k-s0", "N1k-ep1", "N1k-ep2", "Q17-N300", "Q17-N1k"]
+             "C1k-s0", "Ref", "S1k-s0", "N3k-s0", "H1k-s0", "N1k-ep1", "N1k-ep2", "Q17-N300", "Q17-N1k"]
 
 
 def test_registry_has_every_section_2_run():
     for r in SECTION_2:
         assert C.get_run(r).run_id == r
-    assert set(C.REGISTRY) == set(SECTION_2) | {"Ref@8k", "N1k-s0-rerun"}
+    assert set(C.REGISTRY) == set(SECTION_2) | {"Ref@8k", "N1k-s0-rerun", "H300-s0", "B0-sel"}
 
 
 def test_registry_groups_priorities_and_k():
@@ -124,14 +124,15 @@ def test_registry_groups_priorities_and_k():
     core = {r for r in SECTION_2 if C.get_run(r).priority == "core"}
     assert core == {"B0", "N100-s0", "N300-s0", "N1k-s0", "C1k-s0"}
     control = {r for r in SECTION_2 if C.get_run(r).priority == "control"}
-    assert control == {"B0z", "B0m", "N100-s1", "N100-d1", "N300-s1", "E1-s0", "N3k-s0"}
+    assert control == {"B0z", "B0m", "N100-s1", "N100-d1", "N300-s1", "E1-s0", "N3k-s0", "H1k-s0"}
     core_k = {r for r in SECTION_2 if C.get_run(r).uses_core_k}
     assert core_k == (core | control) - {"B0m"}                       # B0m and Ref: k = 1 (§2)
     never = {r for r in SECTION_2 if C.get_run(r).never_cut}
     assert never == {"B0", "N100-s0", "N100-s1", "N300-s0", "N1k-s0", "C1k-s0"}   # §9.4 "Never cut"
     assert {r for r in C.REGISTRY if C.REGISTRY[r].score_pass == "early"} == {"B0m", "Ref", "Ref@8k"}
     assert C.SINGLE_PASS_RUNS == ("B0", "B0z", "N100-s0", "N100-s1", "N100-d1", "N300-s0", "N300-s1",
-                                  "N1k-s0", "E1-s0", "C1k-s0", "N3k-s0")
+                                  "N1k-s0", "E1-s0", "C1k-s0", "N3k-s0", "H1k-s0")
+    assert C.CUT_ORDER == ("N100-d1", "N300-s1", "N3k-s0", "H1k-s0", "E1-s0")       # §9.4 steps 2-5
 
 
 def test_registry_students_point_at_data_and_configs():

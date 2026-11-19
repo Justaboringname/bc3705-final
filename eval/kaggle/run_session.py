@@ -6,6 +6,8 @@ Run from the repo root after `pip install -r eval/requirements-eval.txt` (eval/k
       --prereg-commit <40-hex> --eval-commit <40-hex> --data-root /kaggle/input/bc3705-data \
       --results-root /kaggle/working/results --resume-from /kaggle/input/<previous-version-output>/results
   python eval/kaggle/run_session.py run ... --runs N1k-s0 --adapter N1k-s0=/kaggle/input/n1k-s0-adapter
+  python eval/kaggle/run_session.py run --session-id k1120sel --dataset n3k --k 2 --runs B0-sel \
+      --eval-commit <40-hex> --data-root /kaggle/input/bc3705-data --results-root /kaggle/working/results   # change 25
   python eval/kaggle/run_session.py measure-r --session-id k1119r --lbar 2240 --eval-commit <40-hex> \
       --data-root /kaggle/input/bc3705-data --results-root /kaggle/working/results
   python eval/kaggle/run_session.py record-quota --session-id k1120a --before 3.5 --after 9.8    # on the Mac
@@ -68,8 +70,12 @@ def session_steps(runs: list[str], dataset: str, session_id: str) -> list[str]:
 
 
 def run_k(run_id: str, k: int) -> int:
-    """B0m and Ref always use k = 1 (§2, §5.7); every other run uses the session's --k."""
-    return 1 if C.get_run(run_id).group in ("B0m", "Ref") else k
+    """B0m and Ref always use k = 1 (§2, §5.7); the selection pass always uses its two samples (change 25); every
+    other run uses the session's --k."""
+    run = C.get_run(run_id)
+    if run.fixed_samples is not None:
+        return len(run.fixed_samples)
+    return 1 if run.group in ("B0m", "Ref") else k
 
 
 def run_subset(run_id: str, subset: str) -> str:
@@ -108,7 +114,7 @@ def copy_resume(src_roots, dst_root: Path) -> list[str]:
     copied = []
     for src in src_roots or []:
         src = Path(src)
-        for pattern in ("raw/*.jsonl", "raw/dev/*.jsonl", "sessions/*.json", "sessions/*.txt"):
+        for pattern in ("raw/*.jsonl", "raw/dev/*.jsonl", "raw/n3k/*.jsonl", "sessions/*.json", "sessions/*.txt"):
             for f in sorted(src.glob(pattern)):
                 dst = dst_root / f.relative_to(src)
                 if dst.exists():

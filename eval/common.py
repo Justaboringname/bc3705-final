@@ -71,9 +71,13 @@ THINK_CLOSE_IDS = T.THINK_CLOSE_IDS             # "\n</think>\n\n" -> [198, 1516
 # ---------------------------------------------------------------- generation settings (§5.3-5.5)
 
 GROUPS = ("B0", "B0z", "B0m", "Ref", "student")
-DATASETS = ("dev", "math500")
+DATASETS = ("dev", "math500", "n3k")
+# Datasets cut from the training pool: gold from `expected_answer` (§3.2 step 6), scored any time, no MATH-500
+# guard. "n3k" is the 3,000 N3k problems, used only by the selection pass B0-sel (change 25).
+POOL_DATASETS = ("dev", "n3k")
 N_MATH500 = 500
 N_DEV = P.N_DEV                                 # 200
+N_N3K = 3000                                    # ranks 1-3,000 of manifests/train_order.jsonl (§3.2 step 11)
 
 # §5.3: identical for every run, nothing tuned per model. seed = sample_idx and n = 1 are added per request.
 SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "presence_penalty": 0.0}
@@ -159,10 +163,11 @@ class Run:
     """One row of the §2 registry, plus the session-anchor, re-run and Ref@8k entries of §5.4 and §5.9."""
     run_id: str
     group: str                    # B0 | B0z | B0m | Ref | student
-    priority: str                 # core | control | reference | bonus | anchor | rerun
+    priority: str                 # core | control | reference | bonus | anchor | rerun | selection
     uses_core_k: bool             # True: the §5.7 k; False: k = 1 (B0m, Ref, bonus by default, anchors, re-run)
     never_cut: bool = False       # §9.4 "Never cut"
-    score_pass: str = "single"    # early (B0m, Ref, any time) | single (the one blind pass) | bonus (after it), §8
+    score_pass: str = "single"    # early (B0m, Ref, any time) | single (the one blind pass) | bonus (after it), §8;
+                                  # pool (B0-sel: never on MATH-500, scored on the N3k problems any time)
     train_data: str | None = None # name of data/train/<name>.jsonl for students
     train_seed: int | None = None
     config: str | None = None     # configs/runs/<id>.yaml that holds the adapter sha256 (§5.3 hand-off)
@@ -171,6 +176,7 @@ class Run:
     only_sample: int | None = None     # anchors and the re-run use sample seed 0 only
     generated: bool = True        # False for Ref@8k, which score.py derives from the Ref rows
     supported: bool = True        # False: Q17-* (base not pinned yet, §3.1) and GSM8K-* (a third dataset)
+    fixed_samples: tuple[int, ...] | None = None   # B0-sel: always samples 0 and 1, whatever the §5.7 k (change 25)
 
 
 def _student(run_id, priority, data, seed, *, never_cut=False, score_pass="single", config=None,
@@ -195,6 +201,10 @@ REGISTRY: dict[str, Run] = {r.run_id: r for r in [
     Run("Ref", "Ref", "reference", uses_core_k=False, score_pass="early"),
     _student("S1k-s0", "bonus", "S1k", 0, score_pass="bonus"),
     _student("N3k-s0", "control", "N3k", 0),
+    # change 25: one control run on the problems the base model failed; the selection rule gives its size, and the
+    # size gives its name (H_RUNS below). Only one of the two is ever trained.
+    _student("H1k-s0", "control", "H1k", 0),
+    _student("H300-s0", "control", "H300", 0),
     _student("N1k-ep1", "bonus", "N1k", 0, score_pass="bonus", config="configs/runs/N1k-s0.yaml", adapter_epoch=1),
     _student("N1k-ep2", "bonus", "N1k", 0, score_pass="bonus", config="configs/runs/N1k-s0.yaml", adapter_epoch=2),
     _student("Q17-N300", "bonus", "N300", 0, score_pass="bonus", supported=False),
@@ -203,17 +213,74 @@ REGISTRY: dict[str, Run] = {r.run_id: r for r in [
     Run("Ref@8k", "Ref", "reference", uses_core_k=False, score_pass="early", generated=False),
     Run("N1k-s0-rerun", "student", "rerun", uses_core_k=False, train_data="N1k", train_seed=0,
         config="configs/runs/N1k-s0.yaml", problems="anchor100", only_sample=0),
+    # change 25: the base model on the 3,000 N3k problems, B0 prompt, samples 0 and 1. Never on MATH-500 or DEV.
+    Run("B0-sel", "B0", "selection", uses_core_k=False, score_pass="pool", fixed_samples=(0, 1)),
 ]}
 
 ANCHOR_PREFIX = "B0-anchor-"
 SESSION_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
 COMMIT_RE = re.compile(r"[0-9a-f]{40}")
 
+# change 25: the selection pass and the run it defines
+SELECTION_RUN = "B0-sel"
+SELECTION_DATASET = "n3k"
+H_RUNS = ("H1k-s0", "H300-s0")      # one run: H1k-s0, or H300-s0 if fewer than 1,000 problems qualify
+H_SLOT = H_RUNS[0]                  # the name that stands for it in CUT_ORDER and SINGLE_PASS_RUNS
+H_SIZES = {"H1k-s0": 1000, "H300-s0": 300}
+
 # §9.4: cut in this order (bonus runs first, all of them, before any of these); E1 last
-CUT_ORDER = ("N100-d1", "N300-s1", "N3k-s0", "E1-s0")
+CUT_ORDER = ("N100-d1", "N300-s1", "N3k-s0", H_SLOT, "E1-s0")
 # the runs the single blind pass must cover, each either scored or declared cut (§8, §9.3 gate 3)
 SINGLE_PASS_RUNS = tuple(r.run_id for r in REGISTRY.values()
-                         if r.score_pass == "single" and r.priority in ("core", "control"))
+                         if r.score_pass == "single" and r.priority in ("core", "control")
+                         and (r.run_id not in H_RUNS or r.run_id == H_SLOT))
+
+
+H_STATS_NAME = "hard_stats.json"    # manifests/hard_stats.json, written by eval/select_hard.py
+H_UNDECIDED = "undecided"           # no hard_stats.json: the selection rule was never applied; no H run either
+H_NO_RUN = "no-run"                 # the rule was applied and fewer than 300 problems failed: there is no H run
+
+
+def h_slot(run_id: str) -> str:
+    """H1k-s0 and H300-s0 are the same run under two names (change 25); both map to H_SLOT."""
+    return H_SLOT if run_id in H_RUNS else run_id
+
+
+def h_run_for(n_failed: int) -> str | None:
+    """The size rule of §3.2 step 15: H1k-s0 if at least 1,000 problems failed, H300-s0 if at least 300, else None."""
+    for run_id, size in sorted(H_SIZES.items(), key=lambda kv: -kv[1]):
+        if n_failed >= size:
+            return run_id
+    return None
+
+
+def h_rule_output(manifests: Path | None = None) -> str:
+    """What the selection rule gave, read from manifests/hard_stats.json: "H1k-s0", "H300-s0", H_NO_RUN, or
+    H_UNDECIDED if the file does not exist. The single pass and the statistics use it, so the H run they name is
+    the one the rule gave (change 25). A file whose run_id disagrees with its own W is refused."""
+    path = Path(MANIFESTS if manifests is None else manifests) / H_STATS_NAME
+    if not path.exists():
+        return H_UNDECIDED
+    stats = json.loads(path.read_text(encoding="utf-8"))
+    n_failed = stats.get("n_failed")
+    if not isinstance(n_failed, int) or isinstance(n_failed, bool):
+        raise ValueError(f"{path}: n_failed must be an integer, got {n_failed!r}")
+    want = h_run_for(n_failed)
+    if stats.get("run_id") != want:
+        raise ValueError(f"{path}: run_id {stats.get('run_id')!r}, but W = {n_failed} gives {want!r} (§3.2 step 15)")
+    return want or H_NO_RUN
+
+
+def h_stats_sha256(manifests: Path | None = None) -> str | None:
+    """sha256 of manifests/hard_stats.json, or None if it does not exist. The single pass records it, and the
+    statistics refuse a file that changed afterwards."""
+    path = Path(MANIFESTS if manifests is None else manifests) / H_STATS_NAME
+    return sha256_file(path) if path.exists() else None
+
+
+def h_exists(h_rule: str | None) -> bool:
+    """False when there is no H run at all: the rule gave none (H_NO_RUN) or was never applied (H_UNDECIDED)."""
+    return h_rule not in (H_NO_RUN, H_UNDECIDED)
 
 
 def anchor_run_id(session_id: str) -> str:
@@ -239,6 +306,11 @@ def sample_indices(run: Run, k: int) -> list[int]:
     range(k) with the k given otherwise (B0m and Ref must use k = 1, bonus runs k = 1 unless budget allows)."""
     if k not in K_CHOICES:
         raise ValueError(f"k must be one of {K_CHOICES}, got {k!r}")
+    if run.fixed_samples is not None:
+        if k != len(run.fixed_samples):
+            raise ValueError(f"{run.run_id} always uses samples {list(run.fixed_samples)} (change 25): pass --k "
+                             f"{len(run.fixed_samples)}, got {k}")
+        return list(run.fixed_samples)
     if run.only_sample is not None:
         return [run.only_sample]
     if run.group in ("B0m", "Ref") and k != 1:
@@ -255,17 +327,17 @@ def exemplar_set(group: str, sample_idx: int) -> int | None:
 
 @dataclass(frozen=True)
 class Problem:
-    """One evaluation problem, the same shape for DEV and MATH-500."""
-    dataset: str                   # "dev" | "math500"
+    """One evaluation problem, the same shape for DEV, MATH-500 and the N3k problems (change 25)."""
+    dataset: str                   # "dev" | "math500" | "n3k"
     index: int                     # 0-based position in the source file; the GPU split uses its parity (§5.3)
-    unique_id: str                 # MATH-500 `unique_id`; DEV: the chosen row's `uuid`
+    unique_id: str                 # MATH-500 `unique_id`; DEV and N3k: the chosen row's `uuid`
     problem: str
-    answer: str                    # MATH-500 `answer`; DEV `expected_answer`, unchanged
+    answer: str                    # MATH-500 `answer`; DEV and N3k `expected_answer`, unchanged
     gold: str                      # the string handed to Math-Verify's parse() (§5.6 step 3)
     level: int | None              # MATH-500 level 1-5; None on DEV
     subject: str | None            # MATH-500 subject; None on DEV
-    reasoning_content: str | None = None   # DEV only: the teacher's chosen solution (§5.3 parity test, §6.3)
-    content: str | None = None             # DEV only
+    reasoning_content: str | None = None   # DEV and N3k: the teacher's chosen solution (§5.3 parity test, §6.3)
+    content: str | None = None             # DEV and N3k
 
 
 def gold_answer(dataset: str, answer: str) -> str:
@@ -274,7 +346,7 @@ def gold_answer(dataset: str, answer: str) -> str:
     Nothing is stripped (16 DEV answers start with a newline and passed the filter unstripped)."""
     if dataset == "math500":
         return "$" + answer + "$"
-    if dataset == "dev":
+    if dataset in POOL_DATASETS:
         return P.wrap_gold(answer)
     raise ValueError(f"unknown dataset {dataset!r}")
 
@@ -284,14 +356,19 @@ def data_file(dataset: str, data_root: Path = DATA) -> Path:
         return Path(data_root) / "raw" / "math500-test.jsonl"
     if dataset == "dev":
         return Path(data_root) / "dev" / "DEV.jsonl"
+    if dataset == "n3k":
+        return Path(data_root) / "train" / "N3k.jsonl"
     raise ValueError(f"unknown dataset {dataset!r}")
 
 
 def expected_sha256(dataset: str, hashes_path: Path = HASHES) -> str:
-    """MATH-500: the §3.1 pin. DEV: manifests/hashes.json files["data/dev/DEV.jsonl"]."""
+    """MATH-500: the §3.1 pin. DEV and N3k: manifests/hashes.json files[<the file>]."""
     if dataset == "math500":
         return MATH500_SHA256
-    return load_hashes(hashes_path)["files"]["data/dev/DEV.jsonl"]["sha256"]
+    key = {"dev": "data/dev/DEV.jsonl", "n3k": "data/train/N3k.jsonl"}.get(dataset)
+    if key is None:
+        raise ValueError(f"unknown dataset {dataset!r}")
+    return load_hashes(hashes_path)["files"][key]["sha256"]
 
 
 def load_problems(dataset: str, data_root: Path = DATA, hashes_path: Path = HASHES,
@@ -309,10 +386,12 @@ def load_problems(dataset: str, data_root: Path = DATA, hashes_path: Path = HASH
             out.append(Problem("math500", i, r["unique_id"], r["problem"], r["answer"], gold_answer("math500", r["answer"]),
                                int(r["level"]), r["subject"]))
         else:
-            out.append(Problem("dev", i, r["uuid"], r["problem"], r["expected_answer"],
-                               gold_answer("dev", r["expected_answer"]), None, None,
+            if dataset == "n3k" and r["rank"] != i + 1:
+                raise ValueError(f"{path}: row {i} has rank {r['rank']}; N3k is ranks 1-{N_N3K} in order (§3.2)")
+            out.append(Problem(dataset, i, r["uuid"], r["problem"], r["expected_answer"],
+                               gold_answer(dataset, r["expected_answer"]), None, None,
                                r["reasoning_content"], r["content"]))
-    want_n = N_MATH500 if dataset == "math500" else N_DEV
+    want_n = {"math500": N_MATH500, "dev": N_DEV, "n3k": N_N3K}[dataset]
     if len(out) != want_n:
         raise ValueError(f"{path}: {len(out)} rows, expected {want_n}")
     if len({p.unique_id for p in out}) != len(out):
@@ -530,9 +609,13 @@ def check_prereg(prereg_commit: str, root: Path = ROOT, eval_commits=(), *, requ
 
 
 def check_backend(backend: str, dataset: str) -> None:
-    """Guard (iii): only the real engine (vLLM) may generate on MATH-500; debug backends are DEV/toy only (§5.10)."""
+    """Guard (iii): only the real engine (vLLM) may generate on MATH-500; debug backends are DEV/toy only (§5.10).
+    The same holds for the selection pass on the N3k problems: its outputs decide a training set (change 25)."""
     if dataset == "math500" and backend not in REAL_BACKENDS:
         raise ValueError(f"backend {backend!r} is a debug backend and refuses MATH-500 (§5.10); use DEV")
+    if dataset == SELECTION_DATASET and backend not in REAL_BACKENDS:
+        raise ValueError(f"backend {backend!r} is a debug backend and refuses the selection pass (change 25); "
+                         f"debug it on --dataset dev")
 
 
 def check_generate_allowed(run: Run, dataset: str) -> None:
@@ -542,50 +625,86 @@ def check_generate_allowed(run: Run, dataset: str) -> None:
         raise ValueError(f"{run.run_id} is derived at scoring time and is never generated")
     if run.problems != "all" and dataset != "math500":
         raise ValueError(f"{run.run_id} is defined on MATH-500 only (§5.9)")
+    check_pool_pairing(run, dataset)
 
 
 SUBSETS = ("all", "math250")
 
 
-def validate_single_pass(runs, cut, subset: str = "all", k: int | None = None) -> list[str]:
+def validate_single_pass(runs, cut, subset: str = "all", k: int | None = None, h_rule: str | None = None) -> list[str]:
     """Guard (ii), the declaration of the single blind scoring pass (§8, §9.3 gate 3): every core and control
     run is either scored or declared cut, never-cut runs and B0z are not cut, and the cuts follow §9.4's order.
     MATH-250 is §9.4 step 7, the last resort: it is reached only after steps 2-5 (every run of CUT_ORDER cut) and
     step 6 (k lowered 8 -> 4 -> 2 -> 1 "for every checkpoint at once"), so subset "math250" needs every CUT_ORDER
     run cut and k = 1 (literal reading of the ordered list; Protocol question). k None skips the k check.
+    H1k-s0 and H300-s0 fill one place (change 25): exactly one of them is listed, scored or cut, and CUT_ORDER
+    names that place H1k-s0. `h_rule` is h_rule_output(): with it, the H run listed must be the one the selection
+    rule gave. With H_NO_RUN (fewer than 300 failed problems) or H_UNDECIDED (the selection pass never finished, so
+    the rule was never applied) there is no H run: none is listed, scored or cut, and the place drops out of the
+    required runs and of the cut order, so no other run is affected (§9.4 step 4). h_rule None checks the names
+    only (library callers and tests).
     Returns a list of problems (empty = valid). Anchors and the re-run are added by score.py, not listed here."""
     runs, cut = list(runs), list(cut)
     errs = []
+    named = [r for r in runs + cut if r in H_RUNS]
+    if len(set(named)) > 1:
+        errs.append(f"{' and '.join(H_RUNS)} are one run under two names (change 25): list exactly one of them")
+    if h_rule == H_NO_RUN:
+        if named:
+            errs.append(f"fewer than 300 problems failed in the selection pass, so there is no H run (change 25): "
+                        f"{sorted(set(named))} may be neither scored nor cut")
+    elif h_rule == H_UNDECIDED:
+        if named:
+            errs.append(f"no manifests/{H_STATS_NAME}: the selection rule has not been applied, so there is no H "
+                        f"run (change 25): {sorted(set(named))} may be neither scored nor cut")
+    elif h_rule in H_RUNS:
+        wrong = sorted({r for r in named if r != h_rule})
+        if wrong:
+            errs.append(f"the selection rule gave {h_rule} (manifests/{H_STATS_NAME}), not {wrong} (change 25)")
+    elif h_rule is not None:
+        errs.append(f"unknown h_rule {h_rule!r}")
+    no_h = not h_exists(h_rule)
+    required = tuple(r for r in SINGLE_PASS_RUNS if not (no_h and r == H_SLOT))
+    order = tuple(r for r in CUT_ORDER if not (no_h and r == H_SLOT))
+    runs, cut = [h_slot(r) for r in runs], [h_slot(r) for r in cut]
     if subset not in SUBSETS:
         errs.append(f"subset must be one of {SUBSETS}, got {subset!r}")
     elif subset == "math250":
-        not_cut = [r for r in CUT_ORDER if r not in cut]
+        not_cut = [r for r in order if r not in cut]
         if not_cut:
             errs.append(f"MATH-250 is §9.4 step 7: steps 2-5 come first, but {not_cut} are not declared cut")
         if k is not None and k != 1:
             errs.append(f"MATH-250 is §9.4 step 7: step 6 lowers k to 1 first, but k = {k}")
     for r in runs + cut:
-        if r not in SINGLE_PASS_RUNS:
-            errs.append(f"{r} is not a core or control run of the single pass ({', '.join(SINGLE_PASS_RUNS)})")
+        if r not in required:
+            errs.append(f"{r} is not a core or control run of the single pass ({', '.join(required)})")
     if set(runs) & set(cut):
         errs.append(f"both scored and cut: {sorted(set(runs) & set(cut))}")
     if len(set(runs)) != len(runs) or len(set(cut)) != len(cut):
         errs.append("a run is listed twice")
-    missing = [r for r in SINGLE_PASS_RUNS if r not in runs and r not in cut]
+    missing = [r for r in required if r not in runs and r not in cut]
     if missing:
         errs.append(f"neither scored nor declared cut: {missing}")
     for r in cut:
         if r in REGISTRY and (REGISTRY[r].never_cut or r == "B0z"):
             errs.append(f"{r} may not be cut (§9.4)")
-    ordered = [r for r in CUT_ORDER if r in cut]
-    if ordered != list(CUT_ORDER[:len(ordered)]):
-        errs.append(f"cuts must follow §9.4's order {CUT_ORDER}; got {ordered}")
+    ordered = [r for r in order if r in cut]
+    if ordered != list(order[:len(ordered)]):
+        errs.append(f"cuts must follow §9.4's order {order}; got {ordered}")
     return errs
 
 
+def check_pool_pairing(run: Run, dataset: str) -> None:
+    """Change 25: B0-sel belongs to the dataset "n3k", and nothing else does. For generation and for scoring."""
+    if (run.run_id == SELECTION_RUN) != (dataset == SELECTION_DATASET):
+        raise ValueError(f"{SELECTION_RUN} runs on --dataset {SELECTION_DATASET} only, and nothing else runs "
+                         f"there (change 25); got {run.run_id} on {dataset}")
+
+
 def check_score_allowed(dataset: str, run_ids, mode: str, cut=(), single_pass_done: bool = False,
-                        subset: str = "all", k: int | None = None, single_pass: dict | None = None) -> None:
-    """Guard (ii) for eval/score.py. DEV: always allowed. MATH-500:
+                        subset: str = "all", k: int | None = None, single_pass: dict | None = None,
+                        h_rule: str | None = None) -> None:
+    """Guard (ii) for eval/score.py. DEV and the N3k problems (training-pool data): always allowed. MATH-500:
       mode "early":  only B0m, Ref and Ref@8k (§8: in no contrast, may be scored at gate 1b);
       mode "single": the one blind pass, declared with the full run list, the cuts, the subset and k
                      (validate_single_pass); refused if it already ran (single_pass_done): MATH-500 is scored once;
@@ -595,7 +714,9 @@ def check_score_allowed(dataset: str, run_ids, mode: str, cut=(), single_pass_do
                      `single_pass` is the content of results/scores/single_pass.json.
     Raises ValueError. The score-free health mode (score.py --health) needs no permission and never calls this."""
     run_ids = list(run_ids)
-    if dataset == "dev":
+    if dataset in POOL_DATASETS:
+        for r in run_ids:
+            check_pool_pairing(get_run(r), dataset)
         return
     if dataset != "math500":
         raise ValueError(f"unknown dataset {dataset!r}")
@@ -612,7 +733,7 @@ def check_score_allowed(dataset: str, run_ids, mode: str, cut=(), single_pass_do
         extra = [r.run_id for r in runs if r.priority not in ("core", "control", "anchor", "rerun")]
         if extra:
             raise ValueError(f"not part of the single pass: {extra}")
-        errs = validate_single_pass(main, cut, subset, k)
+        errs = validate_single_pass(main, cut, subset, k, h_rule)
         if errs:
             raise ValueError("single-pass declaration rejected: " + "; ".join(errs))
     elif mode == "bonus":
@@ -680,7 +801,8 @@ def check_complete(rows: list[dict], unique_ids, samples) -> list[str]:
 
 
 def raw_path(run_id: str, gpu: int, dataset: str, results_root: Path = RESULTS) -> Path:
-    """results/raw/<run_id>.part-<gpu>.jsonl for MATH-500 (§5.11); results/raw/dev/<run_id>.part-<gpu>.jsonl for DEV."""
+    """results/raw/<run_id>.part-<gpu>.jsonl for MATH-500 (§5.11); results/raw/dev/<run_id>.part-<gpu>.jsonl for DEV;
+    results/raw/n3k/... for the selection pass (change 25)."""
     base = Path(results_root) / "raw"
     return (base if dataset == "math500" else base / _dev(dataset)) / f"{run_id}.part-{gpu}.jsonl"
 
@@ -724,9 +846,10 @@ def b0m_hash_key(dataset: str) -> str:
 
 
 def _dev(dataset: str) -> str:
-    if dataset != "dev":
+    """Sub-folder name of a training-pool dataset under results/raw/ ("dev" or "n3k")."""
+    if dataset not in POOL_DATASETS:
         raise ValueError(f"unknown dataset {dataset!r}")
-    return "dev"
+    return dataset
 
 
 def glob_escape(s: str) -> str:
@@ -833,8 +956,8 @@ def eval_files(hashes_path: Path = HASHES) -> dict:
 def update_eval_files(hashes_path: Path, key: str, value) -> None:
     """Set hashes.json["eval_files"][key] and change nothing else (prep/materialize.py keeps eval_files when it
     rebuilds the file). Adding the B0m entry also drops the "B0m prompts" item from "pending", which that entry
-    resolves. Written with prep's write_json, so untouched keys keep their bytes. Only render_b0m.py and
-    prompts.py call this, and only with an explicit --write-hashes path."""
+    resolves. Written with prep's write_json, so untouched keys keep their bytes. Only render_b0m.py,
+    prompts.py and select_hard.py call this, and only with an explicit --write-hashes path."""
     h = load_hashes(hashes_path)
     h.setdefault("eval_files", {})[key] = value
     if key.startswith("data/eval/b0m_prompts_") and isinstance(h.get("pending"), list):

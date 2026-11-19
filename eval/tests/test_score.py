@@ -104,6 +104,17 @@ def toy_math500():
                       levels[i], "Toy") for i in range(500)]
 
 
+@pytest.fixture(autouse=True)
+def h_manifests(tmp_path, monkeypatch):
+    """manifests/hard_stats.json as the selection rule leaves it with W = 1,500 (H1k-s0), in a tmp folder: the
+    single pass reads it (change 25), and the tests must not depend on the repository's own file."""
+    d = tmp_path / "h-manifests"
+    d.mkdir()
+    C.write_json(d / C.H_STATS_NAME, {"n_failed": 1500, "run_id": "H1k-s0"})
+    monkeypatch.setattr(C, "MANIFESTS", d)
+    return d
+
+
 @pytest.fixture
 def toy(monkeypatch):
     """Synthetic MATH-500-shaped problems (never the real file), a fast grader, fake markers and decoder."""
@@ -354,6 +365,47 @@ def test_single_pass_end_to_end(tmp_path, toy):
         S.main(argv)
     with pytest.raises(SystemExit, match="no raw rows"):                     # the bonus pass is now allowed
         S.main(score_args(tmp_path, "--dataset", "math500", "--bonus-pass", "--run", "S1k-s0"))
+
+
+@pytest.mark.parametrize("w, run_id, runs, cut, match", [
+    (600, "H300-s0", "h1k", [], "gave H300-s0"),                       # the rule gave H300, the pass names H1k
+    (1500, "H1k-s0", "h300", [], "gave H1k-s0"),
+    (150, None, "h1k", [], "no H run"),                                # fewer than 300 failed: nothing to name
+    (150, None, "none", ["H1k-s0"], "no H run"),                       # ... and it is not a cut either
+    (None, None, "h1k", [], "not been applied"),                       # no hard_stats.json at all: no H run
+    (None, None, "none", ["H1k-s0"], "not been applied"),              # ... and that is not a cut either
+])
+def test_single_pass_refuses_an_h_run_the_rule_did_not_give(tmp_path, toy, h_manifests, w, run_id, runs, cut, match):
+    if w is None:
+        (h_manifests / C.H_STATS_NAME).unlink()
+    else:
+        C.write_json(h_manifests / C.H_STATS_NAME, {"n_failed": w, "run_id": run_id})
+    base = [r for r in C.SINGLE_PASS_RUNS if r != "H1k-s0"]
+    listed = base + {"h1k": ["H1k-s0"], "h300": ["H300-s0"], "none": []}[runs]
+    for r in listed:
+        toy_run(tmp_path, r, toy)
+    with pytest.raises(SystemExit, match=match):
+        S.main(score_args(tmp_path, "--dataset", "math500", "--single-pass", "--k", "1", "--runs", *listed,
+                          *(["--cut", *cut] if cut else [])))
+    assert not C.single_pass_marker(tmp_path).exists() and not list((tmp_path / "scores").glob("*.jsonl"))
+
+
+@pytest.mark.parametrize("w, run_id, h_run", [(600, "H300-s0", "H300-s0"), (150, None, None), (None, None, None)])
+def test_single_pass_with_h300_and_with_no_h_run(tmp_path, toy, h_manifests, w, run_id, h_run):
+    if w is None:
+        (h_manifests / C.H_STATS_NAME).unlink()                          # the selection pass never finished
+    else:
+        C.write_json(h_manifests / C.H_STATS_NAME, {"n_failed": w, "run_id": run_id})
+    listed = [r for r in C.SINGLE_PASS_RUNS if r != "H1k-s0"] + ([h_run] if h_run else [])
+    for r in listed:
+        toy_run(tmp_path, r, toy)
+    assert S.main(score_args(tmp_path, "--dataset", "math500", "--single-pass", "--k", "1", "--runs", *listed)) == 0
+    marker = json.loads(C.single_pass_marker(tmp_path).read_text())
+    assert marker["h_rule"] == (h_run or (C.H_UNDECIDED if w is None else C.H_NO_RUN))
+    assert marker["h_stats_sha256"] == C.h_stats_sha256(h_manifests) and (marker["h_stats_sha256"] is None) == (w is None)
+    assert marker["cut"] == [] and set(marker["runs"]) == set(listed)
+    assert C.score_path("N3k-s0", "math500", tmp_path).exists()         # N3k is untouched by a missing H run
+    assert C.score_path("H1k-s0", "math500", tmp_path).exists() is False
 
 
 def test_single_pass_with_declared_cuts_and_math250(tmp_path, toy):

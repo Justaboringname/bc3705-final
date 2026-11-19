@@ -1,10 +1,11 @@
 """Pre-registered statistical analysis of the MATH-500 scores (protocol §1.4, §6.1, §6.4, §7.1-7.10, §9.4 step 7).
 
 Reads only `results/scores/` and `results/summary/teacher_markers.json` (§11 step 4), plus the pinned MATH-500
-file for the problem order, levels and subjects. Writes every table to `results/summary/`:
+file for the problem order, levels and subjects, and `manifests/hard_stats.json` for which H run exists (change 25).
+Writes every table to `results/summary/`:
 
   python analysis/stats.py [--k K] [--subset {all,math250}] [--results-root results] [--data-root data]
-                           [--hashes manifests/hashes.json] [--teacher PATH] [--out-dir DIR]
+                           [--hashes manifests/hashes.json] [--manifests manifests] [--teacher PATH] [--out-dir DIR]
 
 It refuses to run before the single scoring pass (`results/scores/single_pass.json`, §8), and takes the cut runs,
 k and the subset from that file (`--k` and `--subset` must agree with it).
@@ -99,8 +100,24 @@ B0, B0Z = "B0", "B0z"
 N100, N100_S1, N100_D1 = "N100-s0", "N100-s1", "N100-d1"
 N300, N300_S1 = "N300-s0", "N300-s1"
 N1K, E1, C1K, N3K = "N1k-s0", "E1-s0", "C1k-s0", "N3k-s0"
+H1K, H300 = C.H_RUNS                                         # change 25: one run, named by its size
+H_BASELINE = {H1K: N1K, H300: N300}                          # the random-problem run of the same size
 REQUIRED_RUNS = (B0, B0Z, N100, N100_S1, N300, N1K, C1K)   # never cut (§9.4), and B0z (Protocol question 12)
-CUTTABLE_RUNS = tuple(C.CUT_ORDER)                           # N100-d1, N300-s1, N3k-s0, E1-s0
+CUTTABLE_RUNS = tuple(C.CUT_ORDER)                           # N100-d1, N300-s1, N3k-s0, H1k-s0 (or H300-s0), E1-s0
+
+
+def h_run_of(names) -> str:
+    """The H run a single pass names (scored or cut): H300-s0 if it appears, else H1k-s0 (change 25)."""
+    return H300 if H300 in names else H1K
+
+
+def cuttable_runs(names, h_rule: str | None = None) -> tuple[str, ...]:
+    """CUTTABLE_RUNS with the H place filled by the H run this pass names. When no H run exists (h_rule C.H_NO_RUN:
+    fewer than 300 failed problems; C.H_UNDECIDED: the rule was never applied) the place is left out."""
+    if not C.h_exists(h_rule):
+        return tuple(r for r in CUTTABLE_RUNS if r != C.H_SLOT)
+    h = h_run_of(names)
+    return tuple(h if r == C.H_SLOT else r for r in CUTTABLE_RUNS)
 GRID_S0 = {100: N100, 300: N300, 1000: N1K}
 BONUS_RUNS = ("S1k-s0", "N1k-ep1", "N1k-ep2")
 REFERENCE_RUNS = ("B0m", "Ref", "Ref@8k")
@@ -924,7 +941,8 @@ def run_k(rows: list[dict], ids: list[str], cap: int) -> int:
 def analyse(ids: list[str], levels: list, subjects: list, rows: dict[str, list[dict]], k: int, *,
             cut: set[str], teacher: dict | None = None, marker_fn=None, anchor_rows: dict[str, list[dict]] | None = None,
             anchor_ids: list[str] | None = None, full500: dict | None = None, dev: dict | None = None,
-            late_anchor_rows: dict[str, list[dict]] | None = None, dropped_anchors: list[str] | None = None) -> dict:
+            late_anchor_rows: dict[str, list[dict]] | None = None, dropped_anchors: list[str] | None = None,
+            h_rule: str | None = None) -> dict:
     """The pre-registered analysis on one problem set (all 500, or MATH-250 under §9.4 step 7).
     ids, levels, subjects: the analysis problems in dataset index order (bootstrap column b is ids[b]).
     rows: score rows by run id (the core and control runs not cut, plus any bonus or reference runs).
@@ -934,17 +952,22 @@ def analyse(ids: list[str], levels: list, subjects: list, rows: dict[str, list[d
     500-problem accuracies. dev: DEV score rows and ids for the §6.3 sensitivity crossings. late_anchor_rows: anchors
     of sessions after the single pass (bonus), reported only. dropped_anchors: anchors the single pass left out."""
     cut = set(cut)
-    bad_cut = sorted(r for r in cut if r not in CUTTABLE_RUNS)
+    named = sorted(r for r in set(rows) | cut if r in C.H_RUNS)          # change 25: one H run, the one the rule gave
+    if len(named) > 1 or (named and not C.h_exists(h_rule)) or (h_rule in C.H_RUNS and named not in ([], [h_rule])):
+        raise ValueError(f"H runs {named} do not fit the selection rule's output {h_rule!r} (change 25)")
+    cuttable = cuttable_runs(set(rows) | cut, h_rule)      # h_rule: C.h_rule_output(), see C.validate_single_pass
+    h_run = next((r for r in cuttable if r in C.H_RUNS), None)
+    bad_cut = sorted(r for r in cut if r not in cuttable)
     if bad_cut:
         raise ValueError(f"{bad_cut} may not be cut (§9.4)")
     missing = [r for r in REQUIRED_RUNS if r not in rows]
-    missing += [r for r in CUTTABLE_RUNS if r not in cut and r not in rows]
+    missing += [r for r in cuttable if r not in cut and r not in rows]
     if missing:
         raise ValueError(f"score rows missing for {missing} (neither scored nor declared cut)")
     n = len(ids)
     idx, signs = bootstrap_indices(n), flip_signs(n)
     shas = {"bootstrap": check_pinned("bootstrap", idx), "signflip": check_pinned("signflip", signs)}
-    core = [r for r in REQUIRED_RUNS + CUTTABLE_RUNS if r not in cut]
+    core = [r for r in REQUIRED_RUNS + cuttable if r not in cut]
     ks = {r: k for r in core}
     for r in rows:
         if r not in ks:
@@ -1043,7 +1066,9 @@ def analyse(ids: list[str], levels: list, subjects: list, rows: dict[str, list[d
         verdicts[key] = {**pv, "labels": labels, "notes": notes, "wording": wording,
                          "strict_verdict": strict_d["verdicts"].get(key, {}).get("verdict")}
 
-    explo_pairs = [D(E1, N300), D(N300, B0), D(N3K, N1K), D(N3K, B0)] + \
+    # change 25: the H run against the random-problem run of its size, and against B0; descriptive only
+    h_pairs = [] if h_run is None else [D(h_run, H_BASELINE[h_run]), D(h_run, B0)]
+    explo_pairs = [D(E1, N300), D(N300, B0), D(N3K, N1K), D(N3K, B0)] + h_pairs + \
                   [c for b in BONUS_RUNS for c in (D(b, N1K), D(b, B0))]
     exploratory = {"contrasts": {c.name: summarize(sc, c, sample0=s0) for c in explo_pairs
                                  if all(sc.has(r) for r, _ in c.weights)},
@@ -1168,7 +1193,8 @@ def default_marker_fn(rows, marker, stop_only, k):
 
 
 def run(results_root: Path, data_root: Path, hashes: Path, *, k: int | None, subset: str | None,
-        teacher_path: Path | None, out_dir: Path | None, marker_fn=default_marker_fn) -> dict:
+        teacher_path: Path | None, out_dir: Path | None, marker_fn=default_marker_fn,
+        manifests: Path | None = None) -> dict:
     """Load everything, analyse and write `stats[-math250].json` and `.md` under `out_dir`."""
     results_root = Path(results_root)
     sp_path = C.single_pass_marker(results_root)
@@ -1182,7 +1208,14 @@ def run(results_root: Path, data_root: Path, hashes: Path, *, k: int | None, sub
     if subset != sp.get("subset", "all"):
         raise ValueError(f"--subset {subset} differs from the single pass's subset {sp.get('subset')}")
     cut = set(sp.get("cut", []))
-    errs = C.validate_single_pass([r for r in sp["runs"] if r in C.SINGLE_PASS_RUNS], cut, subset, k)
+    h_rule = C.h_rule_output(manifests)        # change 25: which H run exists, from manifests/hard_stats.json
+    if "h_rule" not in sp:
+        raise ValueError(f"{sp_path} has no h_rule: it was not written by this score.py (change 25)")
+    if sp["h_rule"] != h_rule or sp.get("h_stats_sha256") != C.h_stats_sha256(manifests):
+        raise ValueError(f"single_pass.json was declared with h_rule {sp['h_rule']!r} and {C.H_STATS_NAME} sha256 "
+                         f"{sp.get('h_stats_sha256')}, but the file now gives {h_rule!r} and "
+                         f"{C.h_stats_sha256(manifests)}: the H list changed after the single pass")
+    errs = C.validate_single_pass([r for r in sp["runs"] if C.h_slot(r) in C.SINGLE_PASS_RUNS], cut, subset, k, h_rule)
     if errs:
         raise ValueError("single_pass.json: " + "; ".join(errs))
 
@@ -1190,7 +1223,7 @@ def run(results_root: Path, data_root: Path, hashes: Path, *, k: int | None, sub
     sel = problems if subset == "all" else C.select(problems, C.math250_ids(problems))   # index order
     ids = [p.unique_id for p in sel]
     rows: dict[str, list[dict]] = {}
-    for r in REQUIRED_RUNS + CUTTABLE_RUNS:
+    for r in REQUIRED_RUNS + cuttable_runs(set(sp["runs"]) | cut, h_rule):
         if r in cut:
             continue
         rows[r] = load_score_rows(C.score_path(r, "math500", results_root), r, "math500")
@@ -1243,8 +1276,9 @@ def run(results_root: Path, data_root: Path, hashes: Path, *, k: int | None, sub
     res = analyse(ids, [p.level for p in sel], [p.subject for p in sel], rows, k, cut=cut, teacher=teacher,
                   marker_fn=marker_fn, anchor_rows=anchor_rows, anchor_ids=[p.unique_id for p in anchor_ids],
                   full500=full500, dev=dev, late_anchor_rows=late_rows,
-                  dropped_anchors=list(sp.get("dropped_anchors", [])))
+                  dropped_anchors=list(sp.get("dropped_anchors", [])), h_rule=h_rule)
     res["meta"] = {
+        "h_rule": h_rule, "h_stats_sha256": C.h_stats_sha256(manifests),
         "protocol": "docs/protocol-distillation.md §1.4, §6.1, §6.4, §7, §9.4",
         "dataset": "math500", "subset": subset, "n": len(ids), "k": k, "cut": sorted(cut),
         "run_ids": sorted(rows) + sorted(anchor_rows) + sorted(late_rows),
@@ -1455,13 +1489,15 @@ def main(argv=None) -> None:
     ap.add_argument("--results-root", type=Path, default=C.RESULTS)
     ap.add_argument("--data-root", type=Path, default=C.DATA)
     ap.add_argument("--hashes", type=Path, default=C.HASHES)
+    ap.add_argument("--manifests", type=Path, default=C.MANIFESTS,
+                    help="the folder with hard_stats.json, which says which H run exists (change 25)")
     ap.add_argument("--teacher", type=Path, default=None,
                     help="teacher_markers.json (default: <results-root>/summary/teacher_markers.json)")
     ap.add_argument("--out-dir", type=Path, default=None, help="default: <results-root>/summary")
     a = ap.parse_args(argv)
     try:
         res = run(a.results_root, a.data_root, a.hashes, k=a.k, subset=a.subset, teacher_path=a.teacher,
-                  out_dir=a.out_dir)
+                  out_dir=a.out_dir, manifests=a.manifests)
     except ValueError as e:
         sys.exit(str(e))
     for key in ("P2", "P1", "P4", "P5", "P3"):

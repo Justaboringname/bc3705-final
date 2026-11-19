@@ -2,11 +2,12 @@
 """Score raw generations: answer extraction, Math-Verify, markers, score rows (protocol §5.6, §5.10, §8, §11).
 
   python eval/score.py --dataset dev --run RUN_ID [--run ...] [--k K]                    # DEV: any time (§5.10)
+  python eval/score.py --dataset n3k --run B0-sel --k 2                                  # selection pass (change 25)
   python eval/score.py --dataset math500 --run B0m [--run Ref --run Ref@8k]             # early (§8, gate 1b)
   python eval/score.py --dataset math500 --single-pass --k K --runs <every scored core/control run> \\
                        [--cut <runs declared cut>] [--subset {all,math250}]               # the one blind pass (§8)
   python eval/score.py --dataset math500 --bonus-pass --run S1k-s0 [...]                 # after the single pass
-  python eval/score.py --health --dataset {dev,math500} --run RUN_ID                     # score-free, any time
+  python eval/score.py --health --dataset {dev,math500,n3k} --run RUN_ID                 # score-free, any time
   common flags: [--workers N] [--data-root data] [--hashes manifests/hashes.json] [--results-root results]
                 [--score-commit SHA40] [--repo-root .] [--local-files-only]
   single pass only: [--drop-anchor SESSION_ID ...]   an incomplete session anchor, left out and recorded
@@ -307,8 +308,9 @@ def check_raw_rows(rows: list[dict], run_id: str, dataset: str, problem_ids) -> 
             bad.append(f"group {r.get('group')!r}, expected {group!r}")
         if r.get("dataset") != dataset:
             bad.append(f"dataset {r.get('dataset')!r}")
-        if dataset == "math500" and not str(r.get("engine", "")).startswith(REAL_ENGINE_PREFIX):
-            bad.append(f"engine {r.get('engine')!r}: only the real engine generates on MATH-500 (guard iii, §5.10)")
+        if dataset in ("math500", C.SELECTION_DATASET) and not str(r.get("engine", "")).startswith(REAL_ENGINE_PREFIX):
+            bad.append(f"engine {r.get('engine')!r}: only the real engine generates on MATH-500 or runs the "
+                       f"selection pass (guard iii, §5.10, change 25)")
         if r.get("unique_id") not in problem_ids:
             bad.append(f"unknown unique_id {r.get('unique_id')!r}")
         key = (r.get("unique_id"), r.get("sample_idx"))
@@ -578,6 +580,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--data-root", type=Path, default=C.DATA)
     ap.add_argument("--hashes", type=Path, default=C.HASHES)
     ap.add_argument("--results-root", type=Path, default=C.RESULTS)
+    ap.add_argument("--manifests", type=Path, default=C.MANIFESTS,
+                    help="single pass only: the folder with hard_stats.json, which says which H run exists (change 25)")
     ap.add_argument("--score-commit", help="40-hex sha of the scoring code (default: git HEAD)")
     ap.add_argument("--repo-root", type=Path, default=C.ROOT,
                     help="the git checkout that holds the pre-registration commit (guard i, §8)")
@@ -592,8 +596,9 @@ def check_args(a: argparse.Namespace) -> str:
     """The scoring mode ("dev", "early", "single", "bonus" or "health"), after checking the flag combination."""
     if not a.runs and not a.single_pass:
         raise ValueError("name at least one --run")
-    if a.dataset == "dev" and (a.single_pass or a.bonus_pass):
-        raise ValueError("--single-pass and --bonus-pass are MATH-500 passes; DEV is scored any time (§5.10)")
+    if a.dataset in C.POOL_DATASETS and (a.single_pass or a.bonus_pass):
+        raise ValueError("--single-pass and --bonus-pass are MATH-500 passes; DEV and the selection pass on the N3k "
+                         "problems are scored any time (§5.10, change 25)")
     if a.cut and not a.single_pass:
         raise ValueError("--cut belongs to --single-pass")
     if a.drop_anchor and not a.single_pass:
@@ -606,9 +611,10 @@ def check_args(a: argparse.Namespace) -> str:
         run = C.get_run(r)
         if not run.supported:
             raise ValueError(f"{r} is not supported by this eval code")
+        C.check_pool_pairing(run, a.dataset)       # B0-sel on n3k only, in every mode including --health
     if a.health:
         return "health"
-    if a.dataset == "dev":
+    if a.dataset in C.POOL_DATASETS:          # training-pool data: DEV, or the N3k problems of the selection pass
         return "dev"
     return "single" if a.single_pass else "bonus" if a.bonus_pass else "early"
 
@@ -653,13 +659,15 @@ def score_main(a: argparse.Namespace, mode: str) -> int:
     runs, cut = list(dict.fromkeys(a.runs)), list(a.cut)
     k = a.k if (a.k is not None or mode == "dev") else 1
     anchors, rerun, dropped = [], [], []
+    h_rule = None
     if mode == "single":
         anchors = anchor_runs(root)
         rerun = [RERUN] if C.raw_paths(RERUN, "math500", root) else []
+        h_rule = C.h_rule_output(a.manifests)      # change 25: the H run this pass names is the one the rule gave
     # guard (ii), blind scoring (§8): refuse before reading any output
     C.check_score_allowed(a.dataset, runs + anchors + rerun, "early" if mode == "dev" else mode, cut,
                           single_pass_done=marker.exists(), subset=a.subset, k=k if mode == "single" else None,
-                          single_pass=sp)
+                          single_pass=sp, h_rule=h_rule)
     if a.drop_anchor:                              # completeness only: no output text is read
         dropped = dropped_anchor_runs(a, root, anchors, load_problems(a.dataset, a.data_root, a.hashes), k)
         anchors = [x for x in anchors if x not in dropped]
@@ -694,7 +702,8 @@ def score_main(a: argparse.Namespace, mode: str) -> int:
         if late:
             raise ValueError(f"the re-run has rows from sessions of the single pass {late}; it is not a bonus run")
     decl = {"runs": runs, "cut": cut, "anchors": anchors, "rerun": rerun, "dropped_anchors": dropped, "k": k,
-            "subset": a.subset, "prereg_commit": prereg}
+            "subset": a.subset, "prereg_commit": prereg, "h_rule": h_rule,
+            "h_stats_sha256": C.h_stats_sha256(a.manifests) if mode == "single" else None}
     if mode == "single":
         check_declaration(root, decl)
 

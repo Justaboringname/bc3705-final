@@ -3,6 +3,7 @@
 
   python eval/prompts.py hashes --dataset math500            # per-group prompt hashes + longest prompts (JSON)
   python eval/prompts.py hashes --dataset dev --write-hashes manifests/hashes.json
+  python eval/prompts.py hashes --dataset n3k --write-hashes manifests/hashes.json   # B0 only (change 25)
                                                              # also store them under eval_files["prompt_ids"]
   python eval/prompts.py show --dataset dev --group B0 --index 0 --sample 1
 
@@ -261,7 +262,10 @@ def main(argv=None) -> None:
     a = ap.parse_args(argv)
 
     if a.cmd == "hashes":
-        groups = a.groups or (["B0", "B0z", "Ref"] + (["B0m"] if C.b0m_prompts_path(a.dataset, a.data_root).exists() else []))
+        if a.dataset == C.SELECTION_DATASET:        # the selection pass uses the B0 prompt only (change 25)
+            groups = a.groups or ["B0"]
+        else:
+            groups = a.groups or (["B0", "B0z", "Ref"] + (["B0m"] if C.b0m_prompts_path(a.dataset, a.data_root).exists() else []))
         out = _summary(a.dataset, groups, a.data_root, a.hashes)
         print(json.dumps(out, indent=2, ensure_ascii=False))
         if a.write_hashes:

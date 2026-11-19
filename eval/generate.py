@@ -9,6 +9,9 @@
       --session-id k1120a --prereg-commit <40-hex> --eval-commit <40-hex>
   CUDA_VISIBLE_DEVICES=0 python eval/generate.py --run N1k-s0 --dataset math500 --gpu 0 --k 4 \
       --session-id k1120a --prereg-commit <40-hex> --eval-commit <40-hex> --adapter-dir /kaggle/input/n1k-s0
+  # the selection pass (change 25): the base model, B0 prompt, samples 0 and 1, on the 3,000 N3k problems:
+  CUDA_VISIBLE_DEVICES=0 python eval/generate.py --run B0-sel --dataset n3k --gpu 0 --k 2 \
+      --session-id k1120sel --eval-commit <40-hex>
   # §5.9 byte-identity share, after the single scoring pass:
   python eval/generate.py byte-identity [--results-root results]
   # §5.8 fp32 fallback: move the fp16 MATH-500 parts to results/raw/fp16/raw/ (kept, never deleted):
@@ -20,7 +23,9 @@ What one invocation does, in order:
 1. Guards, before anything is loaded (a failure stops the run; never a warning):
    - (i) MATH-500 needs --prereg-commit (§8), this checkout's dated predictions/*-distillation.md and, where it is a
      git checkout, a commit that holds that file and precedes the eval commit (C.check_prereg);
-   - (iii) only the vLLM backend may generate on MATH-500 (§5.10), checked again on the engine actually built;
+   - (iii) only the vLLM backend may generate on MATH-500 (§5.10) or run the selection pass (change 25), checked
+     again on the engine actually built;
+   - B0-sel runs on --dataset n3k only, with --k 2 and --subset all, and no other run is generated there;
    - Ref@8k, Q17-*, GSM8K-* and anchors / the re-run on DEV are refused; k must follow §5.7 (Ref, B0m: k = 1);
    - an anchor run id must be B0-anchor-<--session-id>; on MATH-500 every other run needs this session's
      anchor (§5.9) to be complete for this GPU part first;
@@ -89,8 +94,11 @@ def parse_subset(text: str) -> tuple[str, int | None]:
 
 def select_problems(run: C.Run, dataset: str, problems: list[C.Problem], subset: str) -> list[C.Problem]:
     """The problems of a run before the GPU split: all, the anchor-100 set (anchors, re-run), MATH-250 (§9.4
-    step 7, MATH-500 only) or the first N in file order (DEV only, INTERFACES.md 4.1)."""
+    step 7, MATH-500 only) or the first N in file order (DEV only, INTERFACES.md 4.1). The selection pass always
+    takes all 3,000 N3k problems (change 25)."""
     kind, n = parse_subset(subset)
+    if dataset == C.SELECTION_DATASET and kind != "all":
+        raise ValueError("the selection pass covers all 3,000 N3k problems (change 25); --subset must be all")
     if run.problems != "all" and kind != "all":
         raise ValueError(f"{run.run_id} always uses the anchor-100 set (§5.9); --subset must be all")
     chosen = C.problems_for_run(run, problems)
@@ -279,6 +287,10 @@ RESUME_FIELDS = ("group", "dataset", "model_sha", "adapter_sha256", "engine", "d
                  "temperature", "top_p", "top_k", "min_p")
 
 
+# the selection pass (change 25): one value each over all 6,000 rows; eval/select_hard.py checks the same fields
+SELECTION_ONE_VALUE_FIELDS = ("engine", "dtype", "gpu", "eval_commit")
+
+
 def settings(plan: Plan, engine: E.Engine) -> dict:
     """The per-run constant fields of a raw row."""
     return {"run_id": plan.run.run_id, "group": plan.group, "dataset": plan.dataset,
@@ -330,6 +342,11 @@ def check_existing(rows: list[dict], plan: Plan, base: dict) -> None:
         if key in seen:
             raise ValueError(f"part files of {plan.run.run_id} next to {plan.out_path}: duplicate row {key}")
         seen.add(key)
+        if plan.dataset == C.SELECTION_DATASET:      # §3.2 step 15 "Machine": every row of the pass, in every part
+            mixed = [f for f in SELECTION_ONE_VALUE_FIELDS if r.get(f) != base[f]]
+            if mixed:
+                raise ValueError(f"{plan.out_path}: row {key} differs in {mixed}; the whole selection pass runs on "
+                                 f"one kind of machine and one code commit (change 25)")
         if key not in want:
             continue
         if r.get("prompt_sha256") != prompts[key]:
@@ -736,7 +753,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--run", required=True, help="registry run id (eval/common.py REGISTRY) or B0-anchor-<session>")
     ap.add_argument("--dataset", required=True, choices=C.DATASETS)
     ap.add_argument("--gpu", required=True, type=int, help="process index: problems with index %% n-gpus == gpu")
-    ap.add_argument("--k", required=True, type=int, help="the §5.7 k (docs/decisions.md); 1 for B0m and Ref")
+    ap.add_argument("--k", required=True, type=int,
+                    help="the §5.7 k (docs/decisions.md); 1 for B0m and Ref; 2 for B0-sel (change 25)")
     ap.add_argument("--session-id", required=True, help="Kaggle session id, [A-Za-z0-9_-]{1,64}")
     ap.add_argument("--n-gpus", type=int, default=2)
     ap.add_argument("--prereg-commit", help="40-hex pre-registration commit; required on MATH-500 (§8)")
@@ -895,8 +913,9 @@ def main(argv=None, *, extract_runner=run_extract_tests, engine_factory=None, ba
             engine = E.make_engine(a.backend, cfg, dataset=a.dataset, tokenizer=tok, cuda_visible_devices=cuda)
         else:
             engine = engine_factory(cfg)
-        if plan.dataset == "math500" and not engine.is_real:      # guard (iii) on the engine that actually runs
-            raise ValueError(f"engine {engine.name!r} is not the real engine and refuses MATH-500 (§5.10)")
+        if plan.dataset in ("math500", C.SELECTION_DATASET) and not engine.is_real:   # guard (iii), on the engine that runs
+            raise ValueError(f"engine {engine.name!r} is not the real engine and refuses MATH-500 and the "
+                             f"selection pass (§5.10, change 25)")
         if "rerun" in plan.notes:
             rerun_engine_check(plan.notes["rerun"], engine.name)
         checks["1_tokenizer"] = check_engine_tokenizer(plan.group, engine.get_tokenizer(), probes["dev_problem"],

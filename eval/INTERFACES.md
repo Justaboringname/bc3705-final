@@ -33,7 +33,7 @@ Never edit another owner's file. If you need something from `common.py` or `prom
 | `extracted_answer`, `gold_answer`, `parse_status`, `correct`, `correct_strict`, `boxed`, `score_commit` | `eval/extract.py` (extraction, parse status), `eval/score.py` (verify) | `eval/score.py` |
 | `think_closed`, `n_reasoning_tokens`, `n_reflection`, `n_retok_tokens`, `rep4` | `eval/markers.py::marker_fields` | `eval/score.py`, which calls `markers.marker_fields` once per row |
 
-`generate.py` never computes a marker or a score. `markers.py` never reads raw files or writes score files. `score.py` never re-implements a marker. `analysis/stats.py` reads only `results/scores/` and `results/summary/teacher_markers.json` (§11 step 4).
+`generate.py` never computes a marker or a score. `markers.py` never reads raw files or writes score files. `score.py` never re-implements a marker. `analysis/stats.py` reads only `results/scores/`, `results/summary/teacher_markers.json` and `manifests/hard_stats.json` (§11 step 4; section 15).
 
 ## 2. Conventions
 
@@ -73,6 +73,11 @@ All paths are relative to the repo root. Each CLI takes `--data-root` (default `
 | `data/eval/b0m_prompts_dev.jsonl` | optional DEV rendering, for harness debugging of B0m | `render_b0m.py --dataset dev` |
 | `results/raw/<run_id>.part-<gpu>.jsonl` | MATH-500 raw rows, gitignored (§5.11) | `generate.py` |
 | `results/raw/dev/<run_id>.part-<gpu>.jsonl` | DEV raw rows, gitignored | `generate.py` |
+| `results/raw/n3k/B0-sel.part-<gpu>.jsonl` | raw rows of the selection pass (change 25), gitignored | `generate.py` |
+| `results/raw/scores-n3k/B0-sel.jsonl` | its score rows, gitignored for the same reason as DEV's | `score.py` |
+| `data/train/N3k.jsonl` | the 3,000 N3k problems, sha256 in `hashes.json` `files`; the dataset `"n3k"` | prep (read-only) |
+| `manifests/hard_select.jsonl`, `manifests/hard_stats.json` | the H1k list and its numbers (section 15), committed | `select_hard.py select --write` |
+| `data/train/H1k.jsonl` (or `H300.jsonl`) | the H training file, gitignored; sha256 in `hard_stats.json` | `select_hard.py` |
 | `results/scores/<run_id>.jsonl` | MATH-500 score rows, committed (§11) | `score.py` |
 | `results/raw/scores-dev/<run_id>.jsonl` | DEV score rows, gitignored: `gold_answer` is DEV dataset text (§3.6; changed 2026-11-18 after review) | `score.py` |
 | `results/scores/single_pass.json` | marker that the single MATH-500 pass ran (section 7.3) | `score.py` |
@@ -92,21 +97,21 @@ Path helpers in `common.py`:
 
 ### 4.1 Datasets
 
-Two datasets, `"dev"` and `"math500"`; GSM8K (bonus) is not supported yet. Load them with `C.load_problems(dataset, data_root=C.DATA, hashes_path=C.HASHES, check_sha=True) -> list[C.Problem]`, which checks the file's sha256 first.
+Three datasets: `"dev"`, `"math500"`, and `"n3k"` (the 3,000 N3k problems, used only by the selection pass of change 25; section 15). `C.POOL_DATASETS = ("dev", "n3k")` are the two cut from the training pool: same `Problem` shape, gold from `expected_answer`, scored any time. GSM8K (bonus) is not supported yet. Load them with `C.load_problems(dataset, data_root=C.DATA, hashes_path=C.HASHES, check_sha=True) -> list[C.Problem]`, which checks the file's sha256 first.
 
 ```python
 @dataclass(frozen=True)
 class Problem:
-    dataset: str            # "dev" | "math500"
+    dataset: str            # "dev" | "math500" | "n3k"
     index: int              # 0-based position in the file; the GPU split is by index parity (§5.3)
-    unique_id: str          # MATH-500 unique_id (e.g. "test/precalculus/807.json"); DEV: the row's uuid
+    unique_id: str          # MATH-500 unique_id (e.g. "test/precalculus/807.json"); DEV and N3k: the row's uuid
     problem: str
-    answer: str             # MATH-500 `answer`; DEV `expected_answer`, unchanged
+    answer: str             # MATH-500 `answer`; DEV and N3k `expected_answer`, unchanged
     gold: str               # the g handed to Math-Verify: parse(g) (§5.6 step 3)
-    level: int | None       # 1-5 on MATH-500, None on DEV
-    subject: str | None     # None on DEV
-    reasoning_content: str | None = None   # DEV only: the teacher's chosen solution
-    content: str | None = None             # DEV only
+    level: int | None       # 1-5 on MATH-500, None on DEV and N3k
+    subject: str | None     # None on DEV and N3k
+    reasoning_content: str | None = None   # DEV and N3k: the teacher's chosen solution
+    content: str | None = None             # DEV and N3k
 ```
 
 `C.gold_answer(dataset, answer)` builds the gold string:
@@ -206,6 +211,8 @@ Each `prompt` is `task.fewshot_context(doc, num_fewshot=4)`, with `doc` built fr
 | `N100-s0`, `N300-s0`, `N1k-s0`, `C1k-s0` | student | core, never cut | core k | single | all | `configs/runs/<id>.yaml` |
 | `N100-s1` | student | control, never cut | core k | single | all | `configs/runs/N100-s1.yaml` |
 | `N100-d1`, `N300-s1`, `E1-s0`, `N3k-s0` | student | control | core k | single | all | `configs/runs/<id>.yaml` |
+| `H1k-s0`, `H300-s0` | student | control; **one run under two names** (change 25, section 15) | core k | single | all | `configs/runs/<id>.yaml` |
+| `B0-sel` | B0 | selection (change 25); **dataset `n3k` only** | samples 0 and 1, always (`--k 2`) | never on MATH-500 (`score_pass = "pool"`) | all 3,000 N3k problems | – |
 | `Ref` | Ref | reference | 1 | early | all | – |
 | `Ref@8k` | Ref | reference, **derived by score.py, never generated** | 1 | early | all | – |
 | `S1k-s0` | student | bonus | 1 (more only if budget allows) | bonus | all | `configs/runs/S1k-s0.yaml` |
@@ -220,8 +227,10 @@ Helpers:
 - `C.exemplar_set(group, j)` gives `j % 4` for B0 and `None` otherwise.
 - `C.problems_for_run(run, problems)` gives all problems, or the anchor-100 set.
 - `C.anchor_run_id(session_id)`: session ids match `[A-Za-z0-9_-]{1,64}`.
-- `C.SINGLE_PASS_RUNS` = the 11 core and control runs the single pass must account for.
-- `C.CUT_ORDER = ("N100-d1", "N300-s1", "N3k-s0", "E1-s0")` (§9.4; all bonus runs are cut first).
+- `C.SINGLE_PASS_RUNS` = the 12 core and control runs the single pass must account for. The H run appears once, as `H1k-s0`.
+- `C.CUT_ORDER = ("N100-d1", "N300-s1", "N3k-s0", "H1k-s0", "E1-s0")` (§9.4; all bonus runs are cut first).
+- `C.H_RUNS = ("H1k-s0", "H300-s0")`, `C.H_SLOT = "H1k-s0"`, `C.h_slot(run_id)`: a single-pass declaration lists exactly one of the two, scored or cut, and `validate_single_pass` treats either as `H1k-s0`.
+- `C.h_run_for(W)` is the size rule. `C.h_rule_output(manifests)` reads `manifests/hard_stats.json` and returns `"H1k-s0"`, `"H300-s0"`, `C.H_NO_RUN` (W < 300) or `C.H_UNDECIDED` (no file); it refuses a file whose `run_id` disagrees with its own W. `C.h_exists(h_rule)` is False for the last two; `C.h_stats_sha256(manifests)` is the file's sha256 or `None`. `C.validate_single_pass(runs, cut, subset, k, h_rule)` and `C.check_score_allowed(..., h_rule=...)` take it; `h_rule=None` checks the names only.
 
 The core k is chosen once by the §5.7 rule and recorded in `docs/decisions.md`; it is never a constant in code. Every CLI takes `--k`.
 
@@ -243,7 +252,7 @@ One row per problem × run × sample (§11). The authoritative field list is `C.
 |---|---|---|
 | `run_id` | str | registry id |
 | `group` (ext) | str | `C.get_run(run_id).group` |
-| `dataset` (ext) | str | `dev` / `math500` |
+| `dataset` (ext) | str | `dev` / `math500` / `n3k` |
 | `unique_id`, `level`, `subject` | str, int\|null, str\|null | from `Problem` |
 | `sample_idx`, `sample_seed` | int, int | j and j |
 | `exemplar_set` | int\|null | 0–3 for B0 (E0–E3), null otherwise |
@@ -272,7 +281,7 @@ Raw rows never contain a score, a gold answer or a marker.
 ## 6. `generate.py` (generate builder)
 
 ```
-python eval/generate.py --run RUN_ID --dataset {dev,math500} --gpu {0,1} --k K --session-id ID
+python eval/generate.py --run RUN_ID --dataset {dev,math500,n3k} --gpu {0,1} --k K --session-id ID
                         [--n-gpus 2] [--prereg-commit SHA40] [--eval-commit SHA40] [--adapter-dir DIR]
                         [--backend {vllm,fake}] [--subset {all,math250,first:N}] [--shard-size 50]
                         [--data-root data] [--hashes manifests/hashes.json] [--results-root results]
@@ -280,9 +289,9 @@ python eval/generate.py --run RUN_ID --dataset {dev,math500} --gpu {0,1} --k K -
 
 **Guards** (all from `common.py`; a failure stops the run before the engine loads):
 - (i) `C.require_prereg_commit(dataset, value)`. MATH-500 needs a 40-hex `--prereg-commit`, and it goes into every row.
-- (iii) `C.check_backend(backend, dataset)`. Every backend except `vllm` refuses MATH-500.
-- `C.check_generate_allowed(run, dataset)` refuses `Ref@8k`, Q17 runs, and anchors or the re-run on DEV.
-- `--subset math250` is only for §9.4 step 7. `first:N` is for DEV only.
+- (iii) `C.check_backend(backend, dataset)`. Every backend except `vllm` refuses MATH-500, and also `n3k`: the selection pass decides a training set.
+- `C.check_generate_allowed(run, dataset)` refuses `Ref@8k`, Q17 runs, and anchors or the re-run on DEV. It also refuses `B0-sel` anywhere but `n3k`, and every other run on `n3k`.
+- `--subset math250` is only for §9.4 step 7. `first:N` is for DEV only. On `n3k` the subset is always `all`.
 
 **Startup** (§5.12, logged to `results/sessions/<session_id>.json`):
 1. `C.check_base_tokenizer(llm.get_tokenizer(), dev_problem=<DEV row 0 problem>)`. For Ref, use `C.check_ref_tokenizer`.
@@ -346,24 +355,26 @@ python eval/generate.py --run RUN_ID --dataset {dev,math500} --gpu {0,1} --k K -
 
 ```
 python eval/score.py --dataset dev --run RUN_ID [--run ...] [--k K]                    # DEV: any time
+python eval/score.py --dataset n3k --run B0-sel --k 2                                  # selection pass: any time
 python eval/score.py --dataset math500 --run B0m [--run Ref --run Ref@8k]             # early, §8 / gate 1b
 python eval/score.py --dataset math500 --single-pass --k K --runs <every scored core/control run> \
                      [--cut <runs declared cut>] [--subset {all,math250}]               # the one blind pass
 python eval/score.py --dataset math500 --bonus-pass --run S1k-s0 [...]                 # after the single pass
-python eval/score.py --health --dataset {dev,math500} --run RUN_ID                     # score-free, any time
-common flags: [--workers N] [--data-root] [--hashes] [--results-root]
+python eval/score.py --health --dataset {dev,math500,n3k} --run RUN_ID                 # score-free, any time
+common flags: [--workers N] [--data-root] [--hashes] [--results-root] [--manifests]
 ```
 
 - Permission: call `C.check_score_allowed(dataset, run_ids, mode, cut, single_pass_done=C.single_pass_marker(root).exists())`, with mode `early` | `single` | `bonus`.
   - On MATH-500, `early` admits only B0m, Ref and Ref@8k.
-  - `single` needs `runs ∪ cut == C.SINGLE_PASS_RUNS`. Never-cut runs and B0z cannot be cut, and the cuts must follow `C.CUT_ORDER`. It is refused if the marker exists ("scored once"; a re-score after a grader bug needs a logged deviation and a new flag, out of scope now).
+  - On `dev` and `n3k` everything is allowed except a wrong pairing: `B0-sel` is scored on `n3k` only, and nothing else is (`C.check_pool_pairing`).
+  - `single` needs `runs ∪ cut == C.SINGLE_PASS_RUNS`, with the H place filled as `h_rule = C.h_rule_output(--manifests)` says (section 15): `H1k-s0` or `H300-s0` by the rule's own output, and no H run at all, scored or cut, for `C.H_NO_RUN` and `C.H_UNDECIDED`. `single_pass.json` records `h_rule` and the sha256 of `hard_stats.json`; `stats.py` refuses a marker without `h_rule` and a file that changed since. Never-cut runs and B0z cannot be cut, and the cuts must follow `C.CUT_ORDER`. It is refused if the marker exists ("scored once"; a re-score after a grader bug needs a logged deviation and a new flag, out of scope now).
   - `bonus` needs the marker.
 - The single pass also scores, without listing them, every `B0-anchor-*` run and `N1k-s0-rerun` found under `results/raw/`.
 - Completeness: before scoring anything, `C.check_complete(rows, ids, samples) == []` for every run in the pass.
   - ids: all 500, or `C.math250_ids` under `--subset math250`, or anchor-100 for anchors and the re-run.
   - samples: `range(K)` for core-k runs, `[0]` for B0m, Ref, anchors and the re-run.
   - If any run fails, nothing is scored and nothing is written.
-- At the end it writes `results/scores/single_pass.json`: `{"runs", "cut", "anchors", "k", "subset", "score_commit", "timestamp"}`.
+- At the end it writes `results/scores/single_pass.json`: `{"runs", "cut", "anchors", "rerun", "dropped_anchors", "k", "subset", "prereg_commit", "h_rule", "h_stats_sha256", "prereg", "sessions", "score_commit", "timestamp"}`.
 - Rows beyond the k in use (k lowered after generation, §5.7) are scored and kept. Analyses use `sample_idx < k`.
 
 ### 7.4 Health mode (§8, §9.3 gate 1b)
@@ -480,7 +491,9 @@ python eval/markers.py teacher [--train data/train/N1k.jsonl] [--dev data/dev/DE
 }
 ```
 
-- Written by `python eval/prompts.py hashes --dataset {dev,math500} --write-hashes manifests/hashes.json`. Without the flag it only prints.
+- Written by `python eval/prompts.py hashes --dataset {dev,math500,n3k} --write-hashes manifests/hashes.json`. Without the flag it only prints.
+- `prompt_ids.n3k` holds `B0/E0` … `B0/E3` only (committed 2026-11-18; the selection pass uses E0 and E1). Longest B0 prompt on the N3k problems: 1,823 tokens.
+- `select_hard.py select --write-hashes` adds `"data/train/H1k.jsonl": {"sha256", "rows", "source", "selection"}` (or `H300.jsonl`).
 - The Ref hashes need jinja2. Compute them in an env that has it, and commit before the first MATH-500 generation (§8 item 4).
 - Values computed on 2026-11-18 (transformers 5.23.0) for B0/B0z/Ref are in the foundation report. They are not written anywhere yet.
 
@@ -494,6 +507,8 @@ python eval/markers.py teacher [--train data/train/N1k.jsonl] [--dev data/dev/DE
 The foundation implemented the most literal reading of each point below and left the protocol unchanged. The numbers are referred to above.
 
 **Agreement.** Emily agreed to all 26 readings below, and to those in section 14, on 2026-11-18. They count as agreed once Yihan confirms them, together with the protocol, in the pre-registration commit (protocol §8).
+
+**Not covered by that agreement yet.** Readings 27–29 below and readings 30–46 in section 15 (protocol change 25) were added on Yihan's side after Emily read this list. They still need her agreement.
 
 1. **The §3.2 step 3 EOS assertion fails on the Ref tokenizer.** Qwen3-4B's EOS is `<|im_end|>` 151645, so the assertion as written fails on it. Ref gets `check_ref_tokenizer` instead (think ids, EOS 151645, ChatML ids).
 2. **No dataset field in §11.** DEV and MATH-500 generations of the same run would share `results/raw/<run_id>.part-<gpu>.jsonl`. Added the `dataset` field, and DEV files live under `results/raw/dev/` and `results/scores/dev/`.
@@ -539,3 +554,42 @@ Emily agreed to these readings on 2026-11-18 (see the agreement note in section 
 - **Anchors:** an incomplete anchor may be left out with `score.py --single-pass --drop-anchor <sid>` (recorded as `dropped_anchors`); anchors and a re-run of sessions after the single pass may be scored in the bonus pass and are reported apart from the drift label.
 - **fp32 fallback (§5.8):** `generate.py archive-fp16` moves fp16 MATH-500 parts to `results/raw/fp16/raw/`.
 - **§11 schema departures (finding, left as a protocol question):** nullable fields (`level`/`subject` on DEV, `adapter_path`/`adapter_sha256` for non-students, `n_reasoning_tokens` without `</think>`, `extracted_answer` for no_box/unbalanced, `rep4` when L < 4) and the raw/score split (raw rows hold the generate fields only; score rows hold the rest, without the text).
+
+## 15. Selection pass and H1k (change 25, protocol §3.2 step 15)
+
+```
+python eval/select_hard.py select [--write] [--overwrite] [--write-hashes manifests/hashes.json]
+python eval/select_hard.py build
+common flags: [--data-root] [--manifests] [--hashes]; select also takes [--results-root]
+```
+
+- `select` reads `results/raw/scores-n3k/B0-sel.jsonl`, `manifests/train_order.jsonl` and `data/train/N3k.jsonl`. Without `--write` it prints W and the size and writes nothing.
+- `H.check_score_rows(rows, uuids)` must return `[]`: every row validates as a score row of `B0-sel` on `n3k`, from the real engine, the pinned base model, no adapter, the §5.3–5.4 values, and the rows are exactly samples 0 and 1 of each of the 3,000 problems. `engine`, `dtype`, `gpu` and `eval_commit` each have one value over the whole pass ("one kind of machine", one code commit), and `max_model_len` is 12,288. Given the N3k golds and `prompt_ids.n3k`, it also checks every `gold_answer` and recomputes the `B0/E0` and `B0/E1` group hashes from the rows' `prompt_sha256` (no tokenizer needed).
+- `H.check_gold_parse(report, score_file)`: `score.py`'s report describes this score file and lists no unparsable gold. `H.check_eval_commits(commits, repo_root)`: the pass's commit is in this repository and holds `eval/select_hard.py`. `H.stale_other_size(args, run_id)`: nothing of the other H size is left in `data/train/` or in `eval_files` of `--hashes` / `--write-hashes`.
+- `H.check_manifest(rows, stats)` must return `[]` before `build` writes anything: `failed` and `selected` follow from `b0_correct`, and `hard_stats.json` states the same W, size and run id.
+- `H.apply_rule(order, score_rows) -> (manifest_rows, counts)`; `H.choose_size(W) -> (size, run_id)`; `H.make_stats(rows, counts)`.
+- `manifests/hard_select.jsonl`, one row per rank, keys in this order: `rank`, `problem_id`, `uuid`, `source`, `n_tokens`, `b0_correct` ([c0, c1]), `b0_parse_status`, `b0_finish_reason`, `failed`, `selected`.
+- `manifests/hard_stats.json`: `rule`, `n_problems`, `n_failed` (W), `n_failed_once`, `b0_accuracy`, `size`, `run_id`, `baseline`, `selected`, `baseline_set`, `all_n3k`, `all_failed`, `inputs` (three sha256s), `provenance`, `select_commit`, `written`, and, when there is a run, `train_file` and `train_file_sha256`.
+- `build` needs no score rows. It rebuilds the training file from `hard_select.jsonl` in memory, refuses a sha256 that differs from `hard_stats.json` or from the file's `eval_files` entry before writing anything, and prints the values for the run config.
+- `generate.py` refuses to resume a selection pass whose existing rows (any part file) differ in `engine`, `dtype`, `gpu` or `eval_commit` (`G.SELECTION_ONE_VALUE_FIELDS`).
+- `analysis/stats.py` reports `D(H1k-s0, N1k-s0)` and `D(H1k-s0, B0)` (or `D(H300-s0, N300-s0)` and `D(H300-s0, B0)`) under `exploratory.contrasts`. The H run is in no verdict.
+
+Readings the code takes where the protocol leaves a choice open:
+
+30. **"Failed"** uses the primary `correct`. B0's region is the whole output, so the strict variant is the same.
+31. **Exactly two samples.** `B0-sel` takes `--k 2` and nothing else, and `select` refuses a score file with a third sample or a missing one. The protocol says "twice"; it does not say what to do with extra samples.
+32. **Guard (iii) covers the selection pass.** A debug backend refuses `--dataset n3k`, and `score.py` and `select_hard.py` refuse rows whose `engine` is not `vllm==…`. The protocol says "on vLLM only".
+33. **No anchor, no pre-registration commit.** The selection pass uses no MATH-500 problem, so `generate.py` asks for neither.
+34. **The H run fills one place in the single pass.** The declaration lists `H1k-s0` or `H300-s0`, scored or cut, and the cut order names that place `H1k-s0`, after `N3k-s0` and before `E1-s0` (§9.4 step 4).
+35. **The single pass names the H run the rule gave.** `score.py --single-pass` and `stats.py` read `manifests/hard_stats.json`. With W < 300, or with no file at all (the selection pass never finished, so the rule was never applied), there is no H run: none may be listed, scored or cut, and the place drops out of the required runs and of the cut order, so N3k and the other runs are unaffected (§9.4 step 4). A cut of the H run is declared only when the list exists. The single pass records the file's sha256 and the statistics refuse a file that changed afterwards. The protocol says only that the list is a rule output; tying the declaration to the file is our reading.
+36. **The list is made once.** `select --write` refuses to replace an existing `hard_select.jsonl`; `--overwrite` is for a logged deviation.
+37. **Per-problem scores are committed.** `hard_select.jsonl` holds the two B0-sel scores of each N3k problem with ids and flags, and no dataset text (§3.6).
+38. **No a′ or m′ for the H run.** §6.4 puts it in the per-run tables only; `stats.py` adds the two contrasts and nothing else.
+39. **Capped samples.** The rule reads `correct` only. A sample cut at the token cap is scored on its last `\boxed{}` like any other (§5.6), so a capped sample with the right answer does not make its problem "failed".
+40. **"One kind of machine"** is checked as one value each of `engine`, `dtype`, `gpu` and `eval_commit` over all 6,000 rows, at resume time in `generate.py` and again in `select`. Two Kaggle T4s report the same GPU name. A `--n-gpus 1` process on a two-T4 box records a joined name, so one pass uses one process layout. A pass resumed after any new commit, even a documentation-only one, is refused; redo it or log a deviation.
+41. **A list of the other size is never left behind.** `select --write` stops if the other H training file, or its `eval_files` entry, exists from an earlier list.
+42. **`B0-sel` is tied to `n3k` for scoring too**, not only for generation: `score.py` refuses any other run on `n3k`, and `B0-sel` on DEV.
+43. **"The rule is fixed before the selection pass runs"** is checked as: the pass's single `eval_commit` is a commit of this repository that already holds `eval/select_hard.py`. `select` therefore runs in the git checkout (`--repo-root`).
+44. **Prompt and gold provenance.** `select` recomputes the two B0 group hashes from the rows' own `prompt_sha256` and compares them with `prompt_ids.n3k`, and compares every `gold_answer` with the N3k file. It trusts the rows' `prompt_sha256`, which `generate.py` wrote.
+45. **Unparsable golds stop the selection.** A gold that Math-Verify cannot parse would make its problem "failed" whatever the model wrote. N3k passed the answer filter (§3.2 step 6), so we expect none; `select` refuses the pass if `score.py`'s report lists one.
+46. **`--health` follows the same pairing** as scoring: `B0-sel` on `n3k` only.
