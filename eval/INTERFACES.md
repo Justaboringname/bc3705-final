@@ -493,6 +493,8 @@ python eval/markers.py teacher [--train data/train/N1k.jsonl] [--dev data/dev/DE
 
 The foundation implemented the most literal reading of each point below and left the protocol unchanged. The numbers are referred to above.
 
+**Agreement.** Emily agreed to all 26 readings below, and to those in section 14, on 2026-11-18. They count as agreed once Yihan confirms them, together with the protocol, in the pre-registration commit (protocol §8).
+
 1. **The §3.2 step 3 EOS assertion fails on the Ref tokenizer.** Qwen3-4B's EOS is `<|im_end|>` 151645, so the assertion as written fails on it. Ref gets `check_ref_tokenizer` instead (think ids, EOS 151645, ChatML ids).
 2. **No dataset field in §11.** DEV and MATH-500 generations of the same run would share `results/raw/<run_id>.part-<gpu>.jsonl`. Added the `dataset` field, and DEV files live under `results/raw/dev/` and `results/scores/dev/`.
 3. **Fields not in §11:** `group`, `dataset`, `n_prompt_tokens`, `stop_reason`, `part`, `min_p`, `prereg_commit` (guard i), `boxed` (boxed rate), `n_retok_tokens` (reflection rate denominator), `score_commit`.
@@ -523,6 +525,8 @@ The foundation implemented the most literal reading of each point below and left
 ## 14. Review fixes (2026-11-18)
 
 Three reviewers' findings were fixed in `eval/` and `analysis/`; the points below are readings the code now takes, listed as protocol questions in the fix report.
+
+Emily agreed to these readings on 2026-11-18 (see the agreement note in section 13).
 
 - **Guard (i)** is `C.require_prereg_commit` (syntax) plus `C.check_prereg`: a dated `predictions/<YYYY-MM-DD>-distillation.md` in the checkout, and with git the commit exists, lists that file and is an ancestor of every eval commit. `score.py` requires one `prereg_commit` on every MATH-500 row and runs the git checks (`--repo-root`); `single_pass.json` records `prereg_commit`, `prereg` (predictions sha256) and `sessions`; `stats.py` checks every row against it. A later commit that also contains the predictions file cannot be told apart (no recorded pre-registration sha).
 - **Adapters (§5.12 item 7):** the safetensors sha256 as before, plus `adapter_config.json` values (r, lora_alpha, target_modules, base model, no rsLoRA / patterns / DoRA / bias / modules_to_save), an optional `adapter.config_sha256` (`epoch_config_sha256`) in the run config, and the directory manifest in the session record. `generate.py adapter-block` prints the block.
