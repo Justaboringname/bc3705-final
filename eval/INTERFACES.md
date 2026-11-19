@@ -521,6 +521,9 @@ The foundation implemented the most literal reading of each point below and left
 24. **MATH-500 gold wrapping.** The gold is always `"$" + answer + "$"`, including the three answers that contain `\$`.
 25. **Ref@8k as a run.** Ref@8k is scored early with Ref. It is a scoring variant, not a generation.
 26. **Session anchors versus guard (i).** §5.9 says "in every Kaggle eval session", but sessions before the pre-registration commit, and DEV-only sessions, may not generate on MATH-500 (§8, guard i). Anchors are generated only in sessions that generate on MATH-500.
+27. **P1 replicate with D exactly 0.** §7.6 downgrades P1 on "the opposite sign"; the §7.8 row needs the replicate to "also have D < 0". A replicate D of exactly 0 counts as a disagreement, so P1 is inconclusive (`decide_p1`).
+28. **Marker drop under the B0z anchor.** §7.10 computes every P3 quantity "with B0z in place of B0". The §6.4 drop rule is therefore applied again against m(B0z) for the anchor check (`p3_for_anchor`). Both markers dropped under B0 gives "not tested". Any other difference between the two anchors' verdicts, including both markers dropped under B0z only, gives "anchor-dependent" (`combine_p3`).
+29. **"Significance" in the anchor wording check.** §7.10 says D(N100, ·) and D(N1k, ·) are compared between B0 and B0z "in sign or significance". Significance is the unadjusted sign-flip p < 0.05 on both sides, so like is compared with like (`anchor_wording`). The alternative, Holm with the B0z p in place of the B0 p, is not used.
 
 ## 14. Review fixes (2026-11-18)
 
