@@ -506,7 +506,7 @@ python eval/markers.py teacher [--train data/train/N1k.jsonl] [--dev data/dev/DE
 
 The foundation implemented the most literal reading of each point below and left the protocol unchanged. The numbers are referred to above.
 
-**Agreement.** Emily agreed to all 26 readings below, and to those in section 14, on 2026-11-18. They count as agreed once Yihan confirms them, together with the protocol, in the pre-registration commit (protocol §8).
+**Agreement.** Emily agreed to readings 1–26 below and to those in section 14 on 2026-11-18, and to readings 27–29 on 2026-11-19. They count as agreed once Yihan confirms them, together with the protocol, in the pre-registration commit (protocol §8).
 
 **Not covered by that agreement yet.** Readings 27–29 below and readings 30–46 in section 15 (protocol change 25) were added on Yihan's side after Emily read this list. They still need her agreement.
 
@@ -574,7 +574,7 @@ common flags: [--data-root] [--manifests] [--hashes]; select also takes [--resul
 - `generate.py` refuses to resume a selection pass whose existing rows (any part file) differ in `engine`, `dtype`, `gpu` or `eval_commit` (`G.SELECTION_ONE_VALUE_FIELDS`).
 - `analysis/stats.py` reports `D(H1k-s0, N1k-s0)` and `D(H1k-s0, B0)` (or `D(H300-s0, N300-s0)` and `D(H300-s0, B0)`) under `exploratory.contrasts`. The H run is in no verdict.
 
-Readings the code takes where the protocol leaves a choice open:
+Readings the code takes where the protocol leaves a choice open (Emily agreed to 30–46 on 2026-11-19):
 
 30. **"Failed"** uses the primary `correct`. B0's region is the whole output, so the strict variant is the same.
 31. **Exactly two samples.** `B0-sel` takes `--k 2` and nothing else, and `select` refuses a score file with a third sample or a missing one. The protocol says "twice"; it does not say what to do with extra samples.

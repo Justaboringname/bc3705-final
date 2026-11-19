@@ -1,6 +1,6 @@
 # Experiment protocol: distilling DeepSeek-V4-Pro math reasoning into Qwen3-4B-Base
 
-_Draft protocol v1.1, 2026-11-05. This is v1 revised after an internal review (statistics, feasibility and accuracy). Emily agreed to it, including every item in "Changes from proposal v2", on 2026-11-18. Items 23 (N3k becomes a control run, after the course feedback) and 24 (one paraphrase-audit rater is an AI model) were added later the same day, and Emily agreed to both on 2026-11-18. Item 25 (H1k, a control run on the problems the base model fails) follows Emily's proposal of 2026-11-18; the wording here was written on Yihan's side and waits for Emily's agreement. It becomes the agreed protocol once Yihan confirms it in the pre-registration commit (§8)._
+_Draft protocol v1.1, 2026-11-05. This is v1 revised after an internal review (statistics, feasibility and accuracy). Emily agreed to it, including every item in "Changes from proposal v2", on 2026-11-18. Items 23 (N3k becomes a control run, after the course feedback) and 24 (one paraphrase-audit rater is an AI model) were added later the same day, and Emily agreed to both on 2026-11-18. Item 25 (H1k, a control run on the problems the base model fails) follows Emily's proposal of 2026-11-18; the wording here was written on Yihan's side, and Emily agreed to it on 2026-11-19. It becomes the agreed protocol once Yihan confirms it in the pre-registration commit (§8)._
 
 Last updated: 2026-11-18
 
