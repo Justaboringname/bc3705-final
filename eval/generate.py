@@ -587,7 +587,9 @@ def environment_info(freeze: bool = True) -> dict:
     env = {"python": platform.python_version(), "platform": platform.platform(),
            "nvidia_smi": nvidia_smi(), "CUDA_VISIBLE_DEVICES": os.environ.get("CUDA_VISIBLE_DEVICES"),
            "kaggle_env": {k: v for k, v in sorted(os.environ.items())
-                          if k.startswith("KAGGLE_") and not _SECRETISH.search(k)}}
+                          if k.startswith("KAGGLE_") and not _SECRETISH.search(k)},
+           "vllm_env": {k: v for k, v in sorted(os.environ.items())
+                        if k.startswith("VLLM_") and not _SECRETISH.search(k)}}
     if freeze:
         env["pip_freeze_sha256"] = pip_freeze()[1]
     return env
@@ -767,6 +769,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--enforce-eager", action="store_true", help="Ref retry 1 (§5.3 Engine memory)")
     ap.add_argument("--tensor-parallel-size", type=int, default=1, help="Ref retry 2 / §5.8 fallback; needs --n-gpus 1")
     ap.add_argument("--pipeline-parallel-size", type=int, default=1, help="§5.8 fallback; needs --n-gpus 1")
+    ap.add_argument("--gpu-memory-utilization", type=float, default=None,
+                    help="non-Ref groups only; default: vLLM's 0.92. For the lab 3060 (INTERFACES reading 47)")
     ap.add_argument("--debug-skip-checklist", action="store_true",
                     help="debug backends on DEV only: record §5.12 failures instead of stopping")
     ap.add_argument("--data-root", type=Path, default=C.DATA)
@@ -855,7 +859,8 @@ def engine_config(plan: Plan, a) -> E.EngineConfig:
     return E.EngineConfig(group=plan.group, max_model_len=plan.max_model_len, dtype=a.dtype,
                           lora_dir=plan.adapter_path, lora_name=plan.run.run_id if plan.adapter_path else None,
                           enforce_eager=a.enforce_eager, tensor_parallel_size=a.tensor_parallel_size,
-                          pipeline_parallel_size=a.pipeline_parallel_size)
+                          pipeline_parallel_size=a.pipeline_parallel_size,
+                          gpu_memory_utilization=a.gpu_memory_utilization)
 
 
 def cuda_devices_for(a) -> str | None:

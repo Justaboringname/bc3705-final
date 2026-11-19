@@ -134,6 +134,12 @@ def test_engine_config_llm_kwargs():
     ref = E.EngineConfig("Ref", 33582, enforce_eager=True, tensor_parallel_size=2).llm_kwargs()
     assert ref["model"] == "Qwen/Qwen3-4B" and ref["revision"] == ref["tokenizer_revision"] == C.REF_REVISION
     assert ref["gpu_memory_utilization"] == 0.95 and ref["enforce_eager"] and ref["tensor_parallel_size"] == 2
+    lab = E.EngineConfig("B0", 12288, gpu_memory_utilization=0.88).llm_kwargs()     # B0-sel runs as group B0
+    assert lab["gpu_memory_utilization"] == 0.88
+    with pytest.raises(ValueError):
+        E.EngineConfig("Ref", 33582, gpu_memory_utilization=0.88)    # Ref's value is fixed by §5.3
+    with pytest.raises(ValueError):
+        E.EngineConfig("B0", 12288, gpu_memory_utilization=0.3)
     fp32 = E.EngineConfig("B0", 12288, dtype="float32", pipeline_parallel_size=2)
     assert fp32.llm_kwargs()["dtype"] == "float32" and fp32.row_dtype == "float32"
     assert fp32.llm_kwargs()["pipeline_parallel_size"] == 2

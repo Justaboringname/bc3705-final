@@ -87,7 +87,10 @@ class EngineConfig:
     max_model_len: from C.max_model_len over the whole dataset being generated (§5.3).
     dtype: "half" (fp16, the default on T4) or "float32" (only under the §5.8 fallback).
     enforce_eager, tensor_parallel_size: the Ref retries of §5.3, in that order.
-    pipeline_parallel_size / tensor_parallel_size: the §5.8 fp32 fallback across both T4s."""
+    pipeline_parallel_size / tensor_parallel_size: the §5.8 fp32 fallback across both T4s.
+    gpu_memory_utilization: None keeps vLLM's default (0.92) for every group but Ref, as on Kaggle. A value is for
+    a GPU whose display already holds memory (the lab RTX 3060, INTERFACES reading 47); it only sizes the KV cache.
+    Ref always uses C.REF_GPU_MEMORY_UTILIZATION (§5.3)."""
     group: str
     max_model_len: int
     dtype: str = "half"
@@ -96,6 +99,7 @@ class EngineConfig:
     enforce_eager: bool = False
     tensor_parallel_size: int = 1
     pipeline_parallel_size: int = 1
+    gpu_memory_utilization: float | None = None
 
     def __post_init__(self):
         C._check_group(self.group)
@@ -105,6 +109,11 @@ class EngineConfig:
             raise ValueError("a LoRA adapter directory is given for students, and only for students (§5.3)")
         if self.tensor_parallel_size < 1 or self.pipeline_parallel_size < 1:
             raise ValueError("parallel sizes must be >= 1")
+        if self.gpu_memory_utilization is not None:
+            if self.group == "Ref":
+                raise ValueError("Ref's gpu_memory_utilization is fixed by §5.3; do not override it")
+            if not 0.5 <= self.gpu_memory_utilization <= 0.95:
+                raise ValueError(f"gpu_memory_utilization must be in [0.5, 0.95], got {self.gpu_memory_utilization}")
 
     @property
     def row_dtype(self) -> str:
@@ -121,6 +130,8 @@ class EngineConfig:
             kw.update(C.LORA_KWARGS)                          # max_lora_rank 64: the default 16 is too small (P7)
         if self.group == "Ref":
             kw["gpu_memory_utilization"] = C.REF_GPU_MEMORY_UTILIZATION
+        elif self.gpu_memory_utilization is not None:
+            kw["gpu_memory_utilization"] = self.gpu_memory_utilization
         if self.enforce_eager:
             kw["enforce_eager"] = True
         if self.tensor_parallel_size > 1:

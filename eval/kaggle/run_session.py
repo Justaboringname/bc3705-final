@@ -91,6 +91,9 @@ def generate_cmd(run_id: str, gpu: int, a, adapters: dict[str, str]) -> list[str
     for flag in ("prereg_commit", "eval_commit"):
         if getattr(a, flag):
             cmd += [f"--{flag.replace('_', '-')}", getattr(a, flag)]
+    gmu = getattr(a, "gpu_memory_utilization", None)
+    if gmu is not None and C.get_run(run_id).group != "Ref":
+        cmd += ["--gpu-memory-utilization", str(gmu)]
     # The Ref retries of §5.3 apply to Ref only; under the §5.8 fp32 fallback every run needs both T4s.
     if C.get_run(run_id).group == "Ref" or a.dtype == "float32":
         if a.enforce_eager:
@@ -242,6 +245,8 @@ def main(argv=None) -> int:
     r.add_argument("--tensor-parallel-size", type=int, default=1, help="Ref retry 2 / §5.8; with --n-gpus 1")
     r.add_argument("--pipeline-parallel-size", type=int, default=1, help="§5.8 fallback; with --n-gpus 1")
     r.add_argument("--resume-from", nargs="*", default=[])
+    r.add_argument("--gpu-memory-utilization", type=float, default=None,
+                   help="non-Ref runs on the lab 3060 (INTERFACES reading 47); default: vLLM's 0.92")
     r.add_argument("--gate-record", type=Path,
                    help="students on MATH-500: the §5.3 parity summary of the N1k-s0 adapter (compare_logprobs.py)")
     r.add_argument("--no-predownload", action="store_true")
