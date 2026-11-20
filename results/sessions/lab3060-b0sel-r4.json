@@ -1,0 +1,212 @@
+{
+  "records": [
+    {
+      "dataset": "n3k",
+      "environment": {
+        "CUDA_VISIBLE_DEVICES": null,
+        "kaggle_env": {},
+        "nvidia_smi": {
+          "cuda_version": null,
+          "gpus": [
+            {
+              "driver": "610.88",
+              "index": "0",
+              "memory": "12288 MiB",
+              "name": "NVIDIA GeForce RTX 3060"
+            }
+          ]
+        },
+        "pip_freeze_sha256": "394dc0ebbe18a38fd1386c40a6f58b09099c19a89e7e871812a23878b5d6dab9",
+        "platform": "Linux-6.18.33.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.12.3",
+        "vllm_env": {
+          "VLLM_USE_FLASHINFER_SAMPLER": "0"
+        }
+      },
+      "k": 2,
+      "kind": "session-start",
+      "resume_copied": [],
+      "started": "2026-11-19T19:47:47Z",
+      "steps": [
+        "B0-sel"
+      ]
+    },
+    {
+      "argv": [
+        "--run",
+        "B0-sel",
+        "--dataset",
+        "n3k",
+        "--gpu",
+        "0",
+        "--n-gpus",
+        "1",
+        "--k",
+        "2",
+        "--session-id",
+        "lab3060-b0sel-r4",
+        "--data-root",
+        "data",
+        "--hashes",
+        "/home/is2891/bc3705-final/manifests/hashes.json",
+        "--results-root",
+        "results",
+        "--subset",
+        "all",
+        "--dtype",
+        "half",
+        "--eval-commit",
+        "88ef3613d5c79cb9aca2849154ef00592465e0a1",
+        "--gpu-memory-utilization",
+        "0.88",
+        "--enforce-eager"
+      ],
+      "backend": "vllm",
+      "checklist": {
+        "1_tokenizer": {
+          "eos_token_id": 151643,
+          "ok": true
+        },
+        "2_output_cap": {
+          "finish_reason": "length",
+          "n_tokens": 4096,
+          "ok": true,
+          "override_lines": []
+        },
+        "3_prompt_hashes": {
+          "detail": [],
+          "ok": true
+        },
+        "4_sampling": {
+          "errors": [],
+          "max_model_len": 12288,
+          "max_tokens": 8192,
+          "ok": true,
+          "sampling_params": {
+            "0": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.6, watermarking=None, top_p=0.95, top_k=20, min_p=0.0, seed=0, stop=['\\n\\nProblem:'], stop_token_ids=[151643], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=8192, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)",
+            "1": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.6, watermarking=None, top_p=0.95, top_k=20, min_p=0.0, seed=1, stop=['\\n\\nProblem:'], stop_token_ids=[151643], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=8192, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)"
+          },
+          "stop": [
+            "\n\nProblem:"
+          ],
+          "stop_token_ids": [
+            151643
+          ]
+        },
+        "5_kv_cache": {
+          "applicable": true,
+          "kv_cache_max_concurrency": 1.3125,
+          "kv_cache_size_tokens": 16128,
+          "log_lines": [
+            "(MainProcess pid=177783) INFO 11-19 14:48:30 [kv_cache_utils.py:1147] GPU KV cache size: 16,128 tokens, Maximum concurrency for 12,288 tokens per request: 1.31x"
+          ],
+          "ok": true
+        },
+        "6_extract_tests": {
+          "ok": true,
+          "returncode": 0,
+          "tail": "........................................................................ [ 86%]\n...........                                                              [100%]\n83 passed in 3.81s\n"
+        }
+      },
+      "checklist_skipped": false,
+      "dataset": "n3k",
+      "engine": {
+        "cuda": "13.0",
+        "device": "NVIDIA GeForce RTX 3060",
+        "dtype": "float16",
+        "engine": "vllm==0.33.0",
+        "env": {
+          "CUDA_VISIBLE_DEVICES": null,
+          "VLLM_ENABLE_V1_MULTIPROCESSING": "0"
+        },
+        "eos_token_id": 151643,
+        "llm_kwargs": {
+          "dtype": "half",
+          "enforce_eager": true,
+          "generation_config": "vllm",
+          "gpu_memory_utilization": 0.88,
+          "max_model_len": 12288,
+          "model": "Qwen/Qwen3-4B-Base",
+          "revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+          "tokenizer_revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539"
+        },
+        "lora": false,
+        "max_model_len": 12288,
+        "torch": "2.14.0+cu130",
+        "vllm": "0.33.0"
+      },
+      "environment": {
+        "CUDA_VISIBLE_DEVICES": null,
+        "kaggle_env": {},
+        "nvidia_smi": {
+          "cuda_version": null,
+          "gpus": [
+            {
+              "driver": "610.88",
+              "index": "0",
+              "memory": "12288 MiB",
+              "name": "NVIDIA GeForce RTX 3060"
+            }
+          ]
+        },
+        "pip_freeze_sha256": "394dc0ebbe18a38fd1386c40a6f58b09099c19a89e7e871812a23878b5d6dab9",
+        "platform": "Linux-6.18.33.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.12.3",
+        "vllm_env": {
+          "VLLM_ENABLE_V1_MULTIPROCESSING": "0",
+          "VLLM_OBJECT_STORAGE_SHM_BUFFER_NAME": "vllm_mm_oFxwHTHhRCOkTBkzArR7bw",
+          "VLLM_USE_FLASHINFER_SAMPLER": "0"
+        }
+      },
+      "finished": "2026-11-20T03:22:09Z",
+      "fp16_rule": null,
+      "health": {
+        "hit_limit_rate": 0.0255,
+        "longest_zero_run": 1,
+        "n_gen_tokens": {
+          "max": 8192,
+          "mean": 690.1893333333334,
+          "median": 445.0
+        },
+        "n_outputs": 6000,
+        "zero_run_outputs": 0
+      },
+      "k": 2,
+      "kind": "generate",
+      "max_model_len": 12288,
+      "n_gpus": 1,
+      "part": 0,
+      "planned_outputs": 6000,
+      "result": {
+        "path": "results/raw/n3k/B0-sel.part-0.jsonl",
+        "planned": 6000,
+        "skipped": 0,
+        "torn_bytes_cut": 0,
+        "written": 6000
+      },
+      "run_id": "B0-sel",
+      "samples": [
+        0,
+        1
+      ],
+      "started": "2026-11-19T19:47:47Z",
+      "status": "ok",
+      "subset": "all",
+      "wall_seconds": 27261.4
+    },
+    {
+      "completeness": {
+        "B0-sel": {
+          "complete": true,
+          "detail": [],
+          "planned": 6000,
+          "rows": 6000
+        }
+      },
+      "finished": "2026-11-20T03:22:18Z",
+      "kind": "session-end",
+      "status": 0
+    }
+  ],
+  "session_id": "lab3060-b0sel-r4"
+}

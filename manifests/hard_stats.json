@@ -1,0 +1,103 @@
+{
+  "all_failed": {
+    "mean_n_tokens": 2500.456253354804,
+    "median_n_tokens": 2531,
+    "rows": 1863,
+    "source": {
+      "AoPS": 291,
+      "Math StackExchange": 1572
+    }
+  },
+  "all_n3k": {
+    "mean_n_tokens": 2272.9816666666666,
+    "median_n_tokens": 2215.0,
+    "rows": 3000,
+    "source": {
+      "AoPS": 388,
+      "Math StackExchange": 2612
+    }
+  },
+  "b0_accuracy": 0.27266666666666667,
+  "baseline": "N1k-s0",
+  "baseline_set": {
+    "mean_n_tokens": 2302.723,
+    "median_n_tokens": 2254.5,
+    "rows": 1000,
+    "source": {
+      "AoPS": 139,
+      "Math StackExchange": 861
+    }
+  },
+  "inputs": {
+    "n3k_sha256": "d1d3c7af937ac35cc4907e5aff65d689c0eefd0418dbaea92b041092ed12c8e9",
+    "scores_sha256": "f87b310f42159f3a667b2e0a6b665638866eefeaa20a7c33c8de190758567036",
+    "train_order_sha256": "885d9a56baf461637496bdd1b612da80af0c11569e6daffa8ef269a07c56ae33"
+  },
+  "n_failed": 1863,
+  "n_failed_once": 638,
+  "n_problems": 3000,
+  "provenance": {
+    "dtype": [
+      "float16"
+    ],
+    "engine": [
+      "vllm==0.33.0"
+    ],
+    "eval_commit": [
+      "88ef3613d5c79cb9aca2849154ef00592465e0a1"
+    ],
+    "gpu": [
+      "NVIDIA GeForce RTX 3060"
+    ],
+    "model_sha": [
+      "906bfd4b4dc7f14ee4320094d8b41684abff8539"
+    ],
+    "score_commit": [
+      "df6fded7fb492d66b08bd9dcba1c11555de7d8f5"
+    ],
+    "session_id": [
+      "lab3060-b0sel-r4"
+    ]
+  },
+  "rule": {
+    "dataset": "n3k",
+    "failed": "correct == 0 on every sample (§5.6)",
+    "order": "the first `size` failed problems by rank (manifests/train_order.jsonl)",
+    "run": "B0-sel",
+    "samples": [
+      0,
+      1
+    ],
+    "sizes": [
+      1000,
+      300
+    ]
+  },
+  "run_id": "H1k-s0",
+  "select_commit": "df6fded7fb492d66b08bd9dcba1c11555de7d8f5",
+  "selected": {
+    "also_in_baseline": 628,
+    "last_rank": 1577,
+    "mean_n_tokens": 2519.711,
+    "median_n_tokens": 2577.0,
+    "problems_with_two_parsed_wrong_answers": 913,
+    "rows": 1000,
+    "samples_by_finish_reason": {
+      "length": 72,
+      "stop": 1928
+    },
+    "samples_by_parse_status": {
+      "no_box": 73,
+      "ok": 1900,
+      "timeout": 27
+    },
+    "source": {
+      "AoPS": 163,
+      "Math StackExchange": 837
+    }
+  },
+  "size": 1000,
+  "train_file": "data/train/H1k.jsonl",
+  "train_file_sha256": "4a58ae300b44f9d18d6e31955be59cb4e634bdb32ed2cabb2a77fbef7640c34b",
+  "written": "2026-11-20T03:34:22Z"
+}

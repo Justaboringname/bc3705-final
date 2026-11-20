@@ -7,6 +7,15 @@
       "task": "minerva_math500",
       "task_version": "3.1"
     },
+    "data/train/H1k.jsonl": {
+      "rows": 1000,
+      "selection": "manifests/hard_stats.json",
+      "sha256": "4a58ae300b44f9d18d6e31955be59cb4e634bdb32ed2cabb2a77fbef7640c34b",
+      "source": {
+        "AoPS": 163,
+        "Math StackExchange": 837
+      }
+    },
     "prompt_ids": {
       "dev": {
         "B0/E0": "e8fb589607be8a8b4769e896758538bef1c645e2e8417be56ca554c43c2c25c4",

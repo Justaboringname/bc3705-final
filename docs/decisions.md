@@ -2,6 +2,32 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-11-19 · §3.2 step 15 (change 25) H1k selection: `H1k-s0` (Emily)
+
+**Rule.** The base model answers each of the 3,000 N3k problems twice with the B0 prompt (run `B0-sel`: sample 0 with exemplar set E0 and seed 0, sample 1 with E1 and seed 1). A problem is failed if both samples score 0. H1k-s0 trains on the first 1,000 failed problems by rank. If fewer than 1,000 fail but at least 300 do, it is H300-s0. Below 300 there is no run.
+
+**Selection pass.** Session `lab3060-b0sel-r4` on the lab RTX 3060, WSL2, driver 610.88.
+- Engine: vLLM 0.33.0, fp16, one process (`--n-gpus 1`), eval commit `88ef361`. All 6,000 rows carry that commit, one engine, one dtype and one GPU (INTERFACES reading 40).
+- Lab mode (INTERFACES reading 47): `--gpu-memory-utilization 0.88`, `--enforce-eager` and `VLLM_USE_FLASHINFER_SAMPLER=0`. The session record keeps all three. The sampling parameters, seeds, token cap and stop rules are those of §5.3–5.5. The §5.12 checklist passed.
+- Generation ran 14:47–22:22 on 2026-11-19. The 6,000 outputs average 690 tokens (median 445, max 8,192).
+- Three earlier attempts stopped before any output was written: pytest was missing for the §5.12 extraction tests; the vLLM default memory share did not fit; then the KV cache did not fit. Their session records (`lab3060-b0sel`, `lab3060-b0sel-r3`) stay on the lab PC and are not committed.
+
+**Scoring.** `eval/score.py --dataset n3k --run B0-sel --k 2`, on the lab PC in the prep env.
+- Sample accuracy is 27.27% (strict 27.27%).
+- parse_status counts: ok 5,789, no_box 158, unbalanced 1, timeout 52. Anything other than ok scores 0.
+- Report: `results/summary/scoring/n3k/B0-sel.json`.
+
+**Output: `H1k-s0`.**
+- W = 1,863 problems failed on both samples. 638 failed on one, and 499 were solved on both.
+- The first 1,000 failed problems by rank run up to rank 1,577.
+- 628 of them are also in N1k.
+- Mean `n_tokens`: H1k 2,520 vs N1k 2,303.
+- `data/train/H1k.jsonl` has sha256 `4a58ae300b44f9d1…`. `select_hard.py build` rebuilt the same file from the committed list.
+- Config: `configs/runs/H1k-s0.yaml` (375 steps, warmup 11, seed 0).
+- Written once with `select --write` on 2026-11-19 (select commit `df6fded`). Records: `manifests/hard_select.jsonl` and `manifests/hard_stats.json`, with ids and scores only.
+
+**For the report (protocol §7.9, §10).** H1k differs from N1k in more than difficulty. Its solutions are about 9% longer, and 372 of its 1,000 problems differ from N1k's. Report the length and source mix of both sets next to D(H1k-s0, N1k-s0), and word the result as "problems the base model failed vs random problems".
+
 ## 2026-11-17 · §4.5 precision: `qlora_adamw` (Emily)
 
 **Rule.** Try bf16 LoRA + AdamW, then bf16 LoRA + 8-bit AdamW, then QLoRA + AdamW. Each option runs 30 optimiser steps on the 240 longest reserve-pool examples, longest first. An option passes if there is no OOM and the minimum of `torch.cuda.mem_get_info()[0]` after every micro-step is ≥ 0.75 GiB. The first option that passes is used for every trained run.
