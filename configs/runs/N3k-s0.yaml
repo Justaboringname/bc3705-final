@@ -1,0 +1,36 @@
+# Run N3k-s0 (protocol §2). Made from _template.yaml on 2026-11-19; only the run block differs (§4.11).
+run:
+  run_id: N3k-s0
+  kind: control
+  train_file: data/train/N3k.jsonl
+  train_file_sha256: d1d3c7af937ac35cc4907e5aff65d689c0eefd0418dbaea92b041092ed12c8e9
+  manifest_sha256: 885d9a56baf461637496bdd1b612da80af0c11569e6daffa8ef269a07c56ae33
+  n_examples: 3000
+  epochs: 3
+  max_steps: 1125
+  warmup_steps: 34
+  seed: 0
+  output_dir: checkpoints/N3k-s0
+
+# §4.5 memory-test outcome; the same for every run: bf16_adamw | bf16_adamw8bit | qlora_adamw
+precision: qlora_adamw   # §4.5 memory test, docs/decisions.md 2026-11-17
+
+fixed:  # protocol §4.3: identical for every trained run; train_lora.py refuses to start if any value differs
+  base_model: Qwen/Qwen3-4B-Base
+  base_revision: 906bfd4b4dc7f14ee4320094d8b41684abff8539
+  max_seq_length: 4096
+  lora_r: 64
+  lora_alpha: 64
+  lora_dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  learning_rate: 1.0e-4
+  lr_scheduler_type: cosine
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  packing: false
+  use_gradient_checkpointing: unsloth
+  compute_dtype: bfloat16
+  save_steps: 50
+  save_total_limit: 2
