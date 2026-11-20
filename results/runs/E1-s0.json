@@ -1,0 +1,160 @@
+{
+  "config_path": "configs/runs/E1-s0.yaml",
+  "config": {
+    "run": {
+      "run_id": "E1-s0",
+      "kind": "control",
+      "train_file": "data/train/N1k.jsonl",
+      "train_file_sha256": "a0f09a6f80abda37972a101d80737e81323c2dfe8dec2f68376359097d5bddf4",
+      "manifest_sha256": "885d9a56baf461637496bdd1b612da80af0c11569e6daffa8ef269a07c56ae33",
+      "n_examples": 1000,
+      "epochs": 1,
+      "max_steps": 125,
+      "warmup_steps": 4,
+      "seed": 0,
+      "output_dir": "checkpoints/E1-s0"
+    },
+    "precision": "qlora_adamw",
+    "fixed": {
+      "base_model": "Qwen/Qwen3-4B-Base",
+      "base_revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+      "max_seq_length": 4096,
+      "lora_r": 64,
+      "lora_alpha": 64,
+      "lora_dropout": 0.0,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "learning_rate": 0.0001,
+      "lr_scheduler_type": "cosine",
+      "weight_decay": 0.01,
+      "max_grad_norm": 1.0,
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 8,
+      "packing": false,
+      "use_gradient_checkpointing": "unsloth",
+      "compute_dtype": "bfloat16",
+      "save_steps": 50,
+      "save_total_limit": 2
+    }
+  },
+  "mode": "train",
+  "precision": "qlora_adamw",
+  "optim": "adamw_torch",
+  "load_in_4bit": true,
+  "seed": 0,
+  "train_file": "data/train/N1k.jsonl",
+  "train_file_sha256": "a0f09a6f80abda37972a101d80737e81323c2dfe8dec2f68376359097d5bddf4",
+  "max_steps": 125,
+  "warmup_steps": 4,
+  "save_steps": 50,
+  "loader_call": "FastLanguageModel.from_pretrained(\"Qwen/Qwen3-4B-Base\", revision=\"906bfd4b4dc7f14ee4320094d8b41684abff8539\", use_exact_model_name=True, fast_inference=False, max_seq_length=4096, load_in_4bit=True)",
+  "overrides": {
+    "mode": "train"
+  },
+  "git_commit": "4468e9ba4dc24c3160d05df026712d925b6dbd90",
+  "git_dirty": false,
+  "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 610.88",
+  "pip_freeze_sha256": "1e97a0a718eb14909557371f377c2b18616bce4f38f58c3ff9fb8ca2111e58cd",
+  "python": "3.12.3",
+  "platform": "Linux-6.18.33.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "UNSLOTH_DISABLE_PINNED_MEMORY": "1",
+  "started_utc": "2026-11-20T10:26:54Z",
+  "versions": {
+    "unsloth": "2026.11.2",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.17.0",
+    "trl": "1.15.0",
+    "peft": "0.21.3"
+  },
+  "loader_log_ok": true,
+  "loaded_commit_hash": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+  "quantization_config": {
+    "bnb_4bit_compute_dtype": "torch.bfloat16",
+    "bnb_4bit_quant_type": "nf4",
+    "bnb_4bit_use_double_quant": true,
+    "llm_int8_enable_fp32_cpu_offload": false,
+    "llm_int8_has_fp16_weight": false,
+    "llm_int8_skip_modules": [
+      "lm_head",
+      "multi_modal_projector",
+      "merger",
+      "modality_projection",
+      "mm_projector",
+      "router",
+      "mlp.gate",
+      "block_sparse_moe.gate",
+      "moe.gate",
+      "mamba",
+      "audio_tower",
+      "vision_tower",
+      "visual",
+      "vision_embedder",
+      "embed_vision",
+      "embed_audio",
+      "score",
+      "classifier",
+      "qa_outputs"
+    ],
+    "llm_int8_threshold": 6.0,
+    "load_in_4bit": true,
+    "load_in_8bit": false,
+    "quant_method": "bitsandbytes"
+  },
+  "lora_a_hash": "2d11faec52da3ae00aa658e87213749542f273e76c0077eea0f2505c8d46fb40",
+  "trainable_params": 132120576,
+  "lora_dtype": "torch.float32",
+  "data": {
+    "n_examples": 1000,
+    "max_len": 4096,
+    "median_len": 2256,
+    "total_tokens": 2302723
+  },
+  "trainer_args": {
+    "gradient_checkpointing": "True",
+    "optim": "OptimizerNames.ADAMW_TORCH",
+    "lr_scheduler_type": "SchedulerType.COSINE",
+    "warmup_steps": "4",
+    "max_steps": "125",
+    "max_length": "4096",
+    "packing": "False",
+    "seed": "0",
+    "data_seed": "None"
+  },
+  "label_test": "pass",
+  "train_seconds": 3035.4,
+  "state": {
+    "global_step": 125,
+    "max_steps": 125,
+    "num_train_epochs": 1
+  },
+  "lr_check": {
+    "step_1": 0.0,
+    "step_4": 7.500000000000001e-05,
+    "step_125": 1.685173482438018e-08
+  },
+  "memory": {
+    "max_memory_allocated_gib": 5.311951637268066,
+    "max_memory_reserved_gib": 6.173828125,
+    "min_free_gib": 4.7451171875,
+    "total_gib": 11.99951171875
+  },
+  "adapters": [
+    {
+      "epoch": 1,
+      "step": 125,
+      "path": "checkpoints/E1-s0/epoch-1",
+      "adapter_sha256": "4715ccc72e3262ab71df3b3de3e0c9eb58717bb9b9d30ed0a54b8ebd5f72be8f"
+    }
+  ],
+  "resumed": false,
+  "finished_utc": "2026-11-20T11:17:43Z",
+  "ok": true
+}
