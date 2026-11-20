@@ -34,3 +34,8 @@ fixed:  # protocol §4.3: identical for every trained run; train_lora.py refuses
   compute_dtype: bfloat16
   save_steps: 50
   save_total_limit: 2
+
+# §5.3 hand-off (INTERFACES §13 item 20): printed by `python eval/generate.py adapter-block` on 2026-11-20
+adapter:
+  sha256: 4715ccc72e3262ab71df3b3de3e0c9eb58717bb9b9d30ed0a54b8ebd5f72be8f
+  config_sha256: a099c504862e54f29221184372da34a3716d1c3cb34ef04b84e2c81d94b3c589
