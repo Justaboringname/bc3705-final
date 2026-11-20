@@ -1,6 +1,6 @@
 # Experiment protocol: distilling DeepSeek-V4-Pro math reasoning into Qwen3-4B-Base
 
-_Draft protocol v1.1, 2026-11-05. This is v1 revised after an internal review (statistics, feasibility and accuracy). Emily agreed to it, including every item in "Changes from proposal v2", on 2026-11-18. Items 23 (N3k becomes a control run, after the course feedback) and 24 (one paraphrase-audit rater is an AI model) were added later the same day, and Emily agreed to both on 2026-11-18. Item 25 (H1k, a control run on the problems the base model fails) follows Emily's proposal of 2026-11-18; the wording here was written on Yihan's side, and Emily agreed to it on 2026-11-19. It becomes the agreed protocol once Yihan confirms it in the pre-registration commit (§8)._
+_Protocol v1.1 (2026-11-05) with changes 1–25. Agreed by Emily and Yihan. Frozen by the pre-registration commit of 2026-11-19 (§8); every later change is a row in `docs/deviations.md`._
 
 Last updated: 2026-11-18
 
@@ -537,7 +537,7 @@ Only three things change between runs:
 Never mix devices within the core runs. Never mix in adapters trained on the Mac through MLX either, since that is a different numerical backend [T].
 
 **If the 3060 is unusable** (logged as a deviation):
-1. Rent one GPU with compute capability ≥ 8.0 and ≥ 24 GB, under a dollar cap both of us agree before the pre-registration commit (§8). Train all core runs there in bf16 with the same lock file and config, re-training any run already finished on the 3060.
+1. Rent one GPU with compute capability ≥ 8.0 and ≥ 24 GB, under a dollar cap of **US$100**, agreed by both of us before the pre-registration commit (§8) and paid from Emily's Google Colab Enterprise credit (an L4 or A100 runtime; never a T4, which fails both conditions). Train all core runs there in bf16 with the same lock file and config, re-training any run already finished on the 3060.
 2. Only if (1) is impossible, train on Kaggle T4 in fp16 autocast with the same hyperparameters. A T4 has no bf16, so the compute dtype changes ([T] pitfall P6). Log the dtype change, measure tokens/s in a 20-step T4 test, retrain all core runs together, and set k = 1 for every checkpoint (§9.4), because training then uses the evaluation quota and its 12 h sessions [T].
 
 ---
@@ -1194,7 +1194,7 @@ The roles follow [P]'s suggestion and can swap. The two lines hand off only thro
 
 **Both**
 - [ ] Review this protocol and agree or change it (by 11/12)
-- [ ] Agree the dollar cap for the rented-GPU fallback (§4.11)
+- [x] Agree the dollar cap for the rented-GPU fallback (§4.11): US$100
 - [ ] Pin Qwen3-1.7B-Base (§3.1)
 - [ ] Write and commit the predictions file, update `predictions/README.md`, and push the pre-registration commit (§8, by 11/13)
 - [ ] The 50-pair paraphrase check, as two independent raters: Emily by hand, Claude Mythos 5.2 for Yihan (§3.3 step 5, change 24). The model's pass-1 verdicts were recorded and reviewed by Yihan on 2026-11-18; Emily's are open.

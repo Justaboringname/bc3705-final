@@ -1,8 +1,6 @@
-> **DRAFT — not yet a registered prediction.** Emily reviewed and agreed to the first version (2026-11-18, commit `11ba1cd`). The review on Yihan's side (2026-11-18, done with Claude) put back protocol sentences that the first version had left out, added the last two sentences of the paragraph under the date line, and added the H1k-s0 line under "Setup" (protocol change 25). No prediction changed. Emily agreed to this version, including the two new sentences, on 2026-11-19. The pre-registration commit (protocol §8) moves it to `predictions/<date>-distillation.md`, fills in the B0/DEV line and the date, and removes this note. From that commit on it is never edited.
-
 # Pre-registered predictions: distilling DeepSeek-V4-Pro math reasoning into Qwen3-4B-Base
 
-_Date: 2026-11-18. Written by Emily and Yihan. Committed and pushed in the pre-registration commit (protocol §8), before any MATH-500 generation of any model (B0 included) and before any N-sweep training run._
+_Date: 2026-11-19. Written by Emily and Yihan. Committed and pushed in the pre-registration commit (protocol §8), before any MATH-500 generation of any model (B0 included) and before any N-sweep training run._
 
 This file is never edited after it is committed. If a prediction or rule changes, a new dated file says what changed and why, and the change gets a row in `docs/deviations.md`. Everything here comes from `docs/protocol-distillation.md` as committed in the same commit. If this file and the protocol differ, the protocol wins. This file is shorter than the protocol: the cut-run fallbacks (§9.4), the labels (§7.10) and the definitions (§6, §7) apply in full even where they are not repeated here. Where the protocol leaves a choice open, the readings listed in `eval/INTERFACES.md` §13–15, as committed in the same commit, apply.
 
@@ -12,8 +10,8 @@ No model has been generated or scored on MATH-500. These numbers came before thi
 
 - **Data pipeline** (`manifests/pool_counts.json`): 285,516 COT rows → 119,358 within 4,096 tokens → 34,645 pass the answer filter → 14,393 eligible problems after decontamination. The blocklist holds 732 COT problems. Against MATH-500: 13-gram 30, 8-gram 654, fuzzy 102. Against GSM8K: 8-gram 2. The checks overlap, so these counts do not add up to 732. 105 of the blocked problems were in the eligible pool.
 - **Training setup** (`docs/decisions.md`, `results/week1/`): the §4.5 memory test chose `qlora_adamw` (NF4 base, AdamW). Speed is 762 tokens/s on the lab RTX 3060. The label, loss-normalisation and resume tests pass. These were smoke tests on reserve-pool data, which were never scored on MATH-500.
-- **B0 on DEV**: _fill in if it exists at commit time; otherwise "none"._
-- **Selection pass (B0-sel, protocol change 25)**: _fill in W and B0's accuracy on the 3,000 N3k problems if the pass ran before this commit; otherwise "not run"._ It uses training-pool problems only, never MATH-500.
+- **B0 on DEV**: none. B0 has not been generated on DEV before this commit.
+- **Selection pass (B0-sel, protocol change 25)**: ran on 2026-11-19 on the lab RTX 3060 (`docs/decisions.md`). B0's sample accuracy on the 3,000 N3k problems is 27.27%, and W = 1,863 problems failed both samples, so the rule gives H1k-s0 (`manifests/hard_stats.json`). It uses training-pool problems only, never MATH-500.
 
 ## Setup the predictions refer to
 
