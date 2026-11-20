@@ -1,0 +1,253 @@
+{
+  "records": [
+    {
+      "checks": {
+        "generate_10": {
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "generated_tokens": 6405,
+          "ok": true,
+          "prompts": 10,
+          "seconds": 56.9,
+          "source": "DEV",
+          "stop_reasons": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "tokens_per_second": 112.53953457352887
+        },
+        "kv_cache": {
+          "applicable": true,
+          "kv_cache_max_concurrency": 2.6223958333333335,
+          "kv_cache_size_tokens": 32224,
+          "log_lines": [
+            "(MainProcess pid=99) INFO 11-20 19:13:29 [kv_cache_utils.py:1147] GPU KV cache size: 32,224 tokens, Maximum concurrency for 12,288 tokens per request: 2.62x"
+          ],
+          "ok": true
+        },
+        "output_cap": {
+          "finish_reason": "length",
+          "n_tokens": 4096,
+          "ok": true,
+          "override_lines": []
+        },
+        "seed": {
+          "across_calls_decides": false,
+          "across_calls_first_difference": null,
+          "ok": true,
+          "other_seed_differs": true,
+          "same_seed_across_calls": true,
+          "same_seed_same_batch": true
+        },
+        "tokenizer": {
+          "eos_token_id": 151643,
+          "ok": true
+        }
+      },
+      "engine": {
+        "cuda": "13.0",
+        "device": "Tesla T4",
+        "dtype": "float16",
+        "engine": "vllm==0.33.0",
+        "env": {
+          "CUDA_VISIBLE_DEVICES": "0",
+          "VLLM_ENABLE_V1_MULTIPROCESSING": "0"
+        },
+        "eos_token_id": 151643,
+        "llm_kwargs": {
+          "dtype": "half",
+          "generation_config": "vllm",
+          "max_model_len": 12288,
+          "model": "Qwen/Qwen3-4B-Base",
+          "revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+          "tokenizer_revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539"
+        },
+        "lora": false,
+        "max_model_len": 12288,
+        "torch": "2.14.0+cu130",
+        "vllm": "0.33.0"
+      },
+      "finished": "2026-11-20T19:18:43Z",
+      "kind": "day1-generate",
+      "ok": true,
+      "part": 0,
+      "ref_tokenizer": {
+        "chat_template_renders": true,
+        "eos_token_id": 151645,
+        "ok": true
+      },
+      "started": "2026-11-20T19:10:34Z",
+      "wall_seconds": 488.9
+    },
+    {
+      "checks": {
+        "generate_10": {
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "generated_tokens": 6405,
+          "ok": true,
+          "prompts": 10,
+          "seconds": 61.4,
+          "source": "DEV",
+          "stop_reasons": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "tokens_per_second": 104.35866415944986
+        },
+        "kv_cache": {
+          "applicable": true,
+          "kv_cache_max_concurrency": 2.6223958333333335,
+          "kv_cache_size_tokens": 32224,
+          "log_lines": [
+            "(MainProcess pid=100) INFO 11-20 19:13:29 [kv_cache_utils.py:1147] GPU KV cache size: 32,224 tokens, Maximum concurrency for 12,288 tokens per request: 2.62x"
+          ],
+          "ok": true
+        },
+        "output_cap": {
+          "finish_reason": "length",
+          "n_tokens": 4096,
+          "ok": true,
+          "override_lines": []
+        },
+        "seed": {
+          "across_calls_decides": false,
+          "across_calls_first_difference": null,
+          "ok": true,
+          "other_seed_differs": true,
+          "same_seed_across_calls": true,
+          "same_seed_same_batch": true
+        },
+        "tokenizer": {
+          "eos_token_id": 151643,
+          "ok": true
+        }
+      },
+      "engine": {
+        "cuda": "13.0",
+        "device": "Tesla T4",
+        "dtype": "float16",
+        "engine": "vllm==0.33.0",
+        "env": {
+          "CUDA_VISIBLE_DEVICES": "1",
+          "VLLM_ENABLE_V1_MULTIPROCESSING": "0"
+        },
+        "eos_token_id": 151643,
+        "llm_kwargs": {
+          "dtype": "half",
+          "generation_config": "vllm",
+          "max_model_len": 12288,
+          "model": "Qwen/Qwen3-4B-Base",
+          "revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+          "tokenizer_revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539"
+        },
+        "lora": false,
+        "max_model_len": 12288,
+        "torch": "2.14.0+cu130",
+        "vllm": "0.33.0"
+      },
+      "finished": "2026-11-20T19:19:11Z",
+      "kind": "day1-generate",
+      "ok": true,
+      "part": 1,
+      "ref_tokenizer": {
+        "chat_template_renders": true,
+        "eos_token_id": 151645,
+        "ok": true
+      },
+      "started": "2026-11-20T19:10:34Z",
+      "wall_seconds": 517.1
+    },
+    {
+      "finished": "2026-11-20T19:35:57Z",
+      "generate_returncodes": {
+        "gpu0": 0,
+        "gpu1": 0
+      },
+      "imports": {
+        "jinja2": "3.1.6",
+        "math_verify": "ok",
+        "pytest": "8.4.2",
+        "torch": "2.14.0+cu130",
+        "transformers": "5.20.2",
+        "vllm": "0.33.0"
+      },
+      "kind": "day1",
+      "nvidia_smi": {
+        "cuda_version": "13.0",
+        "gpus": [
+          {
+            "driver": "580.178.04",
+            "index": "0",
+            "memory": "15360 MiB",
+            "name": "Tesla T4"
+          },
+          {
+            "driver": "580.178.04",
+            "index": "1",
+            "memory": "15360 MiB",
+            "name": "Tesla T4"
+          }
+        ]
+      },
+      "pip_freeze": {
+        "path": "/kaggle/working/results/sessions/k1120-day1.pip-freeze.txt",
+        "sha256": "1cf55852b88325373af67731112a7c6703c07971378e90852934f7cfa9fc7c53"
+      },
+      "pip_install": {
+        "returncode": 0,
+        "seconds": 247.0,
+        "tail": "-base-4.8.0 nvidia-cutlass-dsl-libs-core-4.8.0 nvidia-cutlass-dsl-libs-cu12-4.8.0 nvidia-cutlass-dsl-libs-cu13-4.8.0 nvidia-nccl-cu13-2.30.7 nvtx-0.2.15 opentelemetry-api-1.45.2 opentelemetry-exporter-http-transport-0.66b2 opentelemetry-exporter-otlp-1.45.2 opentelemetry-exporter-otlp-common-0.66b2 opentelemetry-exporter-otlp-proto-common-1.45.2 opentelemetry-exporter-otlp-proto-grpc-1.45.2 opentelemetry-exporter-otlp-proto-http-1.45.2 opentelemetry-proto-1.45.2 opentelemetry-sdk-1.45.2 opentelemetry-semantic-conventions-0.66b2 opentelemetry-semantic-conventions-ai-0.5.1 oss-harmony-0.0.12 outlines_core-0.2.14 partial-json-parser-0.2.1.1.post7 prometheus-fastapi-instrumentator-8.1.0 pybase64-1.5.2 pycountry-26.2.16 pydantic-extra-types-2.11.1 quack-kernels-0.6.5 rich-toolkit-0.20.6 rignore-0.8.1 setproctitle-1.3.8 setuptools-80.10.2 sse-starlette-3.7.0 supervisor-4.3.0 tilelang-0.1.12 tokenspeed-mla-2.0.3 tokenspeed-triton-3.9.10.post20261028 torch-2.14.0 torch-c-dlpack-ext-0.1.5 torchcodec-0.17.0 torchvision-0.29.0 triton-3.8.0 vllm-0.33.0 xgrammar-0.2.8 z3-solver-4.15.4.0\nERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\nydata-profiling 4.18.4 requires numba<0.63,>=0.60, but you have numba 0.65.0 which is incompatible.\nnumba-cuda 0.28.2 requires cuda-core<1.0.0,>=0.5.1, but you have cuda-core 1.3.1 which is incompatible.\ncuml-cu13 26.6.0 requires numba<0.65.0,>=0.60.0, but you have numba 0.65.0 which is incompatible.\ncudf-cu13 26.6.0 requires numba<0.65.0,>=0.60.0, but you have numba 0.65.0 which is incompatible.\ngradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.\ngoogle-adk 2.7.1 requires opentelemetry-api<=1.42.1,>=1.39, but you have opentelemetry-api 1.45.2 which is incompatible.\ngoogle-adk 2.7.1 requires opentelemetry-sdk<=1.42.1,>=1.39, but you have opentelemetry-sdk 1.45.2 which is incompatible.\n"
+      },
+      "python": "3.13.16",
+      "python_ok_for_vllm": true,
+      "started": "2026-11-20T19:05:57Z",
+      "wall_seconds": 1800.0
+    },
+    {
+      "kind": "quota",
+      "note": "read with the Kaggle CLI 2.2.5 'kaggle quota' command (GPU used hours) at 2026-11-20T19:05:37Z and 19:36:56Z; version pushed with 'kaggle kernels push --accelerator NvidiaTeslaT4' at 19:05:45Z, status COMPLETE by 19:36:56Z",
+      "quota_hours_after": 0.51,
+      "quota_hours_before": 0.0,
+      "quota_hours_used": 0.51,
+      "recorded": "2026-11-20T19:37:36Z"
+    }
+  ],
+  "session_id": "k1120-day1"
+}

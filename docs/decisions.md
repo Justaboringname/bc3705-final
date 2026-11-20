@@ -2,6 +2,19 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-11-20 · §12 day-1 check passed; §4.1 vLLM pin stays 0.33.0; §5.7 quota conversion = 1 (Yihan)
+
+Run by Claude Opus 5.5 on Yihan's Kaggle account.
+
+**Session `k1120-day1`.** Kaggle T4 ×2, 2× Tesla T4 15 GB, driver 580.178.04, CUDA 13.0, Python 3.13.16. Inputs: the private datasets `bc3705-code` (`git archive` of `c61c2cb`) and `bc3705-data` (7 files, each sha256-checked against `manifests/hashes.json` before upload and at load). The version was pushed with `kaggle kernels push --accelerator NvidiaTeslaT4` (Kaggle CLI 2.2.5), a committed run, which is what "Save & Run All" makes (§5.11). The script, `results/raw/kaggle-kernels/k1120-day1/day1.py` (gitignored), only copies the code input and calls `eval/kaggle/day1_check.py --install --hold-minutes 30` as in `eval/kaggle/README.md` §2.
+- `pip install -r eval/requirements-eval.txt`: return code 0, 247 s. Imports: vllm 0.33.0, torch 2.14.0+cu130, transformers 5.20.2, jinja2 3.1.6, pytest 8.4.2, math_verify ok.
+- Each T4 in its own process: the tokenizer assertions pass (EOS 151643), and the output cap returns exactly 4,096 tokens (`finish_reason` length, no override log line). The 10-prompt generation on the first 10 DEV problems (B0z prompt, seed 0) gives 10/10 `stop`, 6,405 tokens on each GPU, at 113 and 104 tokens/s. The seed check passes: the same seed gives the same ids within a batch and across calls, and another seed differs. The KV cache is 32,224 tokens, a maximum concurrency of 2.62× at 12,288 tokens per request. The Ref tokenizer's EOS is 151645, and its chat template renders.
+- Output: `day-1 checks PASSED`. Record `results/sessions/k1120-day1.json`. `pip freeze` is in `results/sessions/k1120-day1.pip-freeze.txt` and is committed as `eval/requirements-eval.lock` (§4.1).
+
+**Output (§4.1): vLLM 0.33.0 installs and generates on Kaggle T4, so the fallback pin is not needed.**
+
+**Quota conversion (§5.7).** The quota meter was read with the CLI's `kaggle quota` (GPU "used" hours), not by hand in the web UI. The same number is under Settings → Quotas as "Kaggle GPU". Before was 0.00 h at 19:05:37Z, after 0.51 h at 19:36:56Z. The version was RUNNING from 19:05:45Z and COMPLETE at the 19:36:56Z poll, about 0.52 h of wall clock including start-up. **Output: 1 quota hour per session hour on T4 ×2.** The GPU quota total is 30 h. The next refresh reported by `kaggle quota` on 2026-11-20 is 2026-11-21T00:00Z.
+
 ## 2026-11-19 · §3.2 step 15 (change 25) H1k selection: `H1k-s0` (Emily)
 
 **Rule.** The base model answers each of the 3,000 N3k problems twice with the B0 prompt (run `B0-sel`: sample 0 with exemplar set E0 and seed 0, sample 1 with E1 and seed 1). A problem is failed if both samples score 0. H1k-s0 trains on the first 1,000 failed problems by rank. If fewer than 1,000 fail but at least 300 do, it is H300-s0. Below 300 there is no run.
