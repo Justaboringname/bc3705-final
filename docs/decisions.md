@@ -2,6 +2,33 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-11-20 · §5.8 dtype check: T4 fp16 kept (rule (a) did not fire); §5.3 parity repeat with N1k-s0: pass (Yihan)
+
+Run by Claude Opus 5.5. Both sides use the first 50 DEV targets: 106,541 target tokens, 50 per file.
+- **(a) vLLM fp16.** Kaggle session `k1120-dev`, Tesla T4, `vllm==0.33.0`, `prompt_logprobs=0`. Files `results/raw/logprobs/vllm-base-fp16.jsonl` and `vllm-N1k-s0-fp16.jsonl` (gitignored). The N1k-s0 adapter sha256 is `1e474dba…`, as in `configs/runs/N1k-s0.yaml`.
+- **(b) transformers fp32 on the Mac (MPS).** `transformers==5.23.0` (+ `peft==0.21.3` for N1k-s0), with `eval/logprob_ref.py` at `1be63b2`. Files `ref-base-fp32.jsonl` and `ref-N1k-s0-fp32.jsonl` (gitignored).
+  - The earlier version of `logprob_ref.py` ran out of memory on this Mac, which has 36 GB and no swap. On 2026-11-20 it caused a kernel panic at 18:15 during the fp32 load.
+  - `1be63b2` loads the bf16 checkpoint and casts it to fp32 in place, which is exact. It computes the log-softmax in chunks, which gives the same values: max |diff| 3e-6 against the one-shot version on a 712-token DEV example. See that commit for the measurements.
+- **Summaries** (`results/summary/logprobs/`, made by `compare_logprobs.py` at `1be63b2`):
+
+| Comparison | Non-finite (a / b) | mean \|Δ\| | max \|Δ\| |
+|---|---|---|---|
+| base, 50 targets (`dtype-base.json`) | 0 / 0 | 0.00194 | 0.0668 |
+| N1k-s0, 50 targets (`dtype-n1k-s0.json`) | 0 / 0 | 0.00187 | 0.226 (one token) |
+
+**Output (§5.8): rule (a) did not fire, so T4 fp16 is kept.**
+- (a) has no non-finite value, neither on the base nor on the N1k-s0 repeat.
+- The rule's other trigger is a run of ≥ 50 consecutive token id 0. It is read on N1k-s0's first generation, so the device stays fp16 pending that check.
+
+**Parity (§5.3, N1k-s0 repeat).** `parity-n1k-s0.json` uses the first 20 DEV targets, 48,665 tokens.
+- Tolerance: 2 × the base mean |Δ| = 0.00388.
+- Mean |Δ| of the N1k-s0 pair: 0.00200, within the tolerance.
+- The adapter moves the fp32 mean log-prob from −0.8849 to −0.6874, a shift of 0.197, which is beyond the tolerance. The served shift (vLLM fp16) is also 0.197.
+
+**Output: pass.** `eval/generate.py`'s `check_gate_record` accepts this file. It is the `--gate-record` for every student generation on MATH-500.
+
+**Still owed for gate 1b (d):** the parity test with the random r = 64 adapter (§5.3, week 1).
+
 ## 2026-11-20 · §12 day-1 check passed; §4.1 vLLM pin stays 0.33.0; §5.7 quota conversion = 1 (Yihan)
 
 Run by Claude Opus 5.5 on Yihan's Kaggle account.
