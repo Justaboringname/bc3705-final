@@ -345,24 +345,87 @@ def test_logprob_vllm_run_with_a_fake_engine(monkeypatch, tmp_path):
 
 
 def test_logprob_ref_torch_gather_matches_numpy():
-    """The torch path's slicing against the numpy reference, with a stub in place of the model (no forward pass
-    of any network)."""
+    """The torch path's slicing and chunking against the numpy reference, with a stub in place of the model (no
+    forward pass of any network). The stub's decoder returns the toy logits as its last hidden state and its
+    lm_head is the identity, so lm_head(last_hidden_state) is the toy logits, as in Qwen3ForCausalLM."""
     torch = pytest.importorskip("torch")
     from types import SimpleNamespace
 
+    class StubDecoder:
+        def __call__(self, input_ids, use_cache):
+            assert use_cache is False
+            ids = input_ids[0].tolist()
+            return SimpleNamespace(last_hidden_state=torch.tensor(_logits_for(ids), dtype=torch.float32)[None])
+
     class StubModel:
+        model = StubDecoder()
+
+        def lm_head(self, h):
+            return h
+
         def to(self, device):
             return self
 
-        def __call__(self, input_ids, use_cache):
-            ids = input_ids[0].tolist()
-            return SimpleNamespace(logits=torch.tensor(_logits_for(ids), dtype=torch.float32)[None])
+    class StubPeft(StubModel):          # a PEFT wrapper: the causal LM is get_base_model()
+        model = None
+
+        def get_base_model(self):
+            return StubModel()
 
     for ex in _toy_examples():
-        got = LR.target_logprobs_torch(StubModel(), ex["ids"], ex["n_prompt"], "cpu")
-        assert np.allclose(got, LR.target_logprobs_np(_logits_for(ex["ids"]), ex["ids"], ex["n_prompt"]), atol=1e-5)
+        want = LR.target_logprobs_np(_logits_for(ex["ids"]), ex["ids"], ex["n_prompt"])
+        for chunk in (1, 2, 3, LR.LOGIT_CHUNK):
+            got = LR.target_logprobs_torch(StubModel(), ex["ids"], ex["n_prompt"], "cpu", chunk=chunk)
+            assert len(got) == len(want) and np.allclose(got, want, atol=1e-5), chunk
+        assert np.allclose(LR.target_logprobs_torch(StubPeft(), ex["ids"], ex["n_prompt"], "cpu", chunk=2), want,
+                           atol=1e-5)
+    with pytest.raises(ValueError):
+        LR.target_logprobs_torch(StubModel(), _toy_examples()[0]["ids"], _toy_examples()[0]["n_prompt"], "cpu",
+                                 chunk=0)
     rows = LR.run(_toy_examples(), StubModel(), "transformers==x", "cpu", None)
     assert [r["uuid"] for r in rows] == ["u0", "u1", "u2"] and rows[0]["dtype"] == "float32"
+
+
+def test_logprob_ref_cast_params_fp32_keeps_ties_and_values():
+    """The in-place bf16 -> fp32 cast: exact values, tied weights stay one tensor, config.dtype follows, and a
+    non-fp32 floating buffer is refused."""
+    torch = pytest.importorskip("torch")
+    from types import SimpleNamespace
+
+    class Toy(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.embed = torch.nn.Embedding(7, 3)
+            self.head = torch.nn.Linear(3, 7, bias=False)
+            self.head.weight = self.embed.weight                       # tied, as lm_head = embed_tokens
+            self.proj = torch.nn.Linear(3, 3)
+            self.register_buffer("inv_freq", torch.arange(3, dtype=torch.float32), persistent=False)
+            self.config = SimpleNamespace(dtype=torch.bfloat16)
+
+    m = Toy()
+    m.embed.weight.data = m.embed.weight.data.bfloat16()
+    m.proj.weight.data = m.proj.weight.data.bfloat16()
+    m.proj.bias.data = m.proj.bias.data.bfloat16()
+    before = {n: p.detach().clone() for n, p in m.named_parameters()}
+    LR.cast_params_fp32(m, "cpu")
+    for n, p in m.named_parameters():
+        assert p.dtype == torch.float32 and torch.equal(p, before[n].float()), n
+    assert m.head.weight is m.embed.weight and m.config.dtype == torch.float32
+    m.inv_freq = m.inv_freq.bfloat16()
+    with pytest.raises(ValueError, match="non-fp32 floating buffers"):
+        LR.cast_params_fp32(m, "cpu")
+
+
+def test_logprob_ref_checkpoint_dtypes_reads_headers(tmp_path, monkeypatch):
+    torch = pytest.importorskip("torch")
+    st = pytest.importorskip("safetensors.torch")
+    hub = pytest.importorskip("huggingface_hub")
+    st.save_file({"a": torch.zeros(2, dtype=torch.bfloat16)}, str(tmp_path / "model-1.safetensors"))
+    st.save_file({"b": torch.zeros(2, dtype=torch.bfloat16)}, str(tmp_path / "model-2.safetensors"))
+    monkeypatch.setattr(hub, "snapshot_download", lambda *a, **k: str(tmp_path))
+    assert LR.checkpoint_dtypes() == {"BF16"}
+    st.save_file({"c": torch.zeros(2, dtype=torch.float32)}, str(tmp_path / "model-3.safetensors"))
+    assert LR.checkpoint_dtypes() == {"BF16", "F32"}
 
 
 def test_modules_import_without_vllm_or_torch():

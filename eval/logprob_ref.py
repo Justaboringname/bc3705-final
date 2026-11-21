@@ -11,6 +11,15 @@ The base is Qwen/Qwen3-4B-Base at the pinned revision, loaded with dtype=float32
 load config.dtype, bf16), on MPS, or on CPU if MPS is missing or fails (§5.8 (b)). With --adapter-dir the PEFT
 adapter is applied with peft.PeftModel.from_pretrained (§5.3 "transformers + PEFT in fp32 on the Mac").
 
+Memory (the reference Mac has 36 GB of unified memory and no swap): the bf16 checkpoint is loaded straight onto the
+device (device_map) as stored and cast to fp32 one parameter at a time (exact, see load_model), never as a CPU copy
+that is then moved, and never through from_pretrained(dtype=float32), whose load peaked at 23 GiB on MPS. The
+target log-probs are computed in chunks of LOGIT_CHUNK positions (lm_head, then log_softmax over the full vocabulary), never as one [L, 151,936]
+logits tensor and its log_softmax (about 2.5 GB each at L = 4,096). The values are those of model(...).logits:
+Qwen3ForCausalLM computes logits = lm_head(model.model(...).last_hidden_state), and each position's log_softmax
+does not depend on the other positions. On 2026-11-20 the earlier one-shot version took the process footprint to
+25 GiB on the longest of the first 50 DEV examples and was killed before it could exhaust memory.
+
 Examples are the first N DEV rows in file order (INTERFACES.md section 4.1). For each, prompt + target is
 training/train_common.py::encode_example (Appendix A.1, EOS included), and logprobs[t] = log p(target_ids[t] | the
 ids before it). One JSONL row per example goes to results/raw/logprobs/<tag>.jsonl (gitignored), in the format of
@@ -37,6 +46,7 @@ ROW_KEYS = ("uuid", "n_prompt", "target_ids", "logprobs", "model", "adapter_sha2
 MODEL = f"{C.BASE_MODEL}@{C.BASE_REVISION}"
 N_DTYPE_CHECK = 50        # §5.8: 50 DEV problems
 N_PARITY = 20             # §5.3: 20 DEV targets
+LOGIT_CHUNK = 512         # target positions per lm_head + log_softmax call: about 2 x 512 x 151,936 x 4 B = 0.6 GB
 TAG_RE = re.compile(r"[A-Za-z0-9._-]{1,80}")
 
 # ---------------------------------------------------------------- examples (shared with logprob_vllm.py)
@@ -150,18 +160,57 @@ def pick_device(requested: str) -> str:
     return "cpu"
 
 
-def load_model(adapter_dir: Path | None, local_files_only: bool = False):
-    """The pinned base in fp32, eval mode, plus the PEFT adapter if given. Returns (model, engine string)."""
+def checkpoint_dtypes(local_files_only: bool = False) -> set[str]:
+    """The stored dtypes of every tensor in the pinned base checkpoint, read from the safetensors headers only."""
+    from huggingface_hub import snapshot_download
+    from safetensors import safe_open
+    snap = Path(snapshot_download(C.BASE_MODEL, revision=C.BASE_REVISION, allow_patterns=["*.safetensors"],
+                                  local_files_only=local_files_only))
+    out: set[str] = set()
+    for f in sorted(snap.glob("*.safetensors")):
+        with safe_open(str(f), framework="pt") as sf:
+            out.update(sf.get_slice(k).get_dtype() for k in sf.keys())
+    return out
+
+
+def cast_params_fp32(model, device: str) -> None:
+    """Cast every parameter to fp32 in place, one at a time, releasing each bf16 copy (and, on MPS, the allocator's
+    cache) before the next, so peak memory stays near the fp32 weights. model.parameters() yields a tied weight
+    (lm_head = embed_tokens) once, so it stays tied. Floating buffers must already be fp32 (rotary inv_freq is
+    computed in fp32 whatever the load dtype)."""
+    import torch
+    for p in model.parameters():
+        if p.dtype != torch.float32:
+            p.data = p.data.float()
+            if device == "mps":
+                torch.mps.empty_cache()
+    bad = sorted(f"{n} {b.dtype}" for n, b in model.named_buffers() if b.is_floating_point()
+                 and b.dtype != torch.float32)
+    if bad:
+        raise ValueError(f"non-fp32 floating buffers after a bf16 load: {bad}")
+    model.config.dtype = torch.float32
+
+
+def load_model(adapter_dir: Path | None, local_files_only: bool = False, device: str = "cpu"):
+    """The pinned base in fp32, eval mode, on `device`, plus the PEFT adapter if given. Returns (model, engine).
+    The checkpoint stores bf16 (checked from its headers), so it is loaded onto the device as stored (about 8 GB)
+    and cast to fp32 in place by cast_params_fp32. bf16 -> fp32 is exact, so the weights equal those of
+    from_pretrained(dtype=float32), which on this Mac briefly needs more memory than it has (module docstring)."""
     import torch
     import transformers
     from transformers import AutoModelForCausalLM
-    model = AutoModelForCausalLM.from_pretrained(C.BASE_MODEL, revision=C.BASE_REVISION, dtype=torch.float32,
-                                                 local_files_only=local_files_only)
+    stored = checkpoint_dtypes(local_files_only)
+    if stored != {"BF16"}:
+        raise ValueError(f"the base checkpoint stores {sorted(stored)}, not only BF16: loading it as bf16 would not "
+                         "be lossless")
+    model = AutoModelForCausalLM.from_pretrained(C.BASE_MODEL, revision=C.BASE_REVISION, dtype=torch.bfloat16,
+                                                 device_map=device, local_files_only=local_files_only)
+    cast_params_fp32(model, device)
     engine = f"transformers=={transformers.__version__}"
     if adapter_dir is not None:
         import peft
         from peft import PeftModel
-        model = PeftModel.from_pretrained(model, str(adapter_dir), is_trainable=False)
+        model = PeftModel.from_pretrained(model, str(adapter_dir), is_trainable=False, torch_device=device)
         engine += f"+peft=={peft.__version__}"
     model.eval()
     bad = sorted({str(p.dtype) for p in model.parameters()} - {"torch.float32"})
@@ -170,17 +219,32 @@ def load_model(adapter_dir: Path | None, local_files_only: bool = False):
     return model, engine
 
 
-def target_logprobs_torch(model, ids: list[int], n_prompt: int, device: str) -> list[float]:
-    """The torch twin of target_logprobs_np: one forward pass over prompt + target, fp32 log-softmax over the full
-    vocabulary on the target_slice rows, gathered at the target ids."""
+def causal_lm(model):
+    """The causal LM itself: under a PEFT wrapper, its base model, whose LoRA layers are injected in place and stay
+    active in its own forward."""
+    return model.get_base_model() if hasattr(model, "get_base_model") else model
+
+
+def target_logprobs_torch(model, ids: list[int], n_prompt: int, device: str,
+                          chunk: int = LOGIT_CHUNK) -> list[float]:
+    """The torch twin of target_logprobs_np: one forward pass of the decoder over prompt + target, then, for the
+    target_slice rows in chunks of `chunk`, lm_head, fp32 log-softmax over the full vocabulary, and the gather at
+    the target ids. Same values as log_softmax(model(...).logits[0, s:e]) (see the module docstring)."""
     import torch
+    if chunk < 1:
+        raise ValueError(f"chunk must be >= 1, got {chunk}")
     s, e = target_slice(n_prompt, len(ids))
+    lm = causal_lm(model)
+    out: list[float] = []
     with torch.inference_mode():
         x = torch.tensor([ids], dtype=torch.long, device=device)
-        logits = model(input_ids=x, use_cache=False).logits[0, s:e].float()
-        lp = torch.log_softmax(logits, dim=-1)
+        h = lm.model(input_ids=x, use_cache=False).last_hidden_state[0]          # [L, hidden], after the final norm
         tgt = torch.tensor(ids[n_prompt:], dtype=torch.long, device=device)
-        return lp.gather(-1, tgt[:, None])[:, 0].cpu().tolist()
+        for a in range(s, e, chunk):
+            b = min(a + chunk, e)
+            lp = torch.log_softmax(lm.lm_head(h[a:b]).float(), dim=-1)
+            out += lp.gather(-1, tgt[a - s:b - s, None])[:, 0].cpu().tolist()
+    return out
 
 
 def run(examples: list[dict], model, engine: str, device: str, adapter_sha: str | None) -> list[dict]:
@@ -218,16 +282,26 @@ def main(argv=None) -> None:
             raise ValueError("--adapter-sha256 needs --adapter-dir")
         tok = C.load_tokenizer("base", local_files_only=a.local_files_only)
         examples = encode_rows(tok, dev_rows(a.n, a.data_root, a.hashes))
-        model, engine = load_model(a.adapter_dir, a.local_files_only)
         device = pick_device(a.device)
+        model, engine = load_model(a.adapter_dir, a.local_files_only, device)
     except ValueError as e:
         sys.exit(f"logprob_ref: {e}")
+    failed = None
     try:
         rows = run(examples, model, engine, device, sha)
     except (RuntimeError, NotImplementedError) as e:
         if device != "mps" or a.device == "mps":
             raise
-        print(f"MPS failed ({type(e).__name__}: {e}); redoing every example on CPU (§5.8 (b))", file=sys.stderr)
+        failed = f"{type(e).__name__}: {e}"
+    if failed:
+        # Free the MPS copy before a CPU copy exists: two 16 GB copies do not fit in 36 GB without swap.
+        import gc
+        import torch
+        model = None
+        gc.collect()
+        torch.mps.empty_cache()
+        print(f"MPS failed ({failed}); reloading on CPU and redoing every example (§5.8 (b))", file=sys.stderr)
+        model, engine = load_model(a.adapter_dir, a.local_files_only, "cpu")
         rows = run(examples, model, engine, "cpu", sha)
     write_rows(out, rows, a.overwrite)
     n_tok = sum(len(r["logprobs"]) for r in rows)
