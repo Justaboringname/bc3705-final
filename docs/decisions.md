@@ -2,6 +2,18 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-11-20 · §5.7 budget for the k rule: 120 Kaggle quota hours, two accounts (Yihan)
+
+Written at 23:07 ET (2026-11-21 04:07Z), before R is known and before H(k) is computed. The R session `k1121-r` started inside Kaggle version `bc3705-k1121` at 04:01Z and had not returned.
+- **Accounts (§9.2: each of us evaluates under our own account):** `justaboringname` (Yihan) and `emilylzy` (Emily).
+- **Quota hours available in weeks 2–3 (to the 11/29 gate 3):**
+  - 30 h per account per week. Yihan's meter shows 30.00 h total; for Emily we use Kaggle's stated weekly quota.
+  - The window contains two weekly refreshes, 2026-11-21 00:00Z and 2026-11-28 00:00Z, as `kaggle quota` reports them.
+  - 2 accounts × 30 h × 2 = **120 quota hours**.
+  - The 11/28 hours can only be used between 11/27 19:00 ET and the 11/29 gate.
+- **For H(k):** 0.6 × 120 = 72 quota hours, with q = 1 quota hour per session hour (the day-1 reading above). The other 40% (48 h) is the reserve of §5.7.
+- **Known risk:** a k that turns out too large for the time left is handled by the §9.4 cut order. That order cuts runs before it lowers k.
+
 ## 2026-11-20 · §5.8 dtype check: T4 fp16 kept (rule (a) did not fire); §5.3 parity repeat with N1k-s0: pass (Yihan)
 
 Run by Claude Opus 5.5. Both sides use the first 50 DEV targets: 106,541 target tokens, 50 per file.
