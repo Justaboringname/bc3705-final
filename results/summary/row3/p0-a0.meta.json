@@ -1,0 +1,37 @@
+{
+  "adapter_sha256": "1e474dbac175b45ca8615d4918c1e8ac3d2d90c1ed2f51ea4abb1e2c45ae2995",
+  "attempt": 0,
+  "bias": {
+    "151668": 7.708859601047175
+  },
+  "delta": 0.05,
+  "device": "Tesla T4",
+  "draws_per_arm": 100,
+  "engine": "vllm==0.33.0",
+  "finished": "2026-11-22T04:29:13Z",
+  "has_triton": true,
+  "ids_sha256": "b3c4dc4d8d118b18b30617025429a728e9c1c13142f60ae0747b031f83f1dac9",
+  "llm_kwargs": {
+    "dtype": "half",
+    "enable_lora": true,
+    "generation_config": "vllm",
+    "max_logprobs": -1,
+    "max_lora_rank": 64,
+    "max_loras": 1,
+    "max_model_len": 12288,
+    "model": "Qwen/Qwen3-4B-Base",
+    "revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+    "tokenizer_revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539"
+  },
+  "logit_bias_sha256": "df50cfc13fdac538d6846cc8be626e5227a7ba98b5609628048587ca5fe91355",
+  "manifest_sha256": "060411d2a6700f2be4ab474f37a60ad849ec923dde6afeb36630d5ed4181fca0",
+  "manifest_status": "proposed",
+  "max_num_batched_tokens": 8192,
+  "max_num_seqs": 256,
+  "model_runner": "V2",
+  "n_prefixes": 50,
+  "raw_logprobs_sha256": "0a0bb5261878dd9c0c61835a0512002e35001e690e954a9474425c58f987e335",
+  "seeds": "draw 10000(a+1)+5000[nobias]+100i+j; full log-probs 1000000+10000a+i",
+  "tag": "p0-a0",
+  "vocab_size": 151936
+}

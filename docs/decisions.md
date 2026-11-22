@@ -2,6 +2,70 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-11-22 · Deviation 4 pilot `k1122-row3`: M1–M4 pass; row 5 (a) not triggered; the N1k-s0 extension is required (Yihan)
+
+Written at 16:40 ET (2026-11-22 21:40Z). Run by Claude Mythos 5.2 on Yihan's Kaggle account; the code (commit `2ca1c03`) was written with Claude Opus 5.5. This entry records the pilot's first version. It does not adopt row 3: `manifests/think_tie.json` stays `proposed` (see "Not in this entry").
+
+**Session `k1122-row3`.** Kaggle kernel `justaboringname/bc3705-k1122-row3`, version 1, T4 ×2, DEV only.
+- **Inputs:** `bc3705-code` (a new dataset version, the `git archive` of `2ca1c03`), `bc3705-data`, and `emilylzy/bc3705-adapter-n1k-s0` (sha256 `1e474dba…`, as in `configs/runs/N1k-s0.yaml`).
+- **Time:** pushed at 03:59:30Z. The version's log ends 12,903 s after its start, so it completed at about 07:35Z.
+- **Steps, all exit 0:** pip, predownload, M1, C_Ref, P0, P1 (N1k-s0 at k = 1, then B0z and B0 at k = 4), check-p0, check-p1.
+- **Layout:** row 8 is in force, so P1 ran in shards of 10 problems with the deadline guard on.
+- **Quota:** 11.45 h used before, 15.04 h after: 3.59 h.
+- **Records:** `results/sessions/k1122-row3.json`, and `results/summary/row3/` (`p0-a0.meta.json`, `p0-a0.check-p0.json`, `k1122-row3.check-p1.json`, `k1122-row3.think_tie.with-ref.json`). The raw files are in `results/raw/row3/` and the script in `results/raw/kaggle-kernels/k1122-row3/` (both gitignored).
+- **The checks ran twice:** inside the version, and on the Mac from the downloaded files (`close_probe.py check-p0` and `check-p1`; `eval/` and `manifests/` are unchanged since `2ca1c03`). Both gave the verdicts and counts below.
+
+**M1 · rule build: pass.** Rebuilt on Kaggle from the hub copy of the weights: |C| = 2,228, ids sha256 `b3c4dc4d8d118b18…`, the map {151668: 7.708859601047175}, 151643 not in C, shard sha256 `4c807e25…`. All equal the manifest.
+
+**M2 · bias present: pass.**
+- P0: 5,000 with-bias draws, each with `logit_bias_sha256` `df50cfc1…` (the manifest's); 5,000 no-bias draws, each with null.
+- P1: 450 rows (N1k-s0 50, B0z 200, B0 200), each with the manifest's value.
+
+**M3 · P0 with the bias: pass** (attempt 0, tag `p0-a0`; `vllm==0.33.0`, V2 runner, Triton kernel, Tesla T4).
+- Completeness: the full 50 × 2 × 100 grid with the declared seeds; `raw_logprobs.npy` sha256 `0a0bb526…`.
+- Delta check: max |own − full| = 0.0220 nats over 10,000 draws, against δ = 0.05.
+- (i) Other ids of C drawn: 0.
+- (ii) Pooled: 151668 drawn 4,744 times of 5,000. The interval's expected counts are 4,737.0 (lo) and 4,755.6 (hi); P(X ≤ 4,744) at lo = 0.887 and P(X ≥ 4,744) at hi = 0.984, both far from the 0.0005 tails.
+- (iii) Per prefix, at α = 0.01/50: no prefix outside.
+- Negative control (no-bias arm, modal token): 2,267 of 5,000, with expected counts 2,082.4 (lo) and 2,549.2 (hi); no prefix outside.
+- Reported cross-check: the numpy copy of the kernel differs from the kernel by at most 3.4e-8 in the expected close probability.
+
+**M4 · P1: pass** on this version's rows.
+- Coverage: DEV 1–50, N1k-s0 at samples {0}, B0z and B0 at {0–3}.
+- (a) 0 outputs whose 151668 count differs from the `</think>` count of the decoded text.
+- (b) 0 outputs with another id of C.
+- (c) 38 N1k-s0 outputs contain 151668.
+
+**Attempts.** P0 ran once (attempt 0) and P1 once. No test failed, nothing was re-run, and no code changed.
+
+**Output (row 5 (a)): not triggered.** M1–M4 all passed in the first pilot version, which is inside the 24 h that start when it completes.
+
+**Output (row 4, P1 extension): required.** 14 of the 50 N1k-s0 k = 1 outputs hit the 8,192 cap. That is 28%, below 40%, so N1k-s0 is extended to k = 4 (seeds 1–3).
+- Session `k1122-row3b` (kernel `justaboringname/bc3705-k1122-row3b`) was pushed at 20:32:27Z with 15.04 quota h used. Its status when this entry was written: QUEUED.
+- It resumes from this version's rows, so only samples 1–3 are generated (150 outputs), in the same layout and at the same code commit.
+- `check-p1` is re-run over all rows when it finishes.
+
+**Not in this entry.**
+- Adoption. The status change of `manifests/think_tie.json`, and k by row 6, come after the extension: c uses every P1 invocation of N1k-s0.
+- The Ref entry. C_Ref was built on Kaggle from Ref's weights (`Qwen/Qwen3-4B@1cfa9a72…`): |C_Ref| = 1, so Ref gets no bias; ids sha256 `b7aa536c…`. It is committed, built on the Mac and compared with this copy, before Ref's first generation.
+- P1's DEV accuracy. It has not been computed.
+
+**Reported, never a trigger (row 4; L1013).**
+- P0, with the bias: 151668 drawn in 94.88% of the draws. The replica predicts 94.95%; under T·ln|C| it would predict 64.21%. The median predicted close probability is 1.000. By prefix: 46 prefixes at 100/100, one at 92, one at 52, and two at 0 (the replica predicts 0 for both).
+- P0, without the bias: 0 of 5,000 draws were an id of C.
+- P1 next to setup 1 (DEV first 50). "Closed" = the output ids contain 151668; "cap" = `finish_reason` length.
+
+| Run | Setup | Outputs | Closed | Cap | Mean length | Median length | Quota h per sample (c) |
+|---|---|---|---|---|---|---|---|
+| N1k-s0 | setup 1 (`k1121-dev`, k = 4, shards of 50) | 200 | 0 | 101 (50.5%) | 5,346.6 | 8,192 | 0.0306 |
+| N1k-s0 | row 3 (`k1122-row3`, k = 1, shards of 10) | 50 | 38 (76%) | 14 (28%) | 3,900.7 | 2,458.5 | 0.0336 |
+| B0z | setup 1 (`k1120-dev`) | 200 | 0 | 8 | 991.5 | 596.5 | 0.0025 |
+| B0z | row 3 (`k1122-row3`) | 200 | 0 | 9 | 1,026.0 | 611 | 0.0036 |
+| B0 | setup 1 (`k1120-dev`) | 200 | 0 | 5 | 649.0 | 388.5 | 0.0022 |
+| B0 | row 3 (`k1122-row3`) | 200 | 0 | 4 | 618.6 | 406.5 | 0.0031 |
+
+- The two layouts differ (k and shard size), so the c values above are not a like-for-like comparison of the setups. In the row-3 session each N1k-s0 shard took about 1,400–1,760 s, whether it held 10 problems or 5.
+
 ## 2026-11-20 · §5.7 budget for the k rule: 120 Kaggle quota hours, two accounts (Yihan)
 
 Written at 23:07 ET (2026-11-21 04:07Z), before R is known and before H(k) is computed. The R session `k1121-r` started inside Kaggle version `bc3705-k1121` at 04:01Z and had not returned.

@@ -1,0 +1,56 @@
+{
+  "pass": true,
+  "errors": [],
+  "prefixes": 50,
+  "delta": {
+    "max_abs": 0.02196645736694336,
+    "n": 10000,
+    "tolerance": 0.05
+  },
+  "i_other_c_drawn": {
+    "observed": 0,
+    "p_ge": 1.0
+  },
+  "bias": {
+    "what": "close (with bias)",
+    "pooled": {
+      "observed": 4744,
+      "expected_lo": 4737.02373435084,
+      "expected_hi": 4755.580897852966,
+      "p_le_at_lo": 0.8866260822025163,
+      "p_ge_at_hi": 0.9844922983771288,
+      "ok": true
+    },
+    "prefixes_outside": [],
+    "alpha_prefix": 0.0002
+  },
+  "nobias": {
+    "what": "negative control (no bias, modal token)",
+    "pooled": {
+      "observed": 2267,
+      "expected_lo": 2082.4428242811,
+      "expected_hi": 2549.160870868112,
+      "p_le_at_lo": 0.9999999807611896,
+      "p_ge_at_hi": 1.0,
+      "ok": true
+    },
+    "prefixes_outside": [],
+    "alpha_prefix": 0.0002
+  },
+  "reported": {
+    "nobias_c_ids_drawn": 0,
+    "pooled_close_rate_bias": 0.9488,
+    "predicted_pooled_close_rate_bias": 0.949479525284608,
+    "predicted_pooled_close_rate_t_ln_c": 0.642117014731062,
+    "median_predicted_close_bias": 1.0
+  },
+  "numpy_vs_kernel_max_abs_diff": 3.447212493234986e-08,
+  "meta": {
+    "tag": "p0-a0",
+    "attempt": 0,
+    "model_runner": "V2",
+    "engine": "vllm==0.33.0",
+    "device": "Tesla T4",
+    "finished": "2026-11-22T04:29:13Z"
+  }
+}
