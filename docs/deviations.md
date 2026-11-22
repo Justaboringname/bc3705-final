@@ -3,11 +3,11 @@
 Every change after the pre-registration commit `2a81e0e` gets a row here (protocol §8, L934). A deviation never deletes a result: if the setup changes, the results of the earlier setup are still reported.
 
 > **Status: proposed, not yet in force.** Pushed on 2026-11-21 at 22:30 ET (2026-11-22 03:30Z) so that Emily can read it.
-> - Proposed by Yihan, drafted with Claude (CLAUDE.md rule 11). Emily has not confirmed it yet.
+> - Proposed by Yihan, drafted with Claude (CLAUDE.md rule 11).
+> - **Emily confirmed rows 1 and 3–8 on 2026-11-21 at 22:41 ET (2026-11-22 03:41Z).** Row 2 needs only Yihan. Confirming row 3 does not adopt it: `manifests/think_tie.json` stays `proposed` until the row-4 pilot passes M1–M4.
 > - The `Who` column names who has to agree to a row. A later commit records the confirmation, and no row is used before that.
 > - The code these rows describe is commit `2ca1c03`. It refuses MATH-500 generation while `manifests/think_tie.json` has the status `proposed`.
 > - Fields still open, marked 〔…〕:
->   - row 1, "Why": Emily writes it;
 >   - row 5 (b): the time the question to the instructor was sent. If no question is sent before the pilot, trigger (b) is deleted;
 >   - rows 7–8: the date and the quota numbers, read when the rows are confirmed (L1030 wants the numbers with a timestamp).
 
@@ -15,7 +15,7 @@ The table gives each row in short form. The full text follows under "Row details
 
 | # | Date | Section | What changed | Why | Decided on (DEV / bug / compute) | Runs affected | Re-run? | Who |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 2026-11-20 | §9.5 (L1051, L1056) | Record: the nine runs after N1k-s0 were trained in the §9.5 order before any gate-2 entry existed in decisions.md. | Honesty about order. No trained checkpoint has been generated on MATH-500 (L1020 holds). | — (record) | C1k-s0, N300-s0, N100-s0, N100-s1, E1-s0, H1k-s0, N3k-s0, N300-s1, N100-d1 | No | Emily |
+| 1 | 2026-11-20 | §9.5 (L1051, L1056) | Record: the nine runs after N1k-s0 were trained in the §9.5 order before any gate-2 entry existed in decisions.md. | The lab 3060 is shared with other queued jobs, so all ten runs were trained back to back in one night; §9.5 was misread as allowing this. No trained checkpoint has been generated on MATH-500 (L1020 holds). | — (record) | C1k-s0, N300-s0, N100-s0, N100-s1, E1-s0, H1k-s0, N3k-s0, N300-s1, N100-d1 | No | Emily |
 | 2 | 2026-11-20 | §5.3 parity, §5.8, §5.12 (L703) | `eval/logprob_ref.py` (fp32 reference) now loads bf16, casts to fp32 in place and computes the log-softmax in chunks (commit `1be63b2`). | The fp32 load ran out of memory and caused a kernel panic on the 36 GB Mac. | bug | The §5.8 dtype and §5.3 parity records | No (exact cast; chunked vs one-shot max \|Δ\| 3e-6) | Yihan |
 | 3 | 2026-11-21 | §5.3 (L573–574); §5.12 (L703; items 4, 8); §9.3 (L1013); §11 schema; §3.6 | Base-model groups are sampled with `logit_bias = {151668: ln\|C\|}`. C is the set of ids whose tied embedding row matches row 151668 (\|C\| = 2,228 for the base, so the bias is +7.70886). The bias is one entry and masks nothing. Ref gets the same rule from its own weights. | Row 151668 is an untrained placeholder that 2,227 other rows share, so p(`</think>`) ≤ about 4.5e-4 and top-k/top-p truncation removes the whole class. Training through the tie is (up to rounding) the training of a model in which C is one outcome. The bias decodes that model. | DEV | B0, B0z, B0m, every trained run, session anchors, byte-identity re-run; Ref computed | No retraining; DEV pilot only (row 4) | Yihan, Emily |
 | 4 | 2026-11-21 | §5.12, §9.3 | One DEV pilot session before row 3 is used on MATH-500. Mechanics tests M1–M4 decide whether row 3 is adopted. Closure, length and accuracy are reported only. The student part has a compute guard. | Fixes the pass criterion before any output under the rule exists. | DEV (mechanics) | N1k-s0, B0, B0z (DEV only) | No | Yihan, Emily |
@@ -34,11 +34,11 @@ The table gives each row in short form. The full text follows under "Row details
 - What was on record at 06:31Z:
   - in the run record: `label_test` = pass and `max_len` 4,096;
   - in the message of commit `6eeea14` (06:31:43Z): the epoch-mean losses 0.680 / 0.593 / 0.551.
-- Gate-2 criterion (a) needs the mean over the first 50 steps. That number is only in the lab-PC log.
+- Gate-2 criterion (a) needs the mean over the first 50 steps. From the lab-PC log `checkpoints/N1k-s0/step_log.jsonl` (steps 1–50): **0.7165** (read 2026-11-22 03:41Z).
 - N1k-s0's DEV generation ran 2026-11-21 06:03–12:10Z.
 - No trained checkpoint has been generated on MATH-500, so L1020 holds.
 
-**Why:** 〔Emily: one sentence〕.
+**Why:** The lab 3060 is shared with other jobs of Emily's that were queued behind this project, so all ten runs were trained back to back in one night to free the GPU and get results sooner. We misread §9.5 as allowing this; L1051 and L1056 let only C1k-s0 overlap N1k-s0's DEV check.
 
 **Consequence:** the gate-2 entry for these adapters goes into decisions.md now.
 - It includes (a) with the first-50-step mean from the lab-PC log, and (b).
@@ -377,7 +377,7 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 - Ref measured 0.0659 quota h per sample on DEV (`k1121-dev`: 50 outputs; the longer part took 11,865 s). At k = 1 on MATH-500 that is about 33 h.
 - Quota left before 11/27 19:00 ET:
   - Yihan: 〔18.55 − pilot〕 h (`kaggle quota`);
-  - Emily: 〔from her meter〕 h.
+  - Emily: 30.00 h (`kaggle quota` on account `emilylzy`, read 2026-11-22 03:41Z: used 0.00 h, remaining 30.00 h, next refresh 2026-11-28 00:00Z).
 - At 2026-11-21 21:52Z, with 48.55 h left in total:
   - Ref first leaves about 15.5 h. After B0, B0z, B0m and the anchors, that is less than one student at the setup-1 rate (15.3 h).
   - Students first fit about three at k = 1.
