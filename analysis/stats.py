@@ -1180,7 +1180,19 @@ def load_score_rows(path: Path, run_id: str, dataset: str) -> list[dict]:
             raise ValueError(f"{path}: bad score row: {'; '.join(errs)}")
         if r["run_id"] != run_id or r["dataset"] != dataset:
             raise ValueError(f"{path}: row of {r['run_id']} / {r['dataset']} in the file of {run_id} / {dataset}")
+    vals = {r.get("logit_bias_sha256") for r in rows}
+    if len(vals) > 1:
+        raise ValueError(f"{path}: rows with different logit_bias_sha256 {sorted(map(str, vals))} (deviation 3)")
     return rows
+
+
+def check_one_bias(rows: dict[str, list[dict]]) -> str | None:
+    """Deviation 3: every base-model run in the analysis was decoded with the same logit_bias (Ref is a separate
+    checkpoint). Returns that value; raises if two runs differ."""
+    vals = {r: rs[0].get("logit_bias_sha256") for r, rs in rows.items() if rs and C.get_run(r).group != "Ref"}
+    if len(set(vals.values())) > 1:
+        raise ValueError(f"base-model runs decoded with different logit_bias: {vals} (deviation 3)")
+    return next(iter(vals.values()), None)
 
 
 def default_marker_fn(rows, marker, stop_only, k):
@@ -1231,6 +1243,7 @@ def run(results_root: Path, data_root: Path, hashes: Path, *, k: int | None, sub
         p = C.score_path(r, "math500", results_root)
         if p.exists():
             rows[r] = load_score_rows(p, r, "math500")
+    check_one_bias(rows)
     anchor_ids = C.select(problems, C.anchor_ids(problems))
     # §5.9 anchors and the re-run: the single pass's declaration is authoritative; the files must match it. An anchor
     # or re-run score file the pass did not declare is accepted only from a session after the pass (scored in the

@@ -59,7 +59,7 @@ BASELINE = {"H1k-s0": "N1k-s0", "H300-s0": "N300-s0"}   # the random-problem run
 REAL_ENGINE_PREFIX = "vllm=="
 SELECT_NAME = "hard_select.jsonl"
 STATS_NAME = C.H_STATS_NAME                             # hard_stats.json
-ONE_VALUE_FIELDS = ("engine", "dtype", "gpu", "eval_commit")   # §3.2 step 15 "Machine": one value each over the pass
+ONE_VALUE_FIELDS = ("engine", "dtype", "gpu", "eval_commit", "logit_bias_sha256")   # §3.2 step 15 "Machine"
 RULE_FILE = "select_hard.py"                            # in eval/ of the pass's eval_commit: the rule came first
 ORDER_FIELDS = ("rank", "problem_id", "uuid", "source", "n_tokens")
 
@@ -113,6 +113,9 @@ def check_score_rows(rows: list[dict], uuids: list[str], golds: dict[str, str] |
                 bad.append(f"{field} {r.get(field)!r}, expected {value!r}")
         if not str(r.get("engine", "")).startswith(REAL_ENGINE_PREFIX):
             bad.append(f"engine {r.get('engine')!r}: only the real engine may decide a training set (change 25)")
+        if r.get("logit_bias_sha256") is not None:
+            bad.append("logit_bias_sha256 is set: the selection pass ran without the deviation-3 bias, and the H1k "
+                       "list is kept as it was made (L268)")
         j = r.get("sample_idx")
         if r.get("sample_seed") != j or r.get("exemplar_set") != C.exemplar_set("B0", j if isinstance(j, int) else 0):
             bad.append(f"sample {j}: seed {r.get('sample_seed')!r}, exemplar set {r.get('exemplar_set')!r}")

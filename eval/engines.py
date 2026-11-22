@@ -44,12 +44,17 @@ from eval import common as C  # noqa: E402
 REQUIREMENTS = ROOT / "eval" / "requirements-eval.txt"
 DTYPES = {"half": "float16", "float32": "float32"}     # vLLM dtype argument -> row `dtype` (§5.8)
 VLLM_FINISH_REASONS = ("stop", "length", "abort", "error", "repetition")
-# SamplingParams keyword arguments this code passes (names checked in vllm/sampling_params.py at v0.33.0, L285-386)
+# SamplingParams keyword arguments this code passes (names checked in vllm/sampling_params.py at v0.33.0, L285-386;
+# logit_bias L409, deviation 3)
 SAMPLING_KEYS = frozenset({"n", "seed", "temperature", "top_p", "top_k", "min_p", "presence_penalty", "max_tokens",
-                           "min_tokens", "stop", "stop_token_ids", "ignore_eos"})
+                           "min_tokens", "stop", "stop_token_ids", "ignore_eos", "logit_bias"})
+# vLLM 0.33.0's V2 model runner rejects a request with more logit_bias entries than this
+# (vllm/v1/worker/gpu/sample/logit_bias.py L21, L78-85); SamplingParams.verify does not check it
+MAX_LOGIT_BIAS_ENTRIES = 1024
 # vLLM log lines the §5.12 checklist reads (items 2 and 5)
 KV_LINE_RE = re.compile(r"KV cache size: .* tokens.*Maximum concurrency", re.S)
 OVERRIDE_LINE = "sampling parameters have been overridden"
+RUNNER_LINE_RE = re.compile(r"Using (V\d+) Model Runner")       # gpu_worker.py: which model runner serves the run
 
 
 def vllm_pin(path: Path = REQUIREMENTS) -> str:
@@ -70,13 +75,18 @@ class GenRequest:
     sampling: dict = field(hash=False, compare=True)
 
 
+UNREPORTED = "unreported"      # GenOutput.logit_bias_sha256 of an engine that does not say what it submitted
+
+
 @dataclass
 class GenOutput:
-    """The fields of vLLM's CompletionOutput that the raw rows keep (§11)."""
+    """The fields of vLLM's CompletionOutput that the raw rows keep (§11), plus the bias_sha256 of the logit_bias of
+    the request object the engine actually submitted (deviation 3, row 4's M2); UNREPORTED from test stand-ins."""
     text: str
     token_ids: list[int]
     finish_reason: str | None
     stop_reason: int | str | None
+    logit_bias_sha256: str | None = UNREPORTED
 
 
 @dataclass(frozen=True)
@@ -150,6 +160,24 @@ def check_sampling(sampling: dict) -> None:
         raise ValueError("one request per sample: n must be 1 (§5.3)")
     if not isinstance(sampling.get("max_tokens"), int):
         raise ValueError("max_tokens must be given as an int")
+    lb = sampling.get("logit_bias")
+    if lb is not None:
+        if not isinstance(lb, dict) or not lb:
+            raise ValueError("logit_bias must be a non-empty dict {token id: bias}, or absent")
+        if len(lb) > MAX_LOGIT_BIAS_ENTRIES:
+            raise ValueError(f"logit_bias has {len(lb)} entries; vLLM 0.33.0's V2 runner accepts at most "
+                             f"{MAX_LOGIT_BIAS_ENTRIES}")
+        if not all(isinstance(k, int) and not isinstance(k, bool) for k in lb):
+            raise ValueError("logit_bias keys must be int token ids")
+
+
+def model_runner(lines) -> str | None:
+    """"V1" or "V2" from vLLM's "Using V2 Model Runner" log line, None if absent."""
+    for ln in lines:
+        m = RUNNER_LINE_RE.search(ln)
+        if m:
+            return m.group(1)
+    return None
 
 
 class Engine:
@@ -169,9 +197,11 @@ class Engine:
         raise NotImplementedError
 
     def sampling_view(self, sampling: dict) -> dict:
-        """The SamplingParams the engine builds from these keyword arguments, as plain values (§5.12 item 4)."""
+        """The SamplingParams the engine builds from these keyword arguments, as plain values (§5.12 items 4 and 8).
+        `logit_bias_sha256` is computed from the built object's logit_bias, because vLLM's repr leaves it out."""
         check_sampling(sampling)
-        return {"repr": repr(sorted(sampling.items())), **{k: sampling.get(k) for k in sorted(SAMPLING_KEYS)}}
+        return {"repr": repr(sorted(sampling.items())), **{k: sampling.get(k) for k in sorted(SAMPLING_KEYS)},
+                "logit_bias_sha256": C.bias_sha256(sampling.get("logit_bias"))}
 
     def log_lines(self) -> list[str]:
         return []
@@ -193,7 +223,7 @@ class LineTee(io.TextIOBase):
     handler could be dropped; replacing sys.stdout before `import vllm` catches the lines either way."""
 
     KEEP = re.compile(r"KV cache size|Maximum concurrency|overridden|attention backend|Using .*backend|"
-                      r"max_model_len|WARNING|ERROR", re.I)
+                      r"Model Runner|max_model_len|WARNING|ERROR", re.I)
 
     def __init__(self, stream, tail: int = 400):
         super().__init__()
@@ -275,7 +305,8 @@ class VllmEngine(Engine):
         from vllm import SamplingParams
         check_sampling(sampling)
         sp = SamplingParams(**sampling)
-        return {"repr": repr(sp), **{k: getattr(sp, k) for k in sorted(SAMPLING_KEYS)}}
+        return {"repr": repr(sp), **{k: getattr(sp, k) for k in sorted(SAMPLING_KEYS)},
+                "logit_bias_sha256": C.bias_sha256(getattr(sp, "logit_bias", None))}
 
     def generate(self, requests: list[GenRequest]) -> list[GenOutput]:
         from vllm import SamplingParams, TokensPrompt
@@ -288,11 +319,12 @@ class VllmEngine(Engine):
         if len(outs) != len(requests):
             raise ValueError(f"vLLM returned {len(outs)} outputs for {len(requests)} requests")
         res = []
-        for o in outs:
+        for o, sp in zip(outs, params):
             if len(o.outputs) != 1:
                 raise ValueError(f"request {o.request_id}: {len(o.outputs)} completions, expected 1 (n = 1)")
             c = o.outputs[0]
-            res.append(GenOutput(c.text, list(c.token_ids), c.finish_reason, c.stop_reason))
+            res.append(GenOutput(c.text, list(c.token_ids), c.finish_reason, c.stop_reason,
+                                 C.bias_sha256(getattr(sp, "logit_bias", None))))   # the object submitted
         return res
 
     def log_lines(self) -> list[str]:
@@ -311,6 +343,7 @@ class VllmEngine(Engine):
     def info(self) -> dict:
         return {**super().info(), "vllm": self.version, "torch": self.torch_version, "cuda": self.cuda_version,
                 "llm_kwargs": self.cfg.llm_kwargs(), "lora": bool(self.lora),
+                "model_runner": model_runner(self.tee.kept),
                 "env": {k: os.environ.get(k) for k in (*C.ENGINE_ENV, "CUDA_VISIBLE_DEVICES")}}
 
 # ---------------------------------------------------------------- fake (tests)
@@ -324,6 +357,7 @@ def fake_output(req: GenRequest, max_model_len: int, eos_id: int) -> GenOutput:
     vLLM 0.33.0 does (module docstring): one of an EOS stop, a stop-token stop, a stop-string stop or a length stop."""
     s = req.sampling
     check_sampling(s)
+    sha = C.bias_sha256(s.get("logit_bias"))
     key = hashlib.sha256(json.dumps([list(req.prompt_ids), s.get("seed")]).encode()).hexdigest()
     rng = random.Random(int(key[:16], 16))
     cap = min(s["max_tokens"], max_model_len - len(req.prompt_ids))
@@ -339,12 +373,12 @@ def fake_output(req: GenRequest, max_model_len: int, eos_id: int) -> GenOutput:
         ids = body(rng.randint(min_tokens, min(cap - 1, min_tokens + 40)))
         end = rng.choice(end_ids)
         reason = None if (end == eos_id and not s.get("ignore_eos")) else end
-        return GenOutput(text(ids), ids + [end], "stop", reason)
+        return GenOutput(text(ids), ids + [end], "stop", reason, sha)
     if mode <= 6 and stops and cap - len(FAKE_STOP_STRING_IDS) > min_tokens:
         ids = body(rng.randint(min_tokens + 1, min(cap - len(FAKE_STOP_STRING_IDS), min_tokens + 40)))
-        return GenOutput(text(ids), ids + list(FAKE_STOP_STRING_IDS), "stop", rng.choice(stops))
+        return GenOutput(text(ids), ids + list(FAKE_STOP_STRING_IDS), "stop", rng.choice(stops), sha)
     ids = body(cap)
-    return GenOutput(text(ids), ids, "length", None)
+    return GenOutput(text(ids), ids, "length", None, sha)
 
 
 class FakeEngine(Engine):
@@ -445,6 +479,8 @@ class HfDebugEngine(Engine):
                   "eos_token_id": end_ids or [self.eos_token_id], "pad_token_id": C.PAD_ID}
             if s.get("min_p"):
                 kw["min_p"] = s["min_p"]
+            if s.get("logit_bias"):        # deviation 3: added to the logits before the temperature/top-k/top-p warpers
+                kw["sequence_bias"] = {(int(t),): float(b) for t, b in s["logit_bias"].items()}
             if s.get("stop"):
                 kw.update(stop_strings=list(s["stop"]), tokenizer=self.tok)
             torch.manual_seed(s.get("seed") or 0)
@@ -452,8 +488,10 @@ class HfDebugEngine(Engine):
             with torch.no_grad():
                 out = self.model.generate(ids, attention_mask=torch.ones_like(ids), **kw)
             new = out[0, ids.shape[1]:].tolist()
-            outs.append(hf_postprocess(new, self.tok, stop_strings=list(s.get("stop") or []), end_ids=end_ids,
-                                       eos_id=self.eos_token_id, cap=cap))
+            out = hf_postprocess(new, self.tok, stop_strings=list(s.get("stop") or []), end_ids=end_ids,
+                                 eos_id=self.eos_token_id, cap=cap)
+            out.logit_bias_sha256 = C.bias_sha256(s.get("logit_bias"))
+            outs.append(out)
         return outs
 
 # ---------------------------------------------------------------- factory

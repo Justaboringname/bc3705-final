@@ -531,7 +531,7 @@ def test_gate_record_for_students_on_math500(tmp_path):
     assert out["sha256"] == C.sha256_file(rec) and out["adapter_sha256"] == sha
 
 
-def test_prereg_guard_needs_the_predictions_file(tmp_path):
+def test_prereg_guard_needs_the_predictions_file(tmp_path, monkeypatch):
     """Guard (i), review finding: any 40-hex sha used to pass. Now the checkout must hold the dated predictions file
     of the pre-registration commit (and, with git, the commit must contain it, see test_common)."""
     argv = ["--run", "B0", "--dataset", "math500", "--k", "4", "--prereg-commit", SHA_B, "--eval-commit", SHA_A,
@@ -540,7 +540,10 @@ def test_prereg_guard_needs_the_predictions_file(tmp_path):
         G.prepare(args(*argv))
     (tmp_path / "predictions").mkdir()
     (tmp_path / "predictions" / "2026-11-13-distillation.md").write_text("P1-P5\n")
-    with pytest.raises(FileNotFoundError):                    # past guard (i): it stops only at the missing data file
+    with pytest.raises(ValueError, match="still 'proposed'"):  # past guard (i): deviation 4's gate stops MATH-500
+        G.prepare(args(*argv))
+    monkeypatch.setattr(C, "check_think_tie_for", lambda dataset, **kw: {"status": "adopted"})
+    with pytest.raises(FileNotFoundError):                    # past both: it stops only at the missing data file
         G.prepare(args(*argv))
     assert C.check_prereg(SHA_B, tmp_path)["git"].startswith("not checked")      # a Kaggle copy without .git
 
@@ -561,7 +564,8 @@ def test_main_refuses_a_debug_engine_on_math500(tmp_path, monkeypatch):
 def _n1k_rows(probs, session, **over):
     base = {"run_id": "N1k-s0", "sample_idx": 0, "session_id": session, "adapter_sha256": "c" * 64,
             "dtype": "float16", "max_model_len": 12288, "model_sha": C.BASE_REVISION, "max_tokens": 8192,
-            "temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "engine": "vllm==0.33.0"}
+            "temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "engine": "vllm==0.33.0",
+            "logit_bias_sha256": C.logit_bias_sha256_for("student")}
     return [{**base, "unique_id": u, **over} for u in C.anchor_ids(probs)]
 
 
@@ -766,13 +770,16 @@ def test_vllm_engine_wiring(fake_vllm, tmp_path):
     prompts, params, lora = fake_vllm["generate"]
     assert prompts == [{"prompt_token_ids": [1, 2]}] * 3 and lora == ("lora", "N1k-s0", 1, "/kaggle/input/n1k")
     assert [p.seed for p in params] == [0, 1, 2] and len({id(p) for p in params}) == 3   # one object per request
-    assert outs[0] == E.GenOutput("t0", [7, 8, C.EOS_ID], "stop", None)
+    assert all(p.logit_bias == {C.THINK_CLOSE_ID: C.tie_bias(2228)[C.THINK_CLOSE_ID]} for p in params)  # deviation 3
+    assert outs[0] == E.GenOutput("t0", [7, 8, C.EOS_ID], "stop", None, C.logit_bias_sha256_for("student"))
     kv = eng.kv_cache_info()
     assert kv["kv_cache_size_tokens"] == 36000 and "Maximum concurrency" in kv["log_lines"][0]
     assert G.kv_check(eng)["ok"]
     view = eng.sampling_view(C.sampling_kwargs("student", 5))
     assert view["seed"] == 5 and view["stop_token_ids"] == [C.EOS_ID]
+    assert view["logit_bias_sha256"] == C.logit_bias_sha256_for("student")        # from the built object
     assert G.sampling_check(eng, "student", [0, 1], 12288)["ok"]
+    assert G.logit_bias_check(eng, "student", [0, 1])["ok"]
 
 
 def test_sampling_check_for_ref_with_vllms_normal_form(fake_vllm):
@@ -829,7 +836,8 @@ def test_main_end_to_end_on_dev(tmp_path, base_tok):
     recs = json.loads((tmp_path / "res" / "sessions" / "mac-dev.json").read_text())["records"]
     assert [r["status"] for r in recs] == ["ok", "ok"] and recs[1]["result"]["written"] == 0
     assert all(v["ok"] for v in recs[0]["checklist"].values()) and set(recs[0]["checklist"]) == {
-        "1_tokenizer", "2_output_cap", "3_prompt_hashes", "4_sampling", "5_kv_cache", "6_extract_tests"}
+        "1_tokenizer", "2_output_cap", "3_prompt_hashes", "4_sampling", "5_kv_cache", "6_extract_tests",
+        "8_logit_bias"}
     assert recs[0]["health"]["n_outputs"] == 16 and recs[0]["max_model_len"] == 12288
     # the checklist stops the run: no stored DEV prompt hash for B0z in a copy of hashes.json without prompt_ids
     bare = tmp_path / "bare.json"

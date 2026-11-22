@@ -64,10 +64,15 @@ def test_reuses_training_and_prep_modules():
 
 def test_sampling_5_3_and_seeds():
     kw = C.sampling_kwargs("B0", 5)
+    # §5.3-5.5, plus deviation 3's one-entry tie-merge bias on </think> for every base-model group
     assert kw == {"temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "presence_penalty": 0.0,
-                  "n": 1, "seed": 5, "max_tokens": 8192, "stop": ["\n\nProblem:"], "stop_token_ids": [151643]}
+                  "n": 1, "seed": 5, "max_tokens": 8192, "stop": ["\n\nProblem:"], "stop_token_ids": [151643],
+                  "logit_bias": {151668: 7.708859601047175}}
     for g in C.GROUPS:
         assert C.sampling_kwargs(g, 3)["seed"] == 3 and C.sampling_kwargs(g, 3)["n"] == 1
+    for g in ("B0", "B0z", "B0m", "student"):
+        assert C.sampling_kwargs(g, 0)["logit_bias"] == {151668: 7.708859601047175}
+    assert "logit_bias" not in C.sampling_kwargs("Ref", 0)        # a singleton class gives no key at all
     with pytest.raises(ValueError):
         C.sampling_kwargs("B0", -1)
 
@@ -493,8 +498,8 @@ def _raw_row(**kw):
            "finish_reason": "stop", "stop_reason": None, "model_sha": C.BASE_REVISION, "adapter_path": "/a",
            "adapter_sha256": "a" * 64, "engine": "vllm==0.33.0", "dtype": "float16", "gpu": "Tesla T4", "part": 0,
            "max_tokens": 8192, "max_model_len": 12288, "temperature": 0.6, "top_p": 0.95, "top_k": 20,
-           "min_p": 0.0, "session_id": "s01", "prereg_commit": "b" * 40, "eval_commit": "c" * 40,
-           "timestamp": "2026-11-20T10:00:00Z"}
+           "min_p": 0.0, "logit_bias_sha256": C.logit_bias_sha256_for("student"), "session_id": "s01",
+           "prereg_commit": "b" * 40, "eval_commit": "c" * 40, "timestamp": "2026-11-20T10:00:00Z"}
     row.update(kw)
     return row
 
@@ -516,6 +521,11 @@ def test_validate_row():
     assert any("n_gen_tokens" in e for e in C.validate_row(_raw_row(n_gen_tokens=2), "raw"))
     assert any("type" in e for e in C.validate_row(_raw_row(sample_idx=True), "raw"))
     assert any("unexpected" in e for e in C.validate_row(_raw_row(correct=1), "raw"))
+    # deviation 3: only rows that are not MATH-500 (all written before the bias) may lack logit_bias_sha256
+    no_field = {k: v for k, v in _raw_row().items() if k != "logit_bias_sha256"}
+    assert C.validate_row(no_field, "raw") == ["missing logit_bias_sha256"]
+    assert C.validate_row({**no_field, "dataset": "dev", "prereg_commit": None, "level": None, "subject": None},
+                          "raw") == []
     score = {k: v for k, v in _raw_row().items() if k not in C.RAW_ONLY_FIELDS}
     score.update(extracted_answer="5", gold_answer="$5$", parse_status="ok", correct=1, correct_strict=1, boxed=True,
                  think_closed=True, n_reasoning_tokens=10, n_reflection=0, n_reflection_li=0, n_retok_tokens=12,

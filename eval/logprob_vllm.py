@@ -71,7 +71,7 @@ def prompt_logprobs_to_targets(prompt_logprobs, ids: list[int], n_prompt: int) -
 
 
 def engine_kwargs(dtype: str, with_lora: bool, gpu_memory_utilization: float | None = None,
-                  tensor_parallel_size: int = 1, pipeline_parallel_size: int = 1) -> dict:
+                  tensor_parallel_size: int = 1, pipeline_parallel_size: int = 1, enforce_eager: bool = False) -> dict:
     """LLM(...) keyword arguments: the pinned base and tokenizer revisions, the §5.3 engine values from common.py,
     max_model_len 12,288 (every DEV prompt + target is <= 4,096 tokens, §3.2 step 5), and LoRA for an adapter.
     The parallel sizes are only for the §5.8 fp32 fallback stack (float32 across both T4s)."""
@@ -89,6 +89,8 @@ def engine_kwargs(dtype: str, with_lora: bool, gpu_memory_utilization: float | N
         kw["tensor_parallel_size"] = tensor_parallel_size
     if pipeline_parallel_size > 1:
         kw["pipeline_parallel_size"] = pipeline_parallel_size
+    if enforce_eager:                   # the lab 3060 (INTERFACES reading 47): no CUDA graphs, so the KV cache fits
+        kw["enforce_eager"] = True
     return kw
 
 # ---------------------------------------------------------------- vLLM (Kaggle)
@@ -96,11 +98,11 @@ def engine_kwargs(dtype: str, with_lora: bool, gpu_memory_utilization: float | N
 
 def run(examples: list[dict], adapter_dir: Path | None, adapter_sha: str | None, dtype: str,
         gpu_memory_utilization: float | None = None, tensor_parallel_size: int = 1,
-        pipeline_parallel_size: int = 1) -> list[dict]:
+        pipeline_parallel_size: int = 1, enforce_eager: bool = False) -> list[dict]:
     """All examples in one LLM.generate call (outputs come back in request order); returns logprob rows in
     example order."""
     kw = engine_kwargs(dtype, adapter_dir is not None, gpu_memory_utilization, tensor_parallel_size,
-                       pipeline_parallel_size)
+                       pipeline_parallel_size, enforce_eager)
     os.environ.update(C.ENGINE_ENV)                 # before vLLM is imported (§5.3 determinism)
     import torch
     import vllm
@@ -137,6 +139,8 @@ def main(argv=None) -> None:
                     help="lower vLLM's default only if the prompt-logprob pass runs out of memory; log it")
     ap.add_argument("--tensor-parallel-size", type=int, default=1, help="§5.8 fallback stack only")
     ap.add_argument("--pipeline-parallel-size", type=int, default=1, help="§5.8 fallback stack only")
+    ap.add_argument("--enforce-eager", action="store_true",
+                    help="the lab 3060 only (INTERFACES reading 47; the T_C records of deviation 3)")
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--data-root", type=Path, default=C.DATA)
     ap.add_argument("--hashes", type=Path, default=C.HASHES)
@@ -151,7 +155,7 @@ def main(argv=None) -> None:
         sha = LR.adapter_sha256(a.adapter_dir, a.adapter_sha256) if a.adapter_dir else None
         examples = LR.encode_rows(C.load_tokenizer("base"), LR.dev_rows(a.n, a.data_root, a.hashes))
         rows = run(examples, a.adapter_dir, sha, a.dtype, a.gpu_memory_utilization, a.tensor_parallel_size,
-                   a.pipeline_parallel_size)
+                   a.pipeline_parallel_size, a.enforce_eager)
         LR.write_rows(out, rows, a.overwrite)
     except ValueError as e:
         sys.exit(f"logprob_vllm: {e}")

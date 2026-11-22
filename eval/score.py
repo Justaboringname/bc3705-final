@@ -319,6 +319,15 @@ def check_raw_rows(rows: list[dict], run_id: str, dataset: str, problem_ids) -> 
         seen.add(key)
         if bad:
             errs.append(f"{run_id} row {n}: " + "; ".join(bad))
+    vals = {C.with_legacy_nulls(r).get("logit_bias_sha256") for r in rows}       # deviation 3
+    if len(vals) > 1:
+        errs.append(f"{run_id}: rows with different logit_bias_sha256 {sorted(map(str, vals))}; a run is decoded "
+                    f"with one rule")
+    elif dataset == "math500" and group != "Ref":
+        want = C.logit_bias_sha256_for(group)
+        if vals != {want}:
+            errs.append(f"{run_id}: MATH-500 rows decoded with logit_bias {sorted(map(str, vals))}, the committed "
+                        f"manifest gives {want} (deviation 3)")
     return errs
 
 
@@ -361,7 +370,9 @@ def assemble(raw: dict, vals: dict, gold: str, marks: dict, score_commit: str) -
     if set(marks) != set(C.MARKER_FIELDS):
         raise ValueError(f"marker_fields returned {sorted(marks)}, expected {sorted(C.MARKER_FIELDS)}")
     src = {**raw, **vals, "gold_answer": gold, **marks, "score_commit": score_commit}
-    return {f: src[f] for f in C.SCORE_FIELDS}
+    # a raw row written before deviation 3 has no logit_bias_sha256; its score row leaves it out too, so re-scoring
+    # setup-1 rows reproduces their score files byte for byte (validate_row reads the absent field as null)
+    return {f: src[f] for f in C.SCORE_FIELDS if f in src or f not in C.LEGACY_NULL_FIELDS}
 
 
 def score_chunk(rows: list[dict], sc: Scorer) -> list[dict]:
@@ -402,6 +413,7 @@ def load_partial(path: Path, raw_by_key: dict, score_commit: str) -> dict | None
     for r in C.read_jsonl(path):
         key = (r.get("unique_id"), r.get("sample_idx"))
         raw = raw_by_key.get(key)
+        raw = None if raw is None else C.with_legacy_nulls(raw)
         if raw is None or r.get("score_commit") != score_commit or any(r.get(f) != raw[f] for f in RAW_COPIED):
             return None
         keep[key] = r

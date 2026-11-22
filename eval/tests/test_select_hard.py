@@ -63,7 +63,7 @@ def raw_row(uid, j, text, *, engine="vllm==0.33.0", run_id="B0-sel", dataset="n3
             "finish_reason": finish, "stop_reason": None, "model_sha": C.BASE_REVISION, "adapter_path": None,
             "adapter_sha256": None, "engine": engine, "dtype": "float16", "gpu": "Tesla T4", "part": part,
             "max_tokens": 8192, "max_model_len": 12288, "temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0,
-            "session_id": "ksel", "prereg_commit": None, "eval_commit": "c" * 40, "timestamp": "2026-11-20T10:00:00Z"}
+            "logit_bias_sha256": None, "session_id": "ksel", "prereg_commit": None, "eval_commit": "c" * 40, "timestamp": "2026-11-20T10:00:00Z"}
     return {f: vals[f] for f in C.RAW_FIELDS}
 
 

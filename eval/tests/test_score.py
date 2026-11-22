@@ -45,7 +45,8 @@ def raw_row(run_id, uid, j, text, ids=None, *, group=None, dataset="dev", level=
             "adapter_path": None, "adapter_sha256": None,
             "engine": "vllm==0.33.0" if dataset == "math500" else "fake", "dtype": "float16", "gpu": "cpu",
             "part": part, "max_tokens": C.MAX_TOKENS[group], "max_model_len": 12288, "temperature": 0.6,
-            "top_p": 0.95, "top_k": 20, "min_p": 0.0, "session_id": "s01",
+            "top_p": 0.95, "top_k": 20, "min_p": 0.0, "logit_bias_sha256": C.logit_bias_sha256_for(group),
+            "session_id": "s01",
             "prereg_commit": "b" * 40 if dataset == "math500" else None, "eval_commit": "c" * 40,
             "timestamp": "2026-11-20T10:00:00Z"}
     return {f: vals[f] for f in C.RAW_FIELDS}

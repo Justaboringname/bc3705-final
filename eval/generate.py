@@ -31,15 +31,19 @@ What one invocation does, in order:
      anchor (§5.9) to be complete for this GPU part first;
    - students: the adapter sha256 equals the run config and adapter_config.json holds the §4.3 values (§5.12
      item 7); on MATH-500 also --gate-record, the §5.3 parity summary of the N1k-s0 adapter;
-   - N1k-s0-rerun: a fresh session with N1k-s0's settings (§5.9).
+   - N1k-s0-rerun: a fresh session with N1k-s0's settings (§5.9);
+   - deviation 3: manifests/think_tie.json holds a consistent entry for the run's checkpoint (C.think_tie_entry).
 2. Prompts (§5.2): token ids from the pinned tokenizers (eval/prompts.py); their hashes equal manifests/hashes.json
    (§5.12 item 3); max_model_len from the longest prompt of the whole dataset (§5.3 "Engine memory").
 3. The engine loads, then the rest of the §5.12 checklist runs: tokenizer assertions on the engine tokenizer
    (item 1), the output-cap assertion (item 2), the logged SamplingParams (item 4), the KV-cache lines (item 5),
-   the extraction unit tests (item 6).
-4. Shards of 50 problems x the run's samples (§5.11). One request per (problem, sample j) with seed j; B0 sample j
-   uses exemplar set E(j mod 4). Each finished shard is appended to results/raw/<run_id>.part-<gpu>.jsonl and
-   fsynced; on restart every (unique_id, sample_idx) already in the file is skipped.
+   the extraction unit tests (item 6), and the logit_bias hash of the built SamplingParams against the manifest
+   (item 8, deviation 3).
+4. Shards of --shard-size problems x the run's samples (§5.11: 50; deviation 8: 10). One request per (problem,
+   sample j) with seed j, plus the deviation-3 logit_bias of the group's checkpoint; B0 sample j uses exemplar set
+   E(j mod 4). Each finished shard is appended to results/raw/<run_id>.part-<gpu>.jsonl and fsynced; on restart
+   every (unique_id, sample_idx) already in the file is skipped. With --deadline-epoch (deviation 8) no shard starts
+   unless 1.25 x its projected time fits before the deadline, and the engine is not loaded if the first does not.
 5. A score-free health report of this part (§8: hit-limit rate, n_gen_tokens, the §5.8 token-id check), and a
    record in results/sessions/<session_id>.json. For N1k-s0 on MATH-500, the first student generation (§9.5),
    a run of >= 50 consecutive token id 0 triggers the §5.8 fp32 fallback rule: exit code 3.
@@ -272,6 +276,8 @@ class Plan:
     adapter_path: str | None = None
     adapter_sha256: str | None = None
     shard_size: int = SHARD_SIZE
+    deadline_epoch: float | None = None          # deviation 8: no new shard unless it is projected to end by then
+    ref_seconds_per_output: float | None = None  # deviation 8: the reference per-output time for that projection
     notes: dict = field(default_factory=dict)
 
     @property
@@ -282,9 +288,10 @@ class Plan:
         return [(p.unique_id, j) for p in self.problems for j in self.samples]
 
 
-# fields that must agree between rows already in a part file and the rows this process would write
+# fields that must agree between rows already in a part file and the rows this process would write; with
+# logit_bias_sha256 (deviation 3), rows made before and after the tie-merge bias never mix in one file
 RESUME_FIELDS = ("group", "dataset", "model_sha", "adapter_sha256", "engine", "dtype", "max_tokens", "max_model_len",
-                 "temperature", "top_p", "top_k", "min_p")
+                 "temperature", "top_p", "top_k", "min_p", "logit_bias_sha256")
 
 
 # the selection pass (change 25): one value each over all 6,000 rows; eval/select_hard.py checks the same fields
@@ -299,6 +306,7 @@ def settings(plan: Plan, engine: E.Engine) -> dict:
             "gpu": engine.device_name, "part": plan.gpu, "max_tokens": C.MAX_TOKENS[plan.group],
             "max_model_len": engine.max_model_len, "temperature": C.SAMPLING["temperature"],
             "top_p": C.SAMPLING["top_p"], "top_k": C.SAMPLING["top_k"], "min_p": C.SAMPLING["min_p"],
+            "logit_bias_sha256": C.logit_bias_sha256_for(plan.group),
             "session_id": plan.session_id, "prereg_commit": plan.prereg_commit, "eval_commit": plan.eval_commit}
 
 
@@ -308,6 +316,9 @@ def make_row(base: dict, problem: C.Problem, j: int, prompt: PR.Prompt, out: E.G
     other than stop / length (abort, error, repetition), so such an output is never written."""
     if out.finish_reason not in C.FINISH_REASONS:
         raise ValueError(f"{problem.unique_id} sample {j}: finish_reason {out.finish_reason!r} is not stop/length")
+    if out.logit_bias_sha256 != E.UNREPORTED and out.logit_bias_sha256 != base["logit_bias_sha256"]:
+        raise ValueError(f"{problem.unique_id} sample {j}: the engine submitted logit_bias {out.logit_bias_sha256}, "
+                         f"the manifest gives {base['logit_bias_sha256']} (deviation 3)")
     ids = strip_final_stop(out.token_ids, out.finish_reason, C.STOP_TOKEN_IDS[base["group"]], eos_id)
     vals = {**base, "unique_id": problem.unique_id, "level": problem.level, "subject": problem.subject,
             "sample_idx": j, "sample_seed": j, "exemplar_set": prompt.exemplar_set,
@@ -335,13 +346,17 @@ def check_existing(rows: list[dict], plan: Plan, base: dict) -> None:
     prompts = {(p.unique_id, j): PR.build_prompt(plan.group, p, j, plan.ctx).sha256
                for p in plan.problems for j in plan.samples}
     seen = set()
-    for r in rows:
+    for r in map(C.with_legacy_nulls, rows):
         key = (r.get("unique_id"), r.get("sample_idx"))
         if r.get("run_id") != plan.run.run_id or r.get("dataset") != plan.dataset:
             raise ValueError(f"{plan.out_path}: holds a row of {r.get('run_id')}/{r.get('dataset')}")
         if key in seen:
             raise ValueError(f"part files of {plan.run.run_id} next to {plan.out_path}: duplicate row {key}")
         seen.add(key)
+        if r.get("logit_bias_sha256") != base["logit_bias_sha256"]:      # deviation 3: one value over the whole run
+            raise ValueError(f"{plan.out_path}: row {key} (some part file of {plan.run.run_id}) has logit_bias_sha256 "
+                             f"{r.get('logit_bias_sha256')}, this run {base['logit_bias_sha256']}; rows with and "
+                             f"without the tie-merge bias never mix in one run")
         if plan.dataset == C.SELECTION_DATASET:      # §3.2 step 15 "Machine": every row of the pass, in every part
             mixed = [f for f in SELECTION_ONE_VALUE_FIELDS if r.get(f) != base[f]]
             if mixed:
@@ -363,12 +378,32 @@ def shard_list(problems: list[C.Problem], size: int) -> list[list[C.Problem]]:
     return [problems[i:i + size] for i in range(0, len(problems), size)]
 
 
-def generate_run(plan: Plan, engine: E.Engine, log=print) -> dict:
+DEADLINE_MARGIN = 1.25          # deviation 8: a shard starts only if 1.25 x its projected time fits before the deadline
+
+
+def projected_shard_seconds(n_outputs: int, longest_shard_s: float, ref_seconds_per_output: float | None) -> float:
+    """Deviation 8: a shard's projected wall time, the larger of the longest shard of this run so far in this
+    process and the reference per-output time x the shard's outputs."""
+    return max(longest_shard_s, (ref_seconds_per_output or 0.0) * n_outputs)
+
+
+def shard_fits(now: float, deadline_epoch: float | None, n_outputs: int, longest_shard_s: float,
+               ref_seconds_per_output: float | None) -> bool:
+    """True if no deadline is set, or now + 1.25 x the projected shard time is at most the deadline."""
+    if deadline_epoch is None:
+        return True
+    return now + DEADLINE_MARGIN * projected_shard_seconds(n_outputs, longest_shard_s,
+                                                           ref_seconds_per_output) <= deadline_epoch
+
+
+def generate_run(plan: Plan, engine: E.Engine, log=print, clock=None) -> dict:
     """§5.11 loop. Before the first shard the torn tail of the part file (if any) is cut; then every shard's
     missing (unique_id, sample_idx) pairs are generated in one engine call, in (dataset index, j) order, and the
     shard's rows are appended and fsynced together. A pair already in another part file of the run (e.g. the
     other half of an anchor made by two processes, before a one-process step of the same session) counts as
-    done, so no key is ever written twice. Returns counts."""
+    done, so no key is ever written twice. With plan.deadline_epoch (deviation 8), no shard starts unless it is
+    projected to finish by then; the rest waits for the next version (resume). Returns counts."""
+    clock = clock or time.time
     path = plan.out_path
     cut = C.repair_tail(path)
     existing = [r for p in part_files(plan) for r in C.read_jsonl(p)]
@@ -377,12 +412,20 @@ def generate_run(plan: Plan, engine: E.Engine, log=print) -> dict:
     done = C.done_keys(existing)
     shards = shard_list(plan.problems, plan.shard_size)
     written = skipped = 0
-    t0 = time.time()
+    stopped_at = None
+    longest = 0.0
+    t0 = clock()
     for si, shard in enumerate(shards):
         todo = [(p, j) for p in shard for j in plan.samples if (p.unique_id, j) not in done]
         skipped += len(shard) * len(plan.samples) - len(todo)
         if not todo:
             continue
+        if not shard_fits(clock(), plan.deadline_epoch, len(todo), longest, plan.ref_seconds_per_output):
+            stopped_at = si
+            log(f"[{plan.run.run_id} part {plan.gpu}] deadline: shard {si + 1}/{len(shards)} ({len(todo)} outputs) "
+                f"would not finish by the version deadline; stopping here, the next version resumes", flush=True)
+            break
+        ts = clock()
         prompts = [PR.build_prompt(plan.group, p, j, plan.ctx) for p, j in todo]
         for (p, j), pr in zip(todo, prompts):
             if pr.exemplar_set != C.exemplar_set(plan.group, j):
@@ -391,14 +434,21 @@ def generate_run(plan: Plan, engine: E.Engine, log=print) -> dict:
         outs = engine.generate(reqs)
         if len(outs) != len(reqs):
             raise ValueError(f"engine returned {len(outs)} outputs for {len(reqs)} requests")
+        if engine.is_real and any(o.logit_bias_sha256 == E.UNREPORTED for o in outs):
+            raise ValueError("the real engine did not report the logit_bias it submitted (deviation 3)")
         rows = [make_row(base, p, j, pr, o, engine.eos_token_id) for (p, j), pr, o in zip(todo, prompts, outs)]
         C.append_jsonl(path, rows)
         done |= {(p.unique_id, j) for p, j in todo}
         written += len(rows)
+        longest = max(longest, clock() - ts)
         log(f"[{plan.run.run_id} part {plan.gpu}] shard {si + 1}/{len(shards)}: {len(rows)} rows "
-            f"({written} new, {skipped} already present, {time.time() - t0:.0f} s)", flush=True)
-    return {"path": str(path), "written": written, "skipped": skipped, "torn_bytes_cut": cut,
-            "planned": len(plan.keys())}
+            f"({written} new, {skipped} already present, {clock() - t0:.0f} s)", flush=True)
+    out = {"path": str(path), "written": written, "skipped": skipped, "torn_bytes_cut": cut,
+           "planned": len(plan.keys())}
+    if plan.deadline_epoch is not None:
+        out.update(deadline_epoch=plan.deadline_epoch, stopped_by_deadline=stopped_at is not None,
+                   stopped_at_shard=stopped_at, longest_shard_seconds=round(longest, 1))
+    return out
 
 # ---------------------------------------------------------------- health numbers (§5.8, §8)
 
@@ -493,6 +543,25 @@ def sampling_check(engine: E.Engine, group: str, samples: list[int], max_model_l
         errs.append(f"engine max_model_len {engine.max_model_len} != {max_model_len}")
     return {"ok": not errs, "errors": errs, "sampling_params": views, "max_tokens": C.MAX_TOKENS[group],
             "stop": C.STOP_STRINGS[group], "stop_token_ids": C.STOP_TOKEN_IDS[group], "max_model_len": max_model_len}
+
+
+def logit_bias_check(engine: E.Engine, group: str, samples: list[int]) -> dict:
+    """Item 8 (deviation 3): the manifest entry of the group's checkpoint is consistent (C.think_tie_entry), and the
+    logit_bias of the SamplingParams the engine builds for every sample hashes to the manifest's logit_bias_sha256
+    (null when the class is {151668} alone). The hash is taken from the built object, not its repr, which vLLM
+    0.33.0 prints without logit_bias."""
+    try:
+        entry = C.think_tie_entry(*C.model_for(group))
+        want = C.logit_bias_sha256_for(group)         # status-aware: a withdrawn rule wants no bias
+        status = C.think_tie_status()
+    except ValueError as e:
+        return {"ok": False, "detail": str(e)}
+    got = {j: engine.sampling_view(C.sampling_kwargs(group, j)).get("logit_bias_sha256") for j in samples}
+    bad = sorted(j for j, v in got.items() if v != want)
+    return {"ok": not bad, "errors": [f"samples {bad}: logit_bias_sha256 != manifest {want}"] if bad else [],
+            "manifest_logit_bias_sha256": want, "status": status, "entry_logit_bias_sha256": entry.get("logit_bias_sha256"),
+            "n_class": entry.get("n_class"), "ids_sha256": entry.get("ids_sha256"), "bias": entry.get("bias"),
+            "checkpoint": C.checkpoint_key(*C.model_for(group))}
 
 
 def kv_check(engine: E.Engine) -> dict:
@@ -631,8 +700,8 @@ def check_rerun_plan(results_root: Path, session_id: str, adapter_sha256: str | 
     want = {"adapter_sha256": adapter_sha256, "dtype": E.DTYPES[dtype], "max_model_len": max_model_len,
             "model_sha": C.model_for("student")[1], "max_tokens": C.MAX_TOKENS["student"],
             "temperature": C.SAMPLING["temperature"], "top_p": C.SAMPLING["top_p"], "top_k": C.SAMPLING["top_k"],
-            "min_p": C.SAMPLING["min_p"]}
-    diff = sorted({f for r in orig for f, v in want.items() if r.get(f) != v})
+            "min_p": C.SAMPLING["min_p"], "logit_bias_sha256": C.logit_bias_sha256_for("student")}
+    diff = sorted({f for r in orig for f, v in want.items() if C.with_legacy_nulls(r).get(f) != v})
     if diff:
         raise ValueError(f"§5.9: the re-run needs N1k-s0's settings, but {diff} differ")
     return {"original_sessions": sorted({r["session_id"] for r in orig}),
@@ -764,7 +833,11 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--adapter-dir", help="students: the adapter directory (adapter_model.safetensors)")
     ap.add_argument("--backend", choices=E.BACKENDS, default="vllm")
     ap.add_argument("--subset", default="all", help="all | math250 (§9.4 step 7) | first:N (DEV only)")
-    ap.add_argument("--shard-size", type=int, default=SHARD_SIZE)
+    ap.add_argument("--shard-size", type=int, default=SHARD_SIZE, help="§5.11: 50; deviation 8 passes 10")
+    ap.add_argument("--deadline-epoch", type=float, default=None,
+                    help="deviation 8: unix time by which every started shard must be projected to finish")
+    ap.add_argument("--ref-seconds-per-output", type=float, default=None,
+                    help="deviation 8: reference wall seconds per output of this run (needed with --deadline-epoch)")
     ap.add_argument("--dtype", choices=tuple(E.DTYPES), default="half", help="float32 only under the §5.8 fallback")
     ap.add_argument("--enforce-eager", action="store_true", help="Ref retry 1 (§5.3 Engine memory)")
     ap.add_argument("--tensor-parallel-size", type=int, default=1, help="Ref retry 2 / §5.8 fallback; needs --n-gpus 1")
@@ -795,6 +868,13 @@ def prepare(a, *, base_tok=None, ref_tok=None) -> tuple[Plan, dict, dict]:
     if run.priority == "anchor" and run.run_id != C.anchor_run_id(a.session_id):
         raise ValueError(f"an anchor belongs to its session: use --run {C.anchor_run_id(a.session_id)} (§5.9)")
     samples = C.sample_indices(run, a.k)
+    deadline = getattr(a, "deadline_epoch", None)
+    ref_s = getattr(a, "ref_seconds_per_output", None)
+    if deadline is not None and (ref_s is None or ref_s <= 0):
+        raise ValueError("--deadline-epoch needs --ref-seconds-per-output > 0 (deviation 8)")
+    if ref_s is not None and deadline is None:
+        raise ValueError("--ref-seconds-per-output only goes with --deadline-epoch (deviation 8)")
+    tie = C.think_tie_entry(*C.model_for(run.group))   # deviation 3: no sampling without the manifest entry
     if a.debug_skip_checklist and (a.backend == "vllm" or a.dataset != "dev"):
         raise ValueError("--debug-skip-checklist is for debug backends on DEV only (§5.12)")
     if a.tensor_parallel_size * a.pipeline_parallel_size > 1 and a.n_gpus != 1:
@@ -804,9 +884,13 @@ def prepare(a, *, base_tok=None, ref_tok=None) -> tuple[Plan, dict, dict]:
     eval_commit = a.eval_commit or C.git_commit()
     if not eval_commit or not C.COMMIT_RE.fullmatch(eval_commit):
         raise ValueError("no git checkout here: pass --eval-commit <40-hex sha of this code>")
-    notes: dict = {"subset": a.subset}
+    notes: dict = {"subset": a.subset,
+                   "think_tie": {"checkpoint": C.checkpoint_key(*C.model_for(run.group)), "n_class": tie["n_class"],
+                                 "ids_sha256": tie["ids_sha256"],
+                                 "logit_bias_sha256": C.logit_bias_sha256_for(run.group)}}
     if a.dataset == "math500":                  # guard (i), second part: the commit holds the predictions (§8)
         notes["prereg"] = C.check_prereg(prereg, a.repo_root, [eval_commit])
+    notes["think_tie"].update(C.check_think_tie_for(a.dataset, hashes_path=a.hashes))   # deviations 3-4
     checks = {}
     adapter_path = adapter_sha = None
     if run.group == "student":
@@ -851,6 +935,7 @@ def prepare(a, *, base_tok=None, ref_tok=None) -> tuple[Plan, dict, dict]:
                 ctx=ctx, max_model_len=mml, out_path=C.raw_path(run.run_id, a.gpu, a.dataset, a.results_root),
                 session_id=a.session_id, eval_commit=eval_commit, prereg_commit=prereg,
                 adapter_path=adapter_path, adapter_sha256=adapter_sha, shard_size=a.shard_size,
+                deadline_epoch=deadline, ref_seconds_per_output=ref_s,
                 notes={**notes, "longest_prompt": {"tokens": longest, "unique_id": longest_id}})
     return plan, checks, probes
 
@@ -900,9 +985,22 @@ def main(argv=None, *, extract_runner=run_extract_tests, engine_factory=None, ba
         record["checklist"] = checks                      # the same dict: items 1-6 are added below
         record["samples"], record["max_model_len"] = plan.samples, plan.max_model_len
         record["planned_outputs"] = len(plan.keys())
-        for key in ("prereg", "adapter", "gate_record", "rerun"):     # what guard (i), item 7 and §5.9 checked
+        for key in ("prereg", "adapter", "gate_record", "rerun", "think_tie"):   # guard (i), item 7, §5.9, dev. 3
             if key in plan.notes:
                 record[key] = plan.notes[key]
+        if plan.deadline_epoch is not None:                           # deviation 8, before the engine loads
+            done = C.done_keys(r for p in part_files(plan) for r in C.read_jsonl(p)) if plan.out_path.parent.exists() \
+                else set()
+            first = next((sh for sh in shard_list(plan.problems, plan.shard_size)
+                          if any((p.unique_id, j) not in done for p in sh for j in plan.samples)), None)
+            n_first = 0 if first is None else sum((p.unique_id, j) not in done for p in first for j in plan.samples)
+            record["deadline"] = {"deadline_epoch": plan.deadline_epoch,
+                                  "ref_seconds_per_output": plan.ref_seconds_per_output, "first_shard_outputs": n_first}
+            if n_first and not shard_fits(time.time(), plan.deadline_epoch, n_first, 0.0, plan.ref_seconds_per_output):
+                record.update(status="deadline", checklist=checks)
+                print(f"{plan.run.run_id} part {plan.gpu}: its next shard ({n_first} outputs) would not finish by the "
+                      f"version deadline; not loading the engine (deviation 8)", flush=True)
+                return 0
         print(f"{plan.run.run_id} on {plan.dataset}, part {plan.gpu}/{plan.n_gpus}: {len(plan.problems)} problems x "
               f"samples {plan.samples}, max_model_len {plan.max_model_len} -> {plan.out_path}", flush=True)
         if not plan.problems:
@@ -926,6 +1024,7 @@ def main(argv=None, *, extract_runner=run_extract_tests, engine_factory=None, ba
         checks["1_tokenizer"] = check_engine_tokenizer(plan.group, engine.get_tokenizer(), probes["dev_problem"],
                                                        probes["first_prompt"])
         checks["4_sampling"] = sampling_check(engine, plan.group, plan.samples, plan.max_model_len)
+        checks["8_logit_bias"] = logit_bias_check(engine, plan.group, plan.samples)
         checks["2_output_cap"] = output_cap_check(engine, probes["cap_prompt"].token_ids)
         checks["5_kv_cache"] = kv_check(engine)
         record.update(checklist=checks, engine=engine.info())

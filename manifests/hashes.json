@@ -16,6 +16,13 @@
         "Math StackExchange": 837
       }
     },
+    "manifests/think_tie.json": {
+      "checkpoints": [
+        "Qwen/Qwen3-4B-Base@906bfd4b4dc7f14ee4320094d8b41684abff8539"
+      ],
+      "sha256": "060411d2a6700f2be4ab474f37a60ad849ec923dde6afeb36630d5ed4181fca0",
+      "status": "proposed"
+    },
     "prompt_ids": {
       "dev": {
         "B0/E0": "e8fb589607be8a8b4769e896758538bef1c645e2e8417be56ca554c43c2c25c4",

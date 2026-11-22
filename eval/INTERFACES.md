@@ -592,3 +592,72 @@ Readings the code takes where the protocol leaves a choice open (Emily agreed to
 45. **Unparsable golds stop the selection.** A gold that Math-Verify cannot parse would make its problem "failed" whatever the model wrote. N3k passed the answer filter (§3.2 step 6), so we expect none; `select` refuses the pass if `score.py`'s report lists one.
 46. **`--health` follows the same pairing** as scoring: `B0-sel` on `n3k` only.
 47. **The selection pass on the lab RTX 3060 (added by Emily's side, 2026-11-19).** At vLLM's default `gpu_memory_utilization` of 0.92 the engine asks for 11.04 GiB, while the 3060 has about 10.9 GiB free at startup, because its display holds about 1 GiB under Windows. So `run_session.py run` and `generate.py` take `--gpu-memory-utilization` for non-Ref runs. Without the flag the engine keeps vLLM's default, so Kaggle runs are unchanged, and Ref keeps 0.95 (§5.3). The value only sizes the KV cache; the sampling parameters, seeds, token cap and stop rules are unchanged. At 0.88, vLLM 0.33's CUDA-graph memory estimate left 1.58 GiB of KV cache, below the 1.69 GiB one request at `max_model_len` 12,288 needs, and 0.90 needed more memory than was free (10.77 GiB). So in this lab mode `run_session.py` also passes `--enforce-eager`. Without CUDA graphs that memory goes to the KV cache. Generation is slower. The sampling distribution is the same, but the drawn samples are not bit-identical to a Kaggle run of the same problems. On the lab PC, vLLM also needs `VLLM_USE_FLASHINFER_SAMPLER=0`: without nvcc, FlashInfer's top-k/top-p sampler cannot be JIT-compiled, so vLLM uses its PyTorch sampler with the same SamplingParams. The session record keeps every `VLLM_*` variable (`environment.vllm_env`). The §5.12 extraction tests need `pytest` in the eval env, which Kaggle images ship and the lab env installs. The code enforces one value of `engine`, `dtype`, `gpu` and `eval_commit` over the whole pass (reading 40). The memory share, `--enforce-eager` and the `VLLM_*` variables are recorded but not enforced; the B0-sel pass used one value of each (`docs/decisions.md`).
+
+## 16. The `</think>` tie-merge bias and the pilot (deviations 3–8, `docs/deviations.md`)
+
+**Status: proposed on 2026-11-21. Nothing here is agreed until both of us sign deviation rows 3–8.** The code enforces this: the manifest's status is `proposed`, and `generate.py` refuses MATH-500 until it is `adopted`.
+
+```
+python eval/think_tie.py build --model base|ref [--write [--replace]] [--write-hashes manifests/hashes.json] [--download]
+python eval/think_tie.py check [--m1 [--rebuild [--download]]]
+python eval/think_tie.py status adopted|withdrawn --note "<decisions.md entry>" --write-hashes manifests/hashes.json
+python eval/close_probe.py run --tag T --adapter-dir DIR [--attempt A]        # Kaggle, one T4
+python eval/close_probe.py check-p0 --dir results/raw/close_probe/T
+python eval/close_probe.py check-p1 --results-root results/raw/row3
+python eval/close_probe.py tc --logprobs results/raw/logprobs/<tag>.jsonl
+python eval/k_rule.py choose-measured --budget-hours 120 --session <sessions/X.json> [--session ...] [--setup-1]
+```
+
+**The manifest.** `manifests/think_tie.json` holds a `status`, a `status_history`, and one entry per checkpoint, keyed `"<repo>@<revision>"`.
+- `C.think_tie_entry` checks these fields before every use: `threshold`, `target_id`, 151668 is in C, EOS 151643 is not, `n_class` = the number of ids, `ids_sha256`, `bias` = the rule, and `logit_bias_sha256`.
+- Recorded but not checked at use: `n_class_at`, `n_bit_identical`, `row_sha256`, `row_norm`, `eos_distance`, `shard`, `shard_sha256`, `shape`, `builder_sha256`, `built_at_head`, `tree_dirty`. `check --m1 --rebuild` compares `ids_sha256`, `n_class`, `row_sha256`, `shard_sha256` and the bias against a fresh build.
+- Its sha256 and status sit in hashes.json `eval_files["manifests/think_tie.json"]`.
+
+**Sampling.** `C.sampling_kwargs` adds `logit_bias` from the manifest.
+- A checkpoint with no entry is refused. The committed manifest has no Ref entry, so Ref cannot be sampled until `build --model ref --write --write-hashes` has run.
+- A `withdrawn` manifest gives no bias to any group.
+
+**Rows.** Raw and score rows gain `logit_bias_sha256` (ext; null = no bias).
+- The value is the bias of the request object the engine submitted (`GenOutput.logit_bias_sha256`). `make_row` refuses it if it differs from the manifest.
+- It is in `RESUME_FIELDS` and `RERUN_FIELDS`. `check_existing` requires one value over every part file of a run.
+- §5.12 item 8 is `checklist["8_logit_bias"]`.
+- `engine.info()["model_runner"]` records V1 or V2 from vLLM's log line.
+
+Readings the code takes:
+
+48. **The tie class** is every row within L2 1e-3 of row 151668. The rows are compared in fp32, widened exactly from the bf16 safetensors bytes; no torch is needed. The ids hash is `sha256(json.dumps(sorted ids))` with default separators.
+49. **`logit_bias_sha256`** is `sha256(json.dumps({str(id): float(b)}, sort_keys=True, separators=(",", ":")))`, null when there is no bias. Item 8 and the rows hash the submitted object's `logit_bias`, because vLLM's repr omits it.
+50. **One entry.** The map is `{151668: ln|C|}`. `check_sampling` refuses more than 1,024 entries (the V2 runner's cap) and any non-int key.
+51. **Legacy rows.** Rows written before deviation 3 have no `logit_bias_sha256`, and the field is read as null. This holds for non-MATH-500 rows only, because no MATH-500 row predates the field.
+    - A score row made from such a row also leaves the field out, so re-scoring setup-1 files reproduces their bytes.
+    - A run never mixes values: `generate.py` resume, `score.py` (one value per run; on MATH-500, the manifest's value) and `stats.py` (one value over all base-model runs) each refuse a mix.
+    - B0-sel rows must have a null value (`select_hard.py`).
+52. **The adoption gate.** On MATH-500 the manifest's status must be `adopted` or `withdrawn`, and its sha256 must equal its hashes.json entry. This compares two working-tree files, not git, so commit both together.
+    - On DEV, `proposed` runs the bias, which is what the pilot needs.
+    - `status` never goes back to `proposed`, `withdrawn` is final, and each change is logged with a note.
+    - Item 8 and the rows compare against the status-aware value, so a withdrawn rule wants null.
+53. **The hf-debug engine** applies the bias through transformers' `sequence_bias`, a logits processor that runs before the warpers.
+54. **P0 seeds.** In attempt a, draw j of prefix i uses seed 10,000·(a+1) + 5,000·[no bias] + 100·i + j, with i < 50 and j < 100. The full log-prob request uses 1,000,000 + 10,000·a + i. No seed repeats within an attempt.
+    - Attempt numbers are unique across the P0 directories next to each other: `run` refuses a used number, and `check-p0` flags one.
+55. **The P0 prefix** is the training prompt ids plus `target_ids` up to the index of 151668, not including it.
+    - The full log-prob request runs alone, because V2 sizes a batch's log-prob output by its widest request. The 200 draws then follow in one `generate` call that hits its cached prefix.
+    - Every P0 request has `detokenize=False`.
+    - `meta.json` records the runner, `has_triton`, `max_num_seqs`, `max_num_batched_tokens` and the sha256 of `raw_logprobs.npy`.
+56. **The replica and its interval.** The replica applies vLLM's own `apply_top_k_top_p`, on the same GPU, to (raw log-probs + b)/T. That function is the Triton kernel: it keeps exactly k tokens and breaks ties by index.
+    - Each expected p gets an interval [lo, hi] (`prob_interval`) that holds for any per-token noise up to δ = 0.05 nats on the raw log-probs.
+    - For every token that could enter the top k, kept-set membership is decided at its two extreme perturbations (it and every lower token +δ/T, the rest −δ/T, and the reverse). This gives K_min ⊆ every reachable kept set ⊆ K_max.
+    - Then hi = w_t e^{s} / (w_t e^{s} + Σ_{K_min−t} w e^{−s}), or 0 if t is never kept. lo = w_t e^{−s} / (w_t e^{−s} + Σ_{K_max−t} w e^{s}), or 0 if t can be dropped. Here s = δ/T.
+    - Every draw also asks for `logprobs = 0`. Its own raw log-prob must lie within δ of the full request's value for the drawn token; otherwise M3 fails as a mechanics failure.
+    - `np_top_k_top_p` is the numpy copy of the Triton semantics, used in the tests and in `check-p0`'s reported cross-check. `np_top_k_top_p_ties` is the PyTorch reference, which keeps every tie. `check-p0` requires runner V2 and Triton.
+57. **The M3 tests are exact, against the interval:**
+    - A count is too low only if P(X ≤ count) < α/2 at the lo probabilities. It is too high only if P(X ≥ count) < α/2 at the hi probabilities.
+    - Pooled over prefixes: a Poisson-binomial at α = 0.001. Per prefix: a binomial at α = 0.01/50.
+    - (i) is one-sided at 0.001 against the replica's own mass on the other ids of C, which is in practice 0.
+    - The negative control is the no-bias arm's modal token. A failed control fails M3.
+    - `check-p0` also requires: the full 50 × 2 × 100 grid with the declared seeds; the N1k-s0 adapter of its run config; this checkout's tie class and bias (the entry's hashes, so a later status change does not break the check); runner V2 with Triton; and the recorded `raw_logprobs.npy`.
+58. **c(run), deviation 6.** For each invocation, take (last part `finished` − first part `started`); sum these over the invocations and divide by the outputs written, with q = 1.
+    - An invocation is the parts of a run in one session that start within 5 minutes of each other, with status ok and on DEV. Failed or killed invocations wrote nothing and are left out.
+    - Two session files with the same id are refused. Only records that ran with the manifest's bias count, except with `--setup-1` (deviation 5's exit). Students use N1k-s0's c.
+59. **When no k fits:** k = 1, then `C.CUT_ORDER` is walked with H(1) recomputed after each cut, then MATH-250 (250 problems). With no H run, its place drops out. `recompute_measured` is the L656 recompute: over the remaining runs and the subset, k is only ever lowered.
+60. **Deadline guard.** `--deadline-epoch` and `--ref-seconds-per-output` are optional, and the defaults are unchanged (shards of 50, no deadline). A shard starts only if now + 1.25 × max(longest shard so far, reference seconds × outputs) is no later than the deadline. If the first shard does not fit, the engine is not loaded and the record's status is `deadline`. `run_session.py` records `shard_size` and `deadline_epoch` in the session-start record, and notes it when a MATH-500 session runs without them.
+61. **T_C** is |C| × p(151668) at the gold close position, from a teacher-forced logprob file of exactly the 50 DEV targets. On the lab 3060 it comes from `logprob_vllm.py --gpu-memory-utilization 0.88 --enforce-eager` (reading 47) and then `close_probe.py tc`.

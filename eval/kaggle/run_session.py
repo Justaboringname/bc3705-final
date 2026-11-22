@@ -83,11 +83,51 @@ def run_subset(run_id: str, subset: str) -> str:
     return "all" if C.get_run(run_id).problems != "all" else subset
 
 
+DEADLINE_HOURS = 11.5          # deviation 8: a version stops at 12 h; no shard may be projected past 11.5 h
+
+
+def parse_ref_seconds(items) -> dict[str, float]:
+    """--ref-seconds-per-output KEY=S, KEY a run id or a group (B0, B0z, B0m, Ref, student): deviation 8's
+    reference per-output times (students: N1k-s0's from the pilot; B0m and the anchors: B0's; Ref: k1121-dev)."""
+    out = {}
+    for it in items or []:
+        key, sep, val = it.partition("=")
+        if not sep or not key:
+            raise ValueError(f"--ref-seconds-per-output takes KEY=SECONDS, got {it!r}")
+        if key not in C.GROUPS:
+            C.get_run(key)
+        s = float(val)
+        if not s > 0:
+            raise ValueError(f"--ref-seconds-per-output {key}: seconds must be > 0, got {val!r}")
+        out[key] = s
+    return out
+
+
+def ref_seconds_for(run_id: str, table: dict[str, float]) -> float | None:
+    """A run's reference per-output time: its own entry, else its group's."""
+    return table.get(run_id, table.get(C.get_run(run_id).group))
+
+
+def deadline_epoch(a) -> float | None:
+    """Deviation 8: version start (written by the notebook's first cell) + 11.5 h, or None without --version-start."""
+    start = getattr(a, "version_start_epoch", None)
+    return None if start is None else float(start) + 3600.0 * float(getattr(a, "deadline_hours", DEADLINE_HOURS))
+
+
 def generate_cmd(run_id: str, gpu: int, a, adapters: dict[str, str]) -> list[str]:
     cmd = [sys.executable, str(ROOT / "eval" / "generate.py"), "--run", run_id, "--dataset", a.dataset,
            "--gpu", str(gpu), "--n-gpus", str(a.n_gpus), "--k", str(run_k(run_id, a.k)), "--session-id", a.session_id,
            "--data-root", str(a.data_root), "--hashes", str(a.hashes), "--results-root", str(a.results_root),
            "--subset", run_subset(run_id, a.subset), "--dtype", a.dtype]
+    if getattr(a, "shard_size", None) is not None:
+        cmd += ["--shard-size", str(a.shard_size)]
+    dl = deadline_epoch(a)
+    if dl is not None:
+        ref = ref_seconds_for(run_id, parse_ref_seconds(getattr(a, "ref_seconds_per_output", None)))
+        if ref is None:
+            raise ValueError(f"{run_id}: --version-start-epoch needs a reference per-output time for it "
+                             f"(--ref-seconds-per-output {run_id}=S or {C.get_run(run_id).group}=S, deviation 8)")
+        cmd += ["--deadline-epoch", f"{dl:.3f}", "--ref-seconds-per-output", f"{ref:g}"]
     for flag in ("prereg_commit", "eval_commit"):
         if getattr(a, flag):
             cmd += [f"--{flag.replace('_', '-')}", getattr(a, flag)]
@@ -185,8 +225,12 @@ def cmd_run(a) -> int:
     freeze = G.session_file(a.results_root, a.session_id, ".pip-freeze").with_suffix(".txt")
     freeze.parent.mkdir(parents=True, exist_ok=True)
     freeze.write_text(text, encoding="utf-8")
+    if a.dataset == "math500" and (getattr(a, "shard_size", None) is None or deadline_epoch(a) is None):
+        print("note: MATH-500 without --shard-size / --version-start-epoch runs shards of 50 with no deadline guard; "
+              "deviation 8, once agreed, passes both", flush=True)
     G.append_session_record(a.results_root, a.session_id, {
         "kind": "session-start", "started": C.utc_now(), "steps": steps, "dataset": a.dataset, "k": a.k,
+        "shard_size": getattr(a, "shard_size", None), "deadline_epoch": deadline_epoch(a),
         "resume_copied": copied, "environment": {**G.environment_info(freeze=False), "pip_freeze_sha256": sha}})
     if not a.no_predownload:
         predownload(C.get_run(r).group for r in steps)
@@ -253,6 +297,14 @@ def main(argv=None) -> int:
     r.add_argument("--gate-record", type=Path,
                    help="students on MATH-500: the §5.3 parity summary of the N1k-s0 adapter (compare_logprobs.py)")
     r.add_argument("--no-predownload", action="store_true")
+    r.add_argument("--shard-size", type=int, default=None, help="§5.11: generate.py's 50; deviation 8: 10")
+    r.add_argument("--version-start-epoch", type=float, default=None,
+                   help="deviation 8: unix time the Kaggle version started (the notebook's first cell writes it)")
+    r.add_argument("--deadline-hours", type=float, default=DEADLINE_HOURS,
+                   help="deviation 8: no shard projected to end later than this after the version start")
+    r.add_argument("--ref-seconds-per-output", action="append", metavar="KEY=S",
+                   help="deviation 8: reference per-output seconds per run id or group (needed with "
+                        "--version-start-epoch)")
     m = sub.add_parser("measure-r", help="§5.7 R measurement on both T4s")
     m.add_argument("--lbar", required=True, type=int)
     q = sub.add_parser("record-quota", help="record the quota meter readings of a session")

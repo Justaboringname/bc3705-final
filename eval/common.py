@@ -126,14 +126,160 @@ def tokenizer_kind(group: str) -> str:
     return "ref" if group == "Ref" else "base"
 
 
-def sampling_kwargs(group: str, sample_idx: int) -> dict:
+def sampling_kwargs(group: str, sample_idx: int, manifest_path: Path | None = None) -> dict:
     """The SamplingParams keyword arguments for sample j of a group (§5.3-5.5): one request per sample,
-    seed j. Names checked against vllm/sampling_params.py at the v0.33.0 tag."""
+    seed j. Names checked against vllm/sampling_params.py at the v0.33.0 tag.
+    Deviation 3 (docs/deviations.md): `logit_bias` = the tie-merge bias of the group's checkpoint, read from
+    manifests/think_tie.json; the key is absent when the checkpoint's tie class is {151668} alone."""
     _check_group(group)
     if not isinstance(sample_idx, int) or isinstance(sample_idx, bool) or sample_idx < 0:
         raise ValueError(f"sample_idx must be an int >= 0, got {sample_idx!r}")
-    return {**SAMPLING, "n": SAMPLES_PER_REQUEST, "seed": sample_idx, "max_tokens": MAX_TOKENS[group],
-            "stop": list(STOP_STRINGS[group]) or None, "stop_token_ids": list(STOP_TOKEN_IDS[group])}
+    kw = {**SAMPLING, "n": SAMPLES_PER_REQUEST, "seed": sample_idx, "max_tokens": MAX_TOKENS[group],
+          "stop": list(STOP_STRINGS[group]) or None, "stop_token_ids": list(STOP_TOKEN_IDS[group])}
+    bias = logit_bias_for(group, manifest_path)
+    if bias:
+        kw["logit_bias"] = bias
+    return kw
+
+# ---------------------------------------------------------------- deviation 3: the </think> tie-merge bias
+
+THINK_TIE = MANIFESTS / "think_tie.json"        # written by eval/think_tie.py from the pinned safetensors
+THINK_TIE_THRESHOLD = 1e-3                      # L2 distance to row 151668 (fp32 of the bf16 rows)
+THINK_TIE_THRESHOLDS_REPORTED = (3e-4, 1e-3, 3e-3, 1e-2)
+THINK_TIE_TENSOR = "model.embed_tokens.weight"  # tied with lm_head in both checkpoints (tie_word_embeddings)
+LEGACY_NULL_FIELDS = ("logit_bias_sha256",)     # raw/score fields that rows written before deviation 3 lack: null
+# manifests/think_tie.json "status": proposed (the bias runs on DEV for the deviation-4 pilot; MATH-500 refused),
+# adopted (after M1-M4 pass and both of us sign; MATH-500 allowed), withdrawn (deviation 5 or its exit: no bias)
+THINK_TIE_STATUSES = ("proposed", "adopted", "withdrawn")
+THINK_TIE_HASH_KEY = "manifests/think_tie.json"   # its entry in hashes.json eval_files
+
+
+def checkpoint_key(model: str, revision: str) -> str:
+    """The key of a checkpoint in manifests/think_tie.json: "<repo>@<40-hex revision>"."""
+    if not COMMIT_RE.fullmatch(revision or ""):
+        raise ValueError(f"revision must be a 40-hex sha, got {revision!r}")
+    return f"{model}@{revision}"
+
+
+def tie_bias(n_class: int) -> dict[int, float]:
+    """Deviation 3, the rule itself: {151668: ln|C|} if the tie class C of row 151668 has more than one id, else {}.
+    One entry only: vLLM 0.33.0's V2 model runner caps logit_bias at 1,024 entries per request, and top-p removes
+    the other ids of C anyway (each has at most |C|^(-1/T) of 151668's weight after temperature)."""
+    if not isinstance(n_class, int) or isinstance(n_class, bool) or n_class < 1:
+        raise ValueError(f"the tie class has at least one id (151668 itself), got {n_class!r}")
+    import math
+    return {THINK_CLOSE_ID: math.log(n_class)} if n_class > 1 else {}
+
+
+def bias_sha256(bias) -> str | None:
+    """sha256 of a logit_bias map, None for no bias: json.dumps({str(id): float(b)}, sort_keys=True, compact).
+    The same encoding everywhere (manifest, raw rows, the §5.12 item 8 check), so the hashes compare."""
+    if not bias:
+        return None
+    norm = {str(int(k)): float(v) for k, v in dict(bias).items()}
+    return sha256_hex(json.dumps(norm, sort_keys=True, separators=(",", ":")))
+
+
+def tie_ids_sha256(ids) -> str:
+    """sha256 of the sorted tie-class ids, json.dumps with default separators (the value quoted in deviation 3)."""
+    return sha256_hex(json.dumps(sorted(int(i) for i in ids)))
+
+
+_TIE_CACHE: dict = {}
+
+
+def load_think_tie(manifest_path: Path | None = None) -> dict:
+    """manifests/think_tie.json, cached by (path, mtime, size). Raises if it is missing: no base-model group may be
+    sampled without the deviation-3 rule (build it with eval/think_tie.py build)."""
+    path = Path(THINK_TIE if manifest_path is None else manifest_path)
+    if not path.exists():
+        raise ValueError(f"{path} not found: build it with `python eval/think_tie.py build --model base --write` "
+                         f"(deviation 3)")
+    st = path.stat()
+    key = (str(path.resolve()), st.st_mtime_ns, st.st_size)
+    if key not in _TIE_CACHE:
+        _TIE_CACHE.clear()
+        _TIE_CACHE[key] = json.loads(path.read_text(encoding="utf-8"))
+    return _TIE_CACHE[key]
+
+
+def think_tie_entry(model: str, revision: str, manifest_path: Path | None = None) -> dict:
+    """The manifest entry of one checkpoint, checked for internal consistency: the ids hash, |C|, 151668 in C,
+    EOS 151643 not in C, and the bias and its hash equal tie_bias(|C|). Raises if the checkpoint has no entry
+    (Ref: computed on Kaggle from its own weights before its generation, deviation 3)."""
+    doc = load_think_tie(manifest_path)
+    key = checkpoint_key(model, revision)
+    entry = (doc.get("checkpoints") or {}).get(key)
+    if entry is None:
+        raise ValueError(f"manifests/think_tie.json has no entry for {key}: build it from that checkpoint's weights "
+                         f"(`python eval/think_tie.py build --model {'ref' if model == REF_MODEL else 'base'} "
+                         f"--write`) before it is sampled (deviation 3)")
+    ids = entry.get("ids") or []
+    errs = []
+    if entry.get("threshold") != THINK_TIE_THRESHOLD or doc.get("threshold") != THINK_TIE_THRESHOLD:
+        errs.append(f"threshold {entry.get('threshold')!r}, expected {THINK_TIE_THRESHOLD}")
+    if entry.get("target_id") != THINK_CLOSE_ID or THINK_CLOSE_ID not in ids:
+        errs.append("151668 is not the target or not in its own class")
+    if EOS_ID in ids:
+        errs.append("EOS 151643 is in the class")
+    if entry.get("n_class") != len(ids) or len(set(ids)) != len(ids):
+        errs.append(f"n_class {entry.get('n_class')} != {len(ids)} distinct ids")
+    if entry.get("ids_sha256") != tie_ids_sha256(ids):
+        errs.append("ids_sha256 does not match the ids")
+    want = tie_bias(len(ids)) if ids else None
+    got = {int(k): float(v) for k, v in (entry.get("bias") or {}).items()}
+    if want is not None and got != want:
+        errs.append(f"bias {got} != the rule's {want}")
+    if want is not None and entry.get("logit_bias_sha256") != bias_sha256(want):
+        errs.append("logit_bias_sha256 does not match the bias")
+    if errs:
+        raise ValueError(f"manifests/think_tie.json entry {key} is inconsistent: " + "; ".join(errs))
+    return entry
+
+
+def think_tie_status(manifest_path: Path | None = None) -> str:
+    """The manifest's status (THINK_TIE_STATUSES); a manifest without one is "proposed"."""
+    status = load_think_tie(manifest_path).get("status", "proposed")
+    if status not in THINK_TIE_STATUSES:
+        raise ValueError(f"manifests/think_tie.json status {status!r}; one of {THINK_TIE_STATUSES}")
+    return status
+
+
+def check_think_tie_for(dataset: str, manifest_path: Path | None = None, hashes_path: Path | None = None) -> dict:
+    """Deviations 3-4 before any generation. On MATH-500 the rule must be "adopted" (the pilot passed and both of us
+    signed) or "withdrawn", and the manifest's sha256 must equal its hashes.json eval_files entry, so the rule
+    that runs is the committed one (a Ref entry built on Kaggle is committed first). Returns what was checked."""
+    path = Path(THINK_TIE if manifest_path is None else manifest_path)
+    status = think_tie_status(path)
+    sha = sha256_file(path)
+    info = {"status": status, "manifest_sha256": sha}
+    if dataset == "math500":
+        if status == "proposed":
+            raise ValueError("manifests/think_tie.json is still 'proposed': the deviation-3 bias may run on MATH-500 "
+                             "only after the deviation-4 pilot passed and the status is 'adopted' (or the rule is "
+                             "'withdrawn', deviation 5)")
+        want = (eval_files(HASHES if hashes_path is None else hashes_path).get(THINK_TIE_HASH_KEY) or {}).get("sha256")
+        if sha != want:
+            raise ValueError(f"manifests/think_tie.json sha256 {sha[:16]} != hashes.json eval_files "
+                             f"{THINK_TIE_HASH_KEY} {str(want)[:16]}: commit the manifest with --write-hashes first")
+        info["hashes_json"] = "matches"
+    return info
+
+
+def logit_bias_for(group: str, manifest_path: Path | None = None) -> dict[int, float]:
+    """The SamplingParams logit_bias of a group (deviation 3), from its checkpoint's manifest entry: {151668:
+    ln|C|} or {} (then no logit_bias key is passed at all). Students use the base's entry (LoRA on the linear
+    layers leaves the embedding untouched). A "withdrawn" manifest gives {} for every group (deviation 5)."""
+    _check_group(group)
+    entry = think_tie_entry(*model_for(group), manifest_path)
+    if think_tie_status(manifest_path) == "withdrawn":
+        return {}
+    return {int(k): float(v) for k, v in (entry.get("bias") or {}).items()}
+
+
+def logit_bias_sha256_for(group: str, manifest_path: Path | None = None) -> str | None:
+    """The `logit_bias_sha256` field of a group's raw rows: bias_sha256 of its logit_bias, None for no bias."""
+    return bias_sha256(logit_bias_for(group, manifest_path))
 
 
 def max_model_len(group: str, longest_prompt_tokens: int) -> int:
@@ -759,7 +905,7 @@ def check_score_allowed(dataset: str, run_ids, mode: str, cut=(), single_pass_do
 
 # §5.9 byte-identity re-run: the settings that must be identical to N1k-s0's ("identical settings")
 RERUN_FIELDS = ("model_sha", "adapter_sha256", "engine", "dtype", "max_tokens", "max_model_len", "temperature",
-                "top_p", "top_k", "min_p")
+                "top_p", "top_k", "min_p", "logit_bias_sha256")
 
 
 def rerun_problems(rerun_rows: list[dict], original_rows: list[dict]) -> list[str]:
@@ -773,6 +919,7 @@ def rerun_problems(rerun_rows: list[dict], original_rows: list[dict]) -> list[st
     if missing:
         errs.append(f"{len(missing)} re-run problems have no N1k-s0 sample-0 row, e.g. {missing[:3]}")
     have = [(r, o) for r, o in pairs if o is not None]
+    have = [(with_legacy_nulls(r), with_legacy_nulls(o)) for r, o in have]
     shared = sorted({r.get("session_id") for r, _ in have} & {o.get("session_id") for _, o in have}, key=str)
     if shared:
         errs.append(f"not a fresh session: the re-run and N1k-s0 share session(s) {shared}")
@@ -860,6 +1007,10 @@ def glob_escape(s: str) -> str:
 
 def sha256_hex(s: str) -> str:
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
+
+
+def sha256_hex_bytes(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
 
 
 def sha256_file(path: str | Path) -> str:
@@ -1054,6 +1205,7 @@ _FIELDS = [
     ("top_p", float, False, "generate"),
     ("top_k", int, False, "generate"),
     ("min_p", float, False, "generate"),               # ext
+    ("logit_bias_sha256", str, True, "generate"),      # ext, deviation 3: C.bias_sha256 of the logit_bias; null = none
     ("session_id", str, False, "generate"),
     ("prereg_commit", str, True, "generate"),          # ext; required on MATH-500 (guard i)
     ("eval_commit", str, False, "generate"),
@@ -1087,12 +1239,22 @@ SCORE_FIELDS = tuple(f for f, *_ in _FIELDS if f not in RAW_ONLY_FIELDS)
 MARKER_FIELDS = tuple(f for f, *_ in _FIELDS if FILLED_BY[f] == "markers")
 
 
+def with_legacy_nulls(row: dict) -> dict:
+    """A row with every LEGACY_NULL_FIELDS key present: rows written before deviation 3 lack logit_bias_sha256,
+    which then reads as null (no bias was applied when they were generated)."""
+    missing = [f for f in LEGACY_NULL_FIELDS if f not in row]
+    return {**row, **{f: None for f in missing}} if missing else row
+
+
 def validate_row(row: dict, kind: str) -> list[str]:
     """Problems with a raw ("raw") or score ("score") row: missing or extra fields, wrong types, bad enums."""
     fields = RAW_FIELDS if kind == "raw" else SCORE_FIELDS if kind == "score" else None
     if fields is None:
         raise ValueError("kind must be 'raw' or 'score'")
-    errs = [f"missing {f}" for f in fields if f not in row]
+    # rows written before deviation 3 have no logit_bias_sha256: absent reads as null (with_legacy_nulls). No MATH-500
+    # row predates it, so a MATH-500 row must carry the field.
+    legacy_ok = row.get("dataset") != "math500"
+    errs = [f"missing {f}" for f in fields if f not in row and not (legacy_ok and f in LEGACY_NULL_FIELDS)]
     errs += [f"unexpected field {f}" for f in row if f not in fields]
     for f in fields:
         if f not in row:

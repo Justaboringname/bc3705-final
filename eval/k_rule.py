@@ -104,6 +104,129 @@ def recompute(k_current: int, budget_hours: float, n1k_lengths: list[int], n1k_q
             "R_effective": r_eff, "lbar_student": l_student, "n1k_outputs": len(n1k_lengths),
             "H": table, "budget_hours": budget_hours, "share": share, "q": q}
 
+# ---------------------------------------------------------------- deviation 6: measured cost per sample
+
+N_MATH250 = sum(C.MATH250_PER_LEVEL.values())       # §9.4 step 7
+
+
+def _epoch(ts: str) -> float:
+    import datetime as dt
+    return dt.datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc).timestamp()
+
+
+def record_bias(rec: dict) -> str | None:
+    """The logit_bias_sha256 a generate record ran with (generate.py notes it under think_tie); None for records
+    written before deviation 3, which ran without the bias."""
+    return (rec.get("think_tie") or {}).get("logit_bias_sha256")
+
+
+INVOCATION_GAP_SECONDS = 300       # parts of one invocation start together (run_session starts both T4s at once)
+
+
+def invocations(recs: list[dict]) -> list[list[dict]]:
+    """Split one session's records of a run into invocations: parts whose start times lie within 5 minutes of the
+    previous part's start belong together, so the gap between two invocations is never counted as cost."""
+    out: list[list[dict]] = []
+    for r in sorted(recs, key=lambda r: _epoch(r["started"])):
+        if out and _epoch(r["started"]) - _epoch(out[-1][-1]["started"]) <= INVOCATION_GAP_SECONDS:
+            out[-1].append(r)
+        else:
+            out.append([r])
+    return out
+
+
+def measured_cost(sessions: dict[str, dict], run_id: str, q: float = 1.0, *, want_bias: str | None = "any",
+                  dataset: str = "dev") -> dict:
+    """Deviation 6: c(run) = sum over the run's invocations of (last part end - first part start) / 3,600, times q,
+    divided by the outputs written. An invocation is one session's generate records of the run (both T4 parts) on
+    `dataset` with status ok (a failed or killed invocation wrote nothing and is left out; INTERFACES reading 57);
+    model load is inside the span, as in L652. With want_bias other than "any", only records that ran with that
+    logit_bias_sha256 count (row 6: "measured on DEV under row 3"). `sessions` maps a session id to its file."""
+    spans, outputs, used = 0.0, 0, []
+    for sid, doc in sorted(sessions.items()):
+        recs = [r for r in doc.get("records", []) if r.get("kind") == "generate" and r.get("run_id") == run_id
+                and r.get("status") == "ok" and isinstance(r.get("result"), dict) and r.get("dataset") == dataset
+                and (want_bias == "any" or record_bias(r) == want_bias)]
+        for inv in invocations(recs):
+            span = max(_epoch(r["finished"]) for r in inv) - min(_epoch(r["started"]) for r in inv)
+            n = sum(int(r["result"].get("written", 0)) for r in inv)
+            if n <= 0:
+                continue
+            spans += span
+            outputs += n
+            used.append({"session_id": sid, "parts": sorted(r.get("part") for r in inv),
+                         "span_seconds": round(span, 1), "outputs": n, "started": min(r["started"] for r in inv),
+                         "finished": max(r["finished"] for r in inv)})
+    if outputs == 0:
+        raise ValueError(f"no finished {dataset} generate records of {run_id}"
+                         f"{'' if want_bias == 'any' else f' with logit_bias {want_bias}'} in sessions {sorted(sessions)}")
+    return {"run_id": run_id, "c": q * spans / 3600.0 / outputs, "q": q, "outputs": outputs,
+            "span_hours": spans / 3600.0, "invocations": used}
+
+
+def costs_for(runs, c_student: float, c_b0: float, c_b0z: float) -> dict[str, float]:
+    """c per checkpoint: B0 and B0z their own; every student N1k-s0's (deviation 6, as L656)."""
+    out = {}
+    for r in runs:
+        g = C.get_run(r).group
+        out[r] = {"B0": c_b0, "B0z": c_b0z, "student": c_student}.get(g)
+        if out[r] is None:
+            raise ValueError(f"{r} ({g}) is not a core-k checkpoint of §5.7")
+    return out
+
+
+def hours_measured(k: int, costs: dict[str, float], n: int = N_PROBLEMS) -> float:
+    """H(k) = sum over checkpoints of n x k x c (deviation 6)."""
+    return sum(n * k * c for c in costs.values())
+
+
+def choose_measured(budget_hours: float, costs: dict[str, float], share: float = SHARE, h_exists: bool = True) -> dict:
+    """Deviation 6. The largest k in {8, 4, 2, 1} with H(k) <= share x budget over every core and control
+    checkpoint. If none: k = 1 and §9.4 steps 2-5 (C.CUT_ORDER) are applied in order, recomputing H(1) over the
+    remaining checkpoints after each step, until H(1) fits; if it still does not after step 5, step 7 (MATH-250).
+    Each cut is then logged as its own deviation row with these numbers (L1030). Returns the walk."""
+    limit = share * budget_hours
+    order = [r for r in C.CUT_ORDER if h_exists or r != C.H_SLOT]
+    runs = {r: c for r, c in costs.items() if h_exists or r != C.H_SLOT}
+    table = {k: hours_measured(k, runs) for k in C.K_CHOICES}
+    fits = [k for k in C.K_CHOICES if table[k] <= limit]
+    out = {"limit_hours": limit, "budget_hours": budget_hours, "share": share, "H_all": table, "steps": []}
+    if fits:
+        return {**out, "k": max(fits), "cuts": [], "subset": "all", "H": table[max(fits)]}
+    cuts = []
+    for r in order:
+        if r not in runs:
+            continue
+        runs = {x: c for x, c in runs.items() if x != r}
+        cuts.append(r)
+        h1 = hours_measured(1, runs)
+        out["steps"].append({"cut": r, "H1": h1})
+        if h1 <= limit:
+            return {**out, "k": 1, "cuts": cuts, "subset": "all", "H": h1}
+    h250 = hours_measured(1, runs, N_MATH250)
+    out["steps"].append({"step7": "math250", "H1": h250})
+    if h250 <= limit:
+        return {**out, "k": 1, "cuts": cuts, "subset": "math250", "H": h250}
+    return {**out, "k": None, "cuts": cuts, "subset": "math250", "H": h250,
+            "infeasible": "even k = 1 on MATH-250 after every §9.4 cut exceeds the limit"}
+
+def recompute_measured(k_current: int, budget_hours: float, costs: dict[str, float], cuts=(), subset: str = "all",
+                       share: float = SHARE) -> dict:
+    """Deviation 6's L656 recompute: after N1k-s0's first MATH-500 generation, the students' c comes from that
+    generation (measured_cost on math500) and B0 / B0z keep their pilot c. H(k) runs over the checkpoints not
+    declared cut, on the declared subset (500 or 250 problems). k is lowered iff the rule then gives a smaller k,
+    never raised; None if not even k = 1 fits (then §9.4 continues, each step logged)."""
+    if k_current not in C.K_CHOICES:
+        raise ValueError(f"k_current must be one of {C.K_CHOICES}")
+    n = N_MATH250 if subset == "math250" else N_PROBLEMS
+    runs = {r: c for r, c in costs.items() if r not in set(cuts)}
+    table = {k: hours_measured(k, runs, n) for k in C.K_CHOICES}
+    fits = [k for k in C.K_CHOICES if table[k] <= share * budget_hours]
+    k_rule = max(fits) if fits else None
+    k = None if k_rule is None else min(k_rule, k_current)
+    return {"k_current": k_current, "k_rule": k_rule, "k": k, "lowered": k is not None and k < k_current,
+            "H": table, "runs": sorted(runs), "subset": subset, "limit_hours": share * budget_hours}
+
 # ---------------------------------------------------------------- inputs from files
 
 
@@ -175,6 +298,14 @@ def main(argv=None) -> None:
     rc.add_argument("--n1k-quota-hours", type=float, required=True, help="quota hours N1k-s0's generation used")
     rc.add_argument("--k-used", type=int, help="analyse N1k-s0 rows with sample_idx < k-used (default k-current)")
     rc.add_argument("--results-root", type=Path, default=C.RESULTS)
+    cm = sub.add_parser("choose-measured", help="deviation 6: k from measured quota hours per sample")
+    cm.add_argument("--budget-hours", type=float, required=True, help="decisions.md: 120 (share 0.6 -> 72 h)")
+    cm.add_argument("--session", type=Path, action="append", required=True,
+                    help="results/sessions/<id>.json holding the pilot's B0, B0z and N1k-s0 generate records")
+    cm.add_argument("--quota-per-session-hour", type=float, default=1.0, help="decisions.md 2026-11-20: q = 1")
+    cm.add_argument("--setup-1", action="store_true",
+                    help="deviation 5's exit only: use records that ran WITHOUT the bias (setup 1)")
+    cm.add_argument("--manifests", type=Path, default=C.MANIFESTS, help="for the H rule (hard_stats.json)")
     a = ap.parse_args(argv)
     try:
         if a.cmd == "lbar":
@@ -187,6 +318,22 @@ def main(argv=None) -> None:
             dev = C.load_problems("dev", a.data_root, a.hashes)
             mean, n = dev_mean_length(C.read_raw(a.run, "dev", a.results_root), [p.unique_id for p in dev[:a.n]])
             print(json.dumps({"run": a.run, "dev_problems": a.n, "outputs": n, "lbar": mean}, indent=2))
+        elif a.cmd == "choose-measured":
+            sessions = {}
+            for p in a.session:
+                doc = json.loads(Path(p).read_text(encoding="utf-8"))
+                sid = doc.get("session_id") or Path(p).stem
+                if sid in sessions:
+                    raise ValueError(f"two session files with id {sid!r}: give every Kaggle version its own session id")
+                sessions[sid] = doc
+            q = a.quota_per_session_hour
+            meas = {r: measured_cost(sessions, r, q, want_bias=None if a.setup_1 else
+                                     C.logit_bias_sha256_for(C.get_run(r).group))
+                    for r in ("B0", "B0z", "N1k-s0")}                 # row 6: students use N1k-s0's c
+            costs = costs_for(C.SINGLE_PASS_RUNS, meas["N1k-s0"]["c"], meas["B0"]["c"], meas["B0z"]["c"])
+            res = choose_measured(a.budget_hours, costs, h_exists=C.h_exists(C.h_rule_output(a.manifests)))
+            print(json.dumps({**res, "setup": "setup 1 (no bias)" if a.setup_1 else "row 3 (bias)",
+                              "measured": meas, "costs": costs}, indent=2, default=str))
         elif a.cmd == "choose":
             if (a.r is None) == (a.r_json is None):
                 raise ValueError("give exactly one of --r and --r-json")

@@ -720,6 +720,13 @@ def _fake_marker_fn(rows, marker, stop_only, k):
     return {u: float(np.mean(v)) for u, v in per.items()}
 
 
+def _lb(run):
+    """Deviation 3's logit_bias_sha256 of a run's rows: the base's bias for base-model groups; Ref (no entry in the
+    committed manifest yet, expected singleton) none."""
+    g = C.get_run(run).group
+    return None if g == "Ref" else C.logit_bias_sha256_for(g)
+
+
 def _score_row(run, p, j, correct, *, session="sA", n_gen=1000, n_refl=2):
     group = C.get_run(run).group
     return {"run_id": run, "group": group, "dataset": "math500", "unique_id": p.unique_id, "level": p.level,
@@ -727,7 +734,8 @@ def _score_row(run, p, j, correct, *, session="sA", n_gen=1000, n_refl=2):
             "prompt_sha256": "0" * 64, "n_prompt_tokens": 100, "n_gen_tokens": n_gen, "finish_reason": "stop",
             "stop_reason": None, "model_sha": C.BASE_REVISION, "adapter_path": None, "adapter_sha256": None,
             "engine": "fake", "dtype": "float16", "gpu": "none", "part": p.index % 2, "max_tokens": 8192,
-            "max_model_len": 12288, "temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "session_id": session,
+            "max_model_len": 12288, "temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0,
+            "logit_bias_sha256": _lb(run), "session_id": session,
             "prereg_commit": "a" * 40, "eval_commit": "b" * 40, "timestamp": "2026-11-29T00:00:00Z",
             "extracted_answer": "1" if correct else None, "gold_answer": "$1$",
             "parse_status": "ok" if correct else "no_box", "correct": correct, "correct_strict": correct,
