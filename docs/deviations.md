@@ -1,0 +1,403 @@
+# Deviations
+
+Every change after the pre-registration commit `2a81e0e` gets a row here (protocol §8, L934). A deviation never deletes a result: if the setup changes, the results of the earlier setup are still reported.
+
+> **Status: proposed, not yet in force.** Pushed on 2026-11-21 at 22:30 ET (2026-11-22 03:30Z) so that Emily can read it.
+> - Proposed by Yihan, drafted with Claude (CLAUDE.md rule 11). Emily has not confirmed it yet.
+> - The `Who` column names who has to agree to a row. A later commit records the confirmation, and no row is used before that.
+> - The code these rows describe is commit `2ca1c03`. It refuses MATH-500 generation while `manifests/think_tie.json` has the status `proposed`.
+> - Fields still open, marked 〔…〕:
+>   - row 1, "Why": Emily writes it;
+>   - row 5 (b): the time the question to the instructor was sent. If no question is sent before the pilot, trigger (b) is deleted;
+>   - rows 7–8: the date and the quota numbers, read when the rows are confirmed (L1030 wants the numbers with a timestamp).
+
+The table gives each row in short form. The full text follows under "Row details", and where the two differ, the details govern. "L" numbers refer to lines of `docs/protocol-distillation.md`; the file is unchanged since `2a81e0e`.
+
+| # | Date | Section | What changed | Why | Decided on (DEV / bug / compute) | Runs affected | Re-run? | Who |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2026-11-20 | §9.5 (L1051, L1056) | Record: the nine runs after N1k-s0 were trained in the §9.5 order before any gate-2 entry existed in decisions.md. | Honesty about order. No trained checkpoint has been generated on MATH-500 (L1020 holds). | — (record) | C1k-s0, N300-s0, N100-s0, N100-s1, E1-s0, H1k-s0, N3k-s0, N300-s1, N100-d1 | No | Emily |
+| 2 | 2026-11-20 | §5.3 parity, §5.8, §5.12 (L703) | `eval/logprob_ref.py` (fp32 reference) now loads bf16, casts to fp32 in place and computes the log-softmax in chunks (commit `1be63b2`). | The fp32 load ran out of memory and caused a kernel panic on the 36 GB Mac. | bug | The §5.8 dtype and §5.3 parity records | No (exact cast; chunked vs one-shot max \|Δ\| 3e-6) | Yihan |
+| 3 | 2026-11-21 | §5.3 (L573–574); §5.12 (L703; items 4, 8); §9.3 (L1013); §11 schema; §3.6 | Base-model groups are sampled with `logit_bias = {151668: ln\|C\|}`. C is the set of ids whose tied embedding row matches row 151668 (\|C\| = 2,228 for the base, so the bias is +7.70886). The bias is one entry and masks nothing. Ref gets the same rule from its own weights. | Row 151668 is an untrained placeholder that 2,227 other rows share, so p(`</think>`) ≤ about 4.5e-4 and top-k/top-p truncation removes the whole class. Training through the tie is (up to rounding) the training of a model in which C is one outcome. The bias decodes that model. | DEV | B0, B0z, B0m, every trained run, session anchors, byte-identity re-run; Ref computed | No retraining; DEV pilot only (row 4) | Yihan, Emily |
+| 4 | 2026-11-21 | §5.12, §9.3 | One DEV pilot session before row 3 is used on MATH-500. Mechanics tests M1–M4 decide whether row 3 is adopted. Closure, length and accuracy are reported only. The student part has a compute guard. | Fixes the pass criterion before any output under the rule exists. | DEV (mechanics) | N1k-s0, B0, B0z (DEV only) | No | Yihan, Emily |
+| 5 | 2026-11-21 | §3.1, §4.2, §4.11, §5.3, §9.3 (conditional) | **Only if triggered**: row 151668 is replaced once by a fixed seeded vector and kept frozen; every trained run is retrained; row 3 is withdrawn. Triggers: (a) M1–M4 not passed within 24 h of the first pilot version completing; (b) a written instructor ruling against row 3, in reply to a question sent before the pilot. If setup 2 fails test T or cannot train the never-cut runs by 11/25, setup 1 stays confirmatory without row 3. | Fixes the fallback, its triggers and its exits before any result exists. | DEV | If triggered: all trained runs, B0, B0z, B0m, anchors | If triggered: all trained runs retrained; setup 1 goes to an appendix | Yihan, Emily |
+| 6 | 2026-11-21 | §5.7 (L648–656) | H(k) uses measured Kaggle quota hours per sample on DEV under row 3 (B0 and B0z their own; students N1k-s0's), instead of L̄ / R. The budget stays 72 h. If no k fits, k = 1 and the §9.4 cuts are applied in order, with H recomputed after each step. | R was measured without the bias, on forced-length base outputs. Setup-1 students cost about 13× what L̄ / R predicts. L656 already uses measured cost. | compute (measured on DEV) | k (every checkpoint); cuts, if any | No | Yihan, Emily |
+| 7 | 〔commit date〕 | §9.3 gate 1b (g) (L1004, L1007) | Students may be generated on MATH-500 before Ref. Ref is generated after every core and control run, and before bonus runs. | At its DEV rate Ref costs about 33 quota h. Run first, it would leave less than one student's worth of quota before 11/27 19:00 ET. Ref is in no contrast (L929–930). | compute | Ref (order only) | No | Yihan, Emily |
+| 8 | 〔commit date〕 | §5.11 (L698), §5.12 (L703) | Shards of 10 problems × k instead of 50, plus a per-run deadline guard (a shard starts only if it is projected to end ≤ 11.5 h into the version). | A version stops at 12 h and the shard in flight is lost. One 50 × 4 student shard takes 10.7–12.2 h at the setup-1 rate. | compute | All MATH-500 generation (batch composition only) | No | Yihan, Emily |
+
+## Row details
+
+### Row 1 · §9.5 order: training before the gate-2 record (a record, not a choice)
+
+**What happened**
+- N1k-s0 trained on 2026-11-20 from 03:59 to 06:31Z.
+- The other nine runs followed in the §9.5 order, from C1k-s0 (start 06:32Z) to N100-d1 (end 22:39Z). No gate-2 entry was in `docs/decisions.md`, and L1056 lets only C1k-s0 overlap N1k-s0's DEV check.
+- What was on record at 06:31Z:
+  - in the run record: `label_test` = pass and `max_len` 4,096;
+  - in the message of commit `6eeea14` (06:31:43Z): the epoch-mean losses 0.680 / 0.593 / 0.551.
+- Gate-2 criterion (a) needs the mean over the first 50 steps. That number is only in the lab-PC log.
+- N1k-s0's DEV generation ran 2026-11-21 06:03–12:10Z.
+- No trained checkpoint has been generated on MATH-500, so L1020 holds.
+
+**Why:** 〔Emily: one sentence〕.
+
+**Consequence:** the gate-2 entry for these adapters goes into decisions.md now.
+- It includes (a) with the first-50-step mean from the lab-PC log, and (b).
+- Under L1013–1015 it reports the setup-1 DEV numbers, and the row-3 numbers once the row-4 pilot has run.
+
+### Row 2 · fp32 reference loader (`1be63b2`)
+
+**What changed:** `eval/logprob_ref.py` and `eval/tests/test_aux.py`, committed 2026-11-20 22:55 ET.
+- The script checks that the checkpoint stores only bf16, loads it in bf16 and casts each parameter to fp32 in place.
+- It computes lm_head and the log-softmax in chunks of 512 positions.
+
+**Why:** the one-shot fp32 load ran out of memory on the 36 GB Mac, which has no swap, and caused a kernel panic on 2026-11-20 at 18:15 ET (decisions.md, 2026-11-20).
+
+**Effect on results:** none.
+- The cast is exact: the weights are bit-identical to an fp32 cast of the safetensors.
+- Chunked and one-shot log-probs differ by at most 3e-6 on a 712-token DEV example.
+- The §5.8 dtype and §5.3 parity records were made with this version.
+
+**Decided on:** bug (the reference could not run). The Mac environment is not pinned by §4.1 (INTERFACES reading 15). The record shows `transformers==5.23.0` and `peft==0.21.3`.
+
+### Row 3 · `</think>` tie-merge bias
+
+**What changed**
+
+*The rule*
+- Every group generated on Qwen3-4B-Base @ `906bfd4b…` gets `logit_bias = {151668: ln|C|}` in `SamplingParams`. That covers B0, B0z, B0m, every trained run, the §5.9 session anchors and the byte-identity re-run.
+- This is one entry. No other id is biased or masked.
+- If |C| = 1, the key is left out entirely.
+
+*How C is built*
+- C(checkpoint) is the set of token ids whose `model.embed_tokens.weight` row is within L2 distance 1e-3 of row 151668. Rows are read from the pinned bf16 safetensors and compared in fp32.
+- C is computed once per checkpoint from the weights, never from outputs.
+- **Base @ 906bfd4b:** |C| = 2,228. The sorted id list has `sha256(json.dumps(sorted(ids)))` = `b3c4dc4d8d118b18…`, using default separators.
+  - 1,936 ids below 151643. Decoded, they are mostly Thai (1,578), then CJK (195), Arabic (75), invalid UTF-8 byte tokens (26), Hebrew (25) and a few others, including full-width "１０" (77150) and "２０" (80091).
+  - All 25 added tokens except EOS: 151644–151668, including `<think>` 151667 and `<|im_end|>` 151645.
+  - The 267 padding rows 151669–151935. These ids have no token; the tokenizer has 151,669 entries.
+  - |C| is 2,228 at thresholds 3e-4, 1e-3 and 3e-3, and 2,236 at 1e-2. 582 of the rows (151668 included) are bit-identical; the rest lie within 5e-5.
+  - EOS 151643 is not in C. It has its own trained row, at L2 1.37 from 151668.
+  - Bias: ln 2228 = 7.708859601047175.
+- **Students** use the base's C. Their adapters are LoRA on the seven linear layers only, with `modules_to_save` and `trainable_token_indices` both null. `training/train_lora.py` L458–461 enforces 132,120,576 trainable parameters.
+- **Ref** (Qwen3-4B @ `1cfa9a72…`) gets C from its own embedding, by the same code. Ref closes its think block in 50/50 DEV outputs, so we expect C_Ref = {151668} and no bias. C_Ref is computed and recorded in decisions.md before Ref's first MATH-500 generation. If it has more than one id, Ref gets its own bias from the same rule, and that is recorded.
+- `manifests/think_tie.json` holds, per checkpoint: the sorted ids, the ids sha256, the sha256 of row 151668's bytes, |C| at the four thresholds, the bias map, and `logit_bias_sha256`. Its sha256 goes into `manifests/hashes.json` (§3.6).
+- **Status.** The manifest also carries a `status`. Signing rows 3–6 now is the only signature these rows need.
+  - The status becomes `adopted` if and only if M1–M4 pass (row 4). It becomes `withdrawn` only through row 5.
+  - Each change is logged with a note and a time. The status never goes back to `proposed`, and `withdrawn` is final.
+  - While the status is `proposed`, the bias runs on DEV only (the pilot), and `generate.py` refuses MATH-500.
+  - MATH-500 also requires the manifest's sha256 to equal its hashes.json entry. Both files are committed together, so the rule that runs is the committed one, and a Ref entry built on Kaggle has to be committed before Ref runs.
+  - `withdrawn` gives no bias to any group, and item 8 then expects none.
+- `logit_bias_sha256` = `sha256(json.dumps({str(id): b}, sort_keys=True, separators=(",", ":")))`, with b written as Python's float repr. It is null when there is no bias.
+
+*Harness changes, applied to every group at once (§5.12, L703)*
+- `eval/engines.py`: `SAMPLING_KEYS` gains `logit_bias`, and `check_sampling` refuses more than 1,024 entries or non-int keys. `HfDebugEngine` (DEV debugging only) applies the bias through transformers' `sequence_bias`, a logits processor that runs before the temperature, top-k and top-p warpers.
+- `eval/common.py`: `sampling_kwargs` reads the bias from the manifest.
+- **Output rows:** a new nullable field, `logit_bias_sha256`.
+  - Its value is the hash of the `logit_bias` of the request object the engine actually submitted. `generate.py` refuses a row whose value differs from the manifest's.
+  - It enters `settings()`, `RESUME_FIELDS`, `RERUN_FIELDS` and `check_rerun_plan`.
+  - Rows with and without the bias never mix:
+    - resume requires one value over every part file of a run;
+    - `score.py` requires one value per run and, on MATH-500 for every group but Ref, the manifest's value;
+    - `stats.py` requires one value over every base-model run.
+  - Rows written before this change have no such field, and it is read as null. This is allowed for non-MATH-500 rows only; no MATH-500 row predates the field. It keeps the setup-1 DEV rows and the B0-sel rows scorable, and re-scoring them reproduces their score files byte for byte.
+  - B0-sel's rows must have a null value (`select_hard.py`), so the H1k list stays as it was made.
+- **§5.12 checklist:**
+  - Item 4 now compares against §5.3 as amended by this row.
+  - New item 8: the `logit_bias_sha256` computed from each request's `SamplingParams.logit_bias` equals the value the manifest gives at its status (none when `withdrawn`). vLLM's `SamplingParams.__repr__` leaves out `logit_bias`, so the logged repr cannot show it.
+- **Session records** also keep vLLM's "Using V2 Model Runner" line, so the runner is on record. Every session so far ran V2. V2 caps `logit_bias` at 1,024 entries per request (`vllm/v1/worker/gpu/sample/logit_bias.py` L21, L78–85), which is why the bias has one entry.
+- `speculative_config` stays None. vLLM raises when `logit_bias` is combined with speculative decoding.
+
+*Unchanged*
+- Temperature 0.6, top_p 0.95, top_k 20, min_p 0, seeds, stop rules, `max_tokens`, prompts, extraction, scoring, the base weights and all adapters.
+- The teacher-forced paths (§5.8 dtype check, §5.3 parity) build their own `SamplingParams` without the bias, so they and their records are unaffected.
+- The H1k list stays as made by setup-1 B0-sel (L268). The report names commit `df6fded`.
+
+**Why**
+
+*The defect*
+- Row 151668 is an untrained placeholder: its norm is 0.357, against a median of 1.16 for ordinary rows.
+- Embeddings and lm_head are tied (`tie_word_embeddings: true`) and frozen (§4.3, L427).
+- For every hidden state h, each id in C therefore gets a logit within |h|·5e-5 of 151668's. That caps p(151668) at about 1/|C| ≈ 4.5e-4 at every position, whatever the adapter learns.
+
+*Measured on DEV* (teacher-forced, first 50 targets; fp16 vLLM and fp32 transformers agree)
+- N1k-s0's p(151668) at the gold position has a median of 3.17e-4.
+- |C| × p has a median of 0.707, and 4 of the 50 positions are below 0.5. The base's |C| × p has a median of 9.8e-5 (max 0.0096).
+- No setup-1 DEV generation contains any id of C: B0 0/200, B0z 0/200, N1k-s0 0/200, over 1,397,430 generated ids. Top-k/top-p truncation removes the class in practice.
+- 101 of N1k-s0's 200 outputs hit the 8,192-token cap.
+- Ref, whose 151668 row is trained, closed its think block in 50/50 outputs.
+
+*Why the rule decodes what was trained*
+- The ids in C share both their input row and their output row, so the network cannot tell them apart on either side. For the model they are one outcome.
+- Up to rounding, the training cross-entropy at the `</think>` target is −log p(C) + ln|C|. Its gradient with respect to h is that of one merged token with probability p(C). The rounding comes from the rows being equal to within 5e-5, and the bf16 logits of the copies being equal or one bf16 step apart.
+- This holds because:
+  - no training target contains any other id of C. Scanning N100, N100-d1, N300, N1k, N3k, C1k and S1k through `encode_example` found exactly one 151668 per target and no other C id; H1k is a byte-for-byte subset of N3k;
+  - training uses no label smoothing or z-loss;
+  - lm_head is not quantized (`llm_int8_skip_modules` contains `lm_head`);
+  - Unsloth 2026.11.2's `fix_untrained_tokens` changes only all-zero rows, so training saw the same rows as serving.
+- **What the bias does.** It gives 151668 the class's weight. vLLM applies `logit_bias` to the fp32 logits before temperature, and top-k/top-p come after temperature. On the V2 runner that actually runs, see `vllm/v1/worker/gpu/sample/sampler.py`: L70–75 put the processors in order with `logit_bias` first, and L226–276 then apply temperature, min_p and top-k/top-p.
+- **Why one entry is enough.** After temperature, each other id in C has at most |C|^(−1/T) = 2.6e-6 of 151668's weight.
+  - They can sit in the top 20 only below every non-C token there. At most 19 of them would carry at most 5e-5 of 151668's weight, so top_p = 0.95 removes them.
+  - The bound covers both directions. Under a true merge, those top-20 slots would go to non-C tokens below the tie logit instead, and those tokens also weigh less than |C|^(−1/T) of 151668's weight, so top_p removes them too.
+  - Where top-p does this: the V2 runner calls `vllm/v1/sample/ops/topk_topp_sampler.py` `apply_top_k_top_p` (via `vllm/v1/worker/gpu/sample/states.py` L7, L123–136), which uses its Triton kernel when Triton is present (L501, L515).
+  - **The 19-token bound needs exactly-k ties.** The Triton kernel keeps exactly k tokens and breaks ties at the k-th value by position (`topk_topp_triton.py`, duplicate handling). The PyTorch reference (L524–562) keeps every token tied with the k-th value. Under it, all 2,227 other class ids can survive top-k when the class sits at the 20th place and push a competitor over the top-p cut. In a constructed case the close probability is then 0.95 instead of 1.0.
+  - The pilot records that the Triton path ran, and `check-p0` requires it.
+  - With the Triton kernel, the sampled distribution equals the merged model's, apart from a shift of at most 5e-5 in the top-p cumulative mass.
+
+*Modelling choice: b = ln|C|, not T·ln|C| (declared before any output under the rule exists)*
+- With b = ln|C|, temperature acts on the model's distribution over outcomes it can distinguish, and decoding does not depend on |C|.
+- The alternative b = T·ln|C| = 4.625 tempers the 2,228 copies one by one, then collapses them. The close token's tempered weight then shrinks by |C|^(1−1/T) ≈ 1/171, so decoding would depend on how many untrained and padding rows the release happens to contain, and 267 of those rows have no token at all.
+- T·ln|C| is the smaller change to the setup-1 sampler, but neither option leaves that sampler unchanged.
+- T·ln|C| is also what the pre-registered sampler does to the trained model, summed over the class.
+- **What we knew when we chose.** We computed the predicted close rate at N1k-s0's median gold position under both options before choosing:
+  - b = ln|C|: at least about 0.81. That is the value if the remaining 0.29 sits on one token; it is 0.87–1.0 if that mass is spread over 2–10 tokens.
+  - b = T·ln|C|: 0–11%. top_p removes the close token entirely when the rest sits on at most 2 tokens.
+
+  So the choice between two weight-derived candidates was made knowing that ln|C| lets the student close and T·ln|C| mostly does not. The argument above is why we think ln|C| is right, but the choice favours closure, and we say so.
+- T·ln|C| is rejected. P0 reports its predicted pooled rate from the same raw logits, as a reported number only.
+- Apart from this choice there is no free parameter. The 1e-3 threshold is not sensitive: |C| is 2,228 from 3e-4 to 3e-3.
+
+**Decided on: DEV.** The defect was found while reading DEV output health, outside the two channels of §5.12 (L703); no checklist item or test failed. This row departs from:
+- **§5.3 (L574)**, the table row "Same for every run | Yes. Nothing is tuned per model." The rule is the same for every group, but its value comes from each checkpoint's weights. For Ref it is expected to be empty.
+- **§5.12 (L703).** No pre-registered checklist item or DEV test failed. The new test `test_think_tie` is dated 2026-11-21 and is a regression guard, not a pre-registered test. It asserts that no served checkpoint with |C| > 1 runs without the bias.
+- **§9.3 gate 2 (L1013).** The share of DEV outputs with `</think>` is "reported, never a trigger". Our investigation started from the 0/200 closure.
+- **§9.3 gate 2 (L1016–1019).** Those lines let a fixed setup become confirmatory only after a defect shown by a failing test. Row 3 makes the biased decoder the confirmatory setup without one, and the registered decoder is not run on MATH-500 (its cost: row 6).
+- **§6.3 (L755) and gate 2's reported comparison (L1015)** take "B0 on DEV" from the week-1 run, which is unbiased. Under row 3:
+  - the gate-2 comparison uses P1's N1k-s0 and B0 on DEV 1–50, at the same k. If N1k-s0 stops at k = 1, only B0's sample 0 is used;
+  - the §6.3 DEV sensitivity runs, if they run (they are cut first, §9.4 step 1), regenerate B0 on DEV under the bias.
+- It also amends §5.12 item 4 (L707), adds item 8, adds `logit_bias_sha256` to the §11 row schema, and adds a manifest (§3.6).
+
+**What was seen before this decision, and what it implies**
+
+DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an official score file):
+
+| Group | Accuracy | Strict |
+|---|---|---|
+| B0 | 0.225 | = primary |
+| B0z | 0.235 | 0 |
+| N1k-s0 | 0.265 | 0 |
+| Ref | 0.460 | = primary (50/50 closed) |
+
+- These numbers were seen before the decision. The rule's form comes from the weights; its constant was chosen between two weight-derived candidates with their predicted closure known (above). Adoption depends only on M1–M4. We cannot show that seeing the numbers had no influence on the decision to look for a fix.
+- Consequences known at decision time:
+  1. Under setup 1, strict accuracy is 0 for every student and equals primary for B0 and B0m. So the strict variant (§7.10, L904) would label every student-vs-B0 decision "extraction-sensitive" by construction. Row 3 removes that artefact for the student-vs-B0 decisions. B0z stays degenerate: the base's |C| × p is about 1e-4, so B0z will still rarely close, and its strict accuracy stays near 0.
+  2. Row 3 is expected to shorten student outputs and lower their hit-limit rate much more than B0's or B0z's, and this moves the P3 markers and the fallback-only counts.
+- **Chronology (UTC, 2026-11-21):**
+  - N1k-s0 DEV generation: 06:03–12:10.
+  - Ad-hoc DEV scoring and the tie measurement: both in the local note `results/raw/kaggle-kernels/k1121/FINDINGS.md`, last modified 15:41.
+  - Tie-merge first proposed in a design review: about 21:20.
+  - This row drafted: 21:56 (first version); last edited 2026-11-22 00:38.
+- **Why not keep setup 1 unchanged** (the L703 default): strict scoring, B0z's extraction region and the §6.2 think-closure marker would be degenerate for every base-model group, and at setup-1 costs only about 5 runs at k = 1 on MATH-250 fit (row 6).
+- **Why this before row 5:** it changes decoding only and leaves the pre-registered training untouched.
+- No MATH-500 output exists for any model (L71, L929 and L1080 are untouched).
+
+**Runs affected**
+- B0, B0z and B0m.
+- Every trained run: N100-s0, N100-s1, N100-d1, N300-s0, N300-s1, N1k-s0, C1k-s0, E1-s0, H1k-s0, N3k-s0, and any bonus run.
+- The session anchors and the byte-identity re-run.
+- Ref by the same rule; expected to be a no-op.
+- Not affected: B0-sel and the H1k list, R, the §5.8 and §5.3 records, and training.
+
+**Re-run?** No retraining. On DEV, the pilot of row 4. The setup-1 DEV outputs, generated without the bias, are kept and reported (L934).
+
+**Also recorded, never a trigger.** For every trained run, before its first MATH-500 generation:
+- T_C(run) = the median teacher-forced |C| × p(151668) at the gold close position over DEV targets 1–50. Emily computes it on the lab 3060 with `eval/logprob_vllm.py` (fp16 vLLM, `--gpu-memory-utilization 0.88 --enforce-eager`, INTERFACES reading 47) and then `eval/close_probe.py tc`. It uses no Kaggle quota. Setup-1 N1k-s0 gives 0.707 by this definition.
+- It is reported next to every contrast, because how well an arm learned to close may depend on its training budget (N100: 39 steps).
+
+### Row 4 · Pilot session and mechanics tests for row 3
+
+**What changed.** Row 3 is used on MATH-500 only after one DEV session on Yihan's account passes. The session uses the existing setup-1 N1k-s0 adapter, with no training, at code commit `2ca1c03`.
+- P1 writes under a separate results root (`/kaggle/working/results-row3/`, and `results/raw/row3/` on the Mac). No setup-1 output is passed with `--resume-from`.
+- P1 runs at the shard size MATH-500 will use: 10 if row 8 is signed with rows 3–6, else 50. That way c (row 6) is measured in that layout.
+
+**0 · Checks**
+- M1, including a rebuild of the class from the Kaggle copy of the weights (`think_tie.py check --m1 --rebuild`).
+- The §5.12 checklist, including the new item 8, runs inside every generate.py call of P1.
+
+**P0 · Close-point probe** (its own script, like `logprob_vllm.py`)
+- Model: the base with the N1k-s0 adapter.
+- Prefixes: the first 50 DEV targets. Each prefix is the training prompt ids plus `target_ids` up to, but not including, the index of 151668.
+- Draws: `max_tokens = 1`, 100 draws per prefix, with and without the bias (5,000 draws per arm). Everything else follows the §5.3 sampler.
+- Seeds: draw j of prefix i in attempt a uses seed 10,000·(a+1) + 5,000·[no-bias arm] + 100·i + j. No seed is used twice in an attempt; in vLLM's V2 runner a request's noise is keyed by its seed and position. The full log-prob request of prefix i uses 1,000,000 + 10,000·a + i.
+- The full log-prob request of a prefix runs alone, because V2 sizes a batch's log-prob output by its widest request. Its 200 draws then go in one `generate` call that hits the cached prefix. Batch layouts still differ, and the delta check below bounds that difference. Every P0 request has `detokenize = False`.
+- The engine is started with `max_logprobs = −1`, which is logged with the session settings. The full log-prob request returns the raw log-probs of the whole vocabulary; under the default `logprobs_mode = raw_logprobs` they come before the bias, temperature and top-k/top-p. Every draw also asks for `logprobs = 0`, which returns the drawn token's own raw log-prob from its own pass.
+- The adapter must be N1k-s0's, by the sha256 in its run config. Attempt numbers are unique: a re-run uses the next number.
+
+**P1 · Free generation under the bias, DEV first 50**
+- N1k-s0 at k = 1 (seed 0) first.
+- It is extended to k = 4 (seeds 1–3) if and only if fewer than 40% of its k = 1 outputs hit the cap. The extension is a second version with its own session id, and it is not optional. This guard bounds the pilot's quota and decides nothing about the setup. c (row 6) uses every P1 invocation of N1k-s0.
+- B0z and B0 at k = 4, with the same seeds as setup 1.
+
+**Mechanics tests (decide adoption; written before the session)**
+- **M1 · rule build.** For the base: |C| = 2,228; the ids sha256 starts `b3c4dc4d8d118b18`; the map has one entry, {151668: 7.708859601047175}; and 151643 is not in C.
+- **M2 · bias present.** Every with-bias P0 draw and every P1 row carries the manifest's `logit_bias_sha256`, computed from the request object the engine submitted. Every no-bias P0 draw carries null.
+- **M3 · P0, with the bias.** The expected probabilities come from a replica that applies the pinned engine's own `apply_top_k_top_p` to (raw log-probs + b) / 0.6 in fp32 on the same GPU, followed by a softmax.
+  - **Tolerance, declared now: δ = 0.05 nats** of per-token noise on the raw log-probs, from fp16 differences between batch layouts. Each expected p gets an interval [lo, hi] that holds for any such noise (`prob_interval`):
+    - for every token that could enter the top 20, whether the kernel keeps it is decided at its two extreme perturbations (it and every lower token +δ/T, the rest −δ/T, and the reverse), which bounds the kept set from below (K_min) and above (K_max);
+    - hi = w_t e^{δ/T} / (w_t e^{δ/T} + Σ_{K_min} w e^{−δ/T}), or 0 if the target is never kept;
+    - lo = w_t e^{−δ/T} / (w_t e^{−δ/T} + Σ_{K_max} w e^{δ/T}), or 0 if the target can be dropped.
+
+    This covers the top-p cliff, where p jumps from 1.0 to 0.95, and a target sitting at the top-p cut. Before the pilot it was checked against 3,600 noisy replicas computed with the numpy copy of the Triton kernel's exactly-k semantics, not with the kernel itself, and none fell outside its interval. At worst (the class spread over 2,228 distinct values at the 20th rank) one prefix's interval takes about 7 s on the Mac.
+  - **Delta check:** every draw's own raw log-prob is within δ of the full request's value for that token. If not, the interval is not valid, and M3 fails as a mechanics failure.
+  - (i) Other ids of C are drawn no more often than the replica's own mass on them allows: one-sided at 0.001, in practice 0 draws.
+  - (ii) Pooled: the count of 151668 is not in the lower 0.05% tail at the lo probabilities, nor in the upper 0.05% tail at the hi probabilities (Poisson-binomial).
+  - (iii) The same test per prefix, two-sided binomial at α = 0.01/50.
+  - **Negative control:** the same tests, applied in the no-bias arm to each prefix's modal token. A failed control fails M3: the replica, not necessarily the bias, is then suspect.
+  - **Completeness:** exactly 50 prefixes × 2 arms × 100 draws, each with its declared seed, from the N1k-s0 adapter, this checkout's tie class and bias, the V2 runner with the Triton kernel, and `raw_logprobs.npy` as written.
+  - **What M3 can show.** It tells b = ln|C| apart from no bias, from a bias on another id, and from T·ln|C| (which is also what a bias added after temperature looks like). It does not pin b down to better than about ±0.1 nats.
+- **M4 · P1.** P1 must cover DEV 1–50: N1k-s0 at samples {0} or {0–3}; B0z and B0 at {0–3}.
+  - (a) Every output whose ids contain 151668 has the same number of `</think>` in its decoded text.
+  - (b) No other id of C appears.
+  - (c) At least one N1k-s0 output contains 151668. P0 predicts a close probability of at least about 0.8 at the gold position, so zero closures would mean the bias is not active after the first decoding step.
+
+**Pass** means M1–M4 all pass.
+
+**If a test fails** (this path is mandatory: a mechanics failure is never left to run out the clock)
+- If a defect is found, it is fixed in a committed code change with a written diagnosis, logged in decisions.md. Only the failed part is re-run:
+  - P0 with a fresh seed block (the next attempt number);
+  - P1 with the same seeds, in a fresh session.
+- If no defect is found, the failed part is re-run once in the same way.
+- Every attempt and its result is reported in decisions.md.
+- P1's DEV accuracy is not computed until M1–M4 are resolved.
+- Row 5 (a) applies only if M1–M4 have still not all passed 24 h after the first pilot version completes.
+
+**Reported, never a trigger (L1013)**
+- P0: the count of C ids drawn without the bias. With the bias, the pooled close rate (predicted ≥ about 0.8 at the median position), and the predicted rate under T·ln|C|.
+- P1, as `check-p1` and the session records give them:
+  - closure share, cap share, and mean and median length per run;
+  - for B0 and B0z, how many outputs contain 151668;
+  - quota hours per sample (row 6) next to setup 1's;
+  - DEV accuracy, primary and strict, once M1–M4 are resolved. The other §6.2 markers come when P1 is scored.
+- B0m is not piloted.
+
+**Compute use**
+- P1's measured quota hours per sample feed the k rule (row 6) and, if needed, the §9.4 cuts (L1030).
+- Whatever the lengths, cap share or closure turn out to be, they never trigger a second fix.
+
+**Runs affected:** N1k-s0, B0 and B0z, on DEV only. **Re-run?** No.
+
+### Row 5 · Fallback, conditional: patch row 151668 and retrain ("setup 2")
+
+**Triggers.** Either one, and only before the first MATH-500 generation of any group under row 3:
+- **(a)** M1–M4 have not all passed within 24 h after the first pilot version completes.
+- **(b)** The instructor rules in writing that L574 does not allow a weight-derived sampling rule. The ruling must answer a question that Yihan sends before the pilot session starts (sent 〔date, time〕).
+  - By signing rows 3–6, we both state that we read L574 as allowing row 3. We cannot invoke (b) ourselves.
+  - A ruling that arrives after the first MATH-500 generation is recorded and reported. Row 3 then stays confirmatory, and setup 2 may be run only as an appendix.
+
+**Not triggers:** P1's lengths, cap share, closure share and accuracy, and any property of Ref.
+
+**If triggered**
+
+*The patch*
+- Row 151668 of the tied `embed_tokens` (the same Parameter as lm_head) is overwritten once with a fixed vector e* and kept frozen.
+- It is applied:
+  - in training, after the §4.2 loader call and before `get_peft_model`;
+  - for vLLM, through a patched local model directory: one rewritten shard, with the index, `config.json`, `generation_config.json` and the tokenizer files byte-identical;
+  - in the fp32 reference, after the bf16 load and before the cast.
+- B0, B0z, B0m, the anchors and every student use it. Ref is unchanged.
+- Row 151667 and every other weight stay byte-identical. §4.3 is unchanged: 132,120,576 trainable parameters.
+
+*Computing e\**
+- In float64 over rows 0..151642: μ = mean, Σ = population covariance, L = `cholesky(Σ)`.
+- `g = torch.Generator().manual_seed(20261121)`, `z = torch.randn(2, 2560, generator=g, dtype=torch.float64)`, e* = μ + z[1] @ Lᵀ, rounded to bf16 once. The probe of 2026-11-21 drew one vector for each think token: z[0] for 151667 and z[1] for 151668. Only 151668 is patched, so z[0] is not used. The draw was not chosen among several.
+- **Acceptance:** norm in [0.8, 1.5]; max cosine to any other row ≤ 0.5; and margin u·e* − max_{j≠151668} u·e_j ≥ 0.5, with u = e*/|e*|.
+- **Expected:** norm 1.111, max cosine 0.131, margin 0.970.
+- If a check fails, use seed + 1 and record it. The bf16 bytes and their sha256 are committed, and no consumer recomputes them.
+
+*Order and gates*
+- N1k-s0 retrains first. Three things must pass before C1k-s0 starts (L1056 applies):
+  - gate 2 (a)(b);
+  - the sentinel;
+  - test T.
+- The others follow in the §9.5 order, and the five never-cut runs must finish by 11/25 (L1058).
+- Each run's config gets new adapter sha256s and the patch sha256.
+- **Sentinel**, run in every session on every stack. Row 80091 is bit-identical to the original 151668 row, so it serves as the control. For a DEV prefix p:
+  - logp(151668 | p) ≠ logp(80091 | p), and it matches e*;
+  - logp(151667 | p) = logp(80091 | p);
+  - logp(X | p + [151668]) ≠ logp(X | p + [80091]).
+- **Test T:** the median teacher-forced p(151668) at the gold position, over DEV targets 1–50, is ≥ 0.1 on the fp16 vLLM stack for setup-2 N1k-s0. T is recorded for every setup-2 run. An arm with T < 0.1 is still generated and scored, and is reported with its T.
+
+*Re-done on the patched base*
+- The §5.8 dtype record.
+- The §5.3 parity (random r = 64 and N1k-s0).
+- A DEV first-50 session of B0, B0z and N1k-s0, run like P1 without the bias, which gives row 6's c values.
+
+*Keeping the setups apart*
+- The H1k list is kept (L268, by analogy).
+- Setup 1 goes to an appendix (L934; L1019 by analogy), and row 3 is withdrawn (`think_tie.py status withdrawn`, which gives every group no bias).
+- Setup-1 and setup-2 runs never meet in one contrast.
+- If row 5 fires, a dated predictions note names the patched student.
+
+*Exit:* if T < 0.1 for setup-2 N1k-s0, or if the setup-2 never-cut runs are not all trained by 11/25:
+- setup 2 is abandoned, and its adapters, records and DEV outputs go to an appendix;
+- setup 1 stays confirmatory without row 3;
+- strict = 0 and the tie are reported as limitations;
+- row 6 then uses the setup-1 c values (k1120-dev, k1121-dev).
+
+### Row 6 · k rule: measured cost per sample
+
+**What changed**
+- H(k) = Σ over core and control checkpoints of 500 × k × c (§5.7, L650–652).
+- c(run) is the measured Kaggle quota hours per sample on DEV under row 3, with q = 1 and model load included as in L652.
+  - c(run) = Σ over the run's invocations of (last part end − first part start) ÷ 3,600, divided by the number of outputs written.
+  - An invocation is the parts of a run in one session that start within 5 minutes of each other, on DEV, with status ok. Only records that ran with the manifest's bias count, so setup-1 sessions cannot set k (except for row 5's exit). A failed or killed invocation wrote nothing and is left out. Two session files with the same id are refused.
+  - B0 and B0z use their own c from P1.
+  - Every student uses N1k-s0's c from P1, at k = 1 alone if the P1 guard stopped there.
+- The budget stays 72 h (0.6 × 120; decisions.md, 2026-11-20). If Emily's meter shows less than 30 h, the budget stays as fixed there, and the shortfall is handled by §9.4.
+- "Same k everywhere" stands.
+- **If no k ∈ {8, 4, 2, 1} gives H(k) ≤ 72 h:**
+  - k = 1;
+  - §9.4 steps 2–5 are applied in order, recomputing H(1) over the remaining core and control checkpoints after each step, until H(1) ≤ 72 h;
+  - if H(1) still exceeds 72 h after step 5, step 7 (MATH-250) applies;
+  - each cut is its own row, with the c values, their session ids and a timestamp, logged before the first MATH-500 session (L1030).
+- **Afterwards:**
+  - the L656 recompute after N1k-s0's first MATH-500 generation still applies, and can only lower k. It also catches any effect of row 8's smaller shards;
+  - R (271.66 tok/s, `k1121-r`) stays as a record;
+  - under row 5, c comes from row 5's DEV session.
+
+**Why**
+- R was measured on forced-length base outputs without the bias.
+- The as-written rule would give k = 4. With L̄ = 2,215 (the mean N1k target length, which R was measured with), it predicts 1.13 h per student per unit of k, so H(4) = 48.7 h and H(8) = 97.3 h.
+- Measured setup-1 costs on DEV:
+  - N1k-s0: 0.0306 h per sample (`k1121-dev`, 2026-11-21 06:03:46–12:10:47Z);
+  - B0: 0.0022 (`k1120-dev`, 2026-11-20, a span of 1,582 s for 200 outputs);
+  - B0z: 0.0025 (`k1120-dev`, a span of 1,831 s for 200 outputs).
+
+  That is 15.3 h per student per unit of k, about 13× the prediction. At those costs H(1) ≈ 155 h.
+- For all ten students plus B0 and B0z to fit, the student c must be at most about 0.0139 h per sample for k = 1, 0.0067 for k = 2 and 0.0031 for k = 4.
+- "Before any student exists" (L651) no longer holds literally, because N1k-s0 exists on DEV. Measured cost per sample is the quantity L656 already uses.
+
+### Row 7 · Ref is generated after the students
+
+**What changed**
+- Gate 1b (g) (L1004) and L1007 are relaxed for Ref only. Students may be generated on MATH-500 once B0, B0z and B0m are generated and gate 2 has passed, before Ref is generated.
+- Ref is generated after every core and control run, and before any bonus run. If quota runs out, Ref runs after the 2026-12-05 00:00Z refresh and before the 12/9 draft.
+- The session anchors stay. k is still needed before B0's first MATH-500 generation (L648, L924).
+
+**Why** (compute numbers read at 〔time〕)
+- Ref measured 0.0659 quota h per sample on DEV (`k1121-dev`: 50 outputs; the longer part took 11,865 s). At k = 1 on MATH-500 that is about 33 h.
+- Quota left before 11/27 19:00 ET:
+  - Yihan: 〔18.55 − pilot〕 h (`kaggle quota`);
+  - Emily: 〔from her meter〕 h.
+- At 2026-11-21 21:52Z, with 48.55 h left in total:
+  - Ref first leaves about 15.5 h. After B0, B0z, B0m and the anchors, that is less than one student at the setup-1 rate (15.3 h).
+  - Students first fit about three at k = 1.
+- Ref is in no contrast and may be scored at any time (L930). The single scoring pass needs only the core and control runs (L929).
+
+### Row 8 · Shard size and deadline guard
+
+**What changed**
+- `run_session.py` passes `--shard-size 10` to `generate.py` for every group, so a shard is 10 problems × k samples per GPU.
+- **Deadline guard.**
+  - The notebook's first cell writes the version start time, and `run_session.py` passes it to `generate.py`.
+  - A run starts a new shard only if (time since version start) + 1.25 × max(longest shard of this run so far in this version, its reference per-output time × the outputs in the shard) ≤ 11.5 h.
+  - Reference per-output times (wall seconds per output per GPU, from the P1 records): students use N1k-s0's; B0 and B0z their own; B0m and the anchors use B0's; Ref uses `k1121-dev`'s (300–475 s).
+- Rows, seeds and resume are unchanged.
+- L699 already notes that batch composition is not invariant on T4; a smaller shard adds one more such difference.
+- This is a harness change made for compute, not for a checklist or DEV-test defect (L703). It applies to both accounts.
+
+**Why (compute)**
+- A version stops at 12 h (`eval/kaggle/README.md`), and rows are saved per finished shard, so the shard in flight is lost.
+- At setup-1 rates:
+  - N1k-s0 takes 192–220 s per output per GPU (`k1121-dev`: 19,210 s and 22,000 s for 100 outputs each). A 50 × 4 shard needs 10.7–12.2 h, so after install, the anchor and engine load it cannot reliably finish inside a 12 h version.
+  - Ref takes 300–475 s per output. A 50-problem shard needs 4.1–6.6 h, and up to that much is lost in each version.
+- Whether `/kaggle/working` survives a version stopped at 12 h is UNVERIFIED.
