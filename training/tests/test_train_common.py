@@ -150,3 +150,27 @@ def test_load_rows_rejects_duplicates(tmp_path):
     p.write_text("\n".join(json.dumps(ROW) for _ in range(2)))
     with pytest.raises(ValueError, match="duplicate"):
         C.load_rows(p)
+
+
+# ---- deviation 5 (setup 2), conditional: e* loader and config check
+
+def test_load_think_patch_checks_length_and_sha(tmp_path):
+    import hashlib
+    raw = bytes(range(256)) * 20                      # 5,120 bytes = bf16 x 2,560
+    f = tmp_path / "e.bf16"
+    f.write_bytes(raw)
+    sha = hashlib.sha256(raw).hexdigest()
+    assert C.load_think_patch(f, sha) == raw
+    with pytest.raises(ValueError, match="sha256"):
+        C.load_think_patch(f, "0" * 64)
+    (tmp_path / "short.bf16").write_bytes(raw[:-2])
+    with pytest.raises(ValueError, match="bytes"):
+        C.load_think_patch(tmp_path / "short.bf16", sha)
+
+
+def test_validate_think_patch():
+    assert C.validate_think_patch({}) == []
+    ok = {"think_patch": {"row": 151668, "file": "x", "sha256": "y"}}
+    assert C.validate_think_patch(ok) == []
+    assert C.validate_think_patch({"think_patch": {"row": 151667, "file": "x", "sha256": "y"}})
+    assert C.validate_think_patch({"think_patch": {"row": 151668}})

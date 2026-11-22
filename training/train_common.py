@@ -202,6 +202,35 @@ def validate_config(cfg: dict, allow_null_precision: bool = False) -> list[str]:
         errs.append(f"precision must be one of {list(PRECISIONS)}")
     if run["kind"] != "smoke" and not run.get("train_file_sha256"):
         errs.append("run.train_file_sha256 is required for non-smoke runs (§11 step 1)")
+    errs += validate_think_patch(cfg)
+    return errs
+
+# ---------------------------------------------------------------- deviation 5 (setup 2), conditional
+
+THINK_PATCH_ROW = THINK_CLOSE_ID      # row 151668 of the tied embed_tokens / lm_head
+HIDDEN_SIZE = 2560                    # Qwen3-4B-Base
+
+
+def load_think_patch(path: str | Path, sha256: str, hidden: int = HIDDEN_SIZE) -> bytes:
+    """The bf16 bytes of e* (docs/deviations.md row 5), checked against the sha256 the config names.
+    Returns raw little-endian bf16 bytes; the caller turns them into a tensor."""
+    raw = Path(path).read_bytes()
+    if len(raw) != 2 * hidden:
+        raise ValueError(f"{path}: {len(raw)} bytes, expected {2 * hidden} (bf16 x {hidden})")
+    got = hashlib.sha256(raw).hexdigest()
+    if got != sha256:
+        raise ValueError(f"{path}: sha256 {got} != config {sha256}")
+    return raw
+
+
+def validate_think_patch(cfg: dict) -> list[str]:
+    """A setup-2 config names its patch as think_patch: {row, file, sha256}. Setup-1 configs have none."""
+    p = cfg.get("think_patch")
+    if p is None:
+        return []
+    errs = [f"think_patch.{k} missing" for k in ("row", "file", "sha256") if k not in p]
+    if not errs and p["row"] != THINK_PATCH_ROW:
+        errs.append(f"think_patch.row = {p['row']}, deviation 5 patches only {THINK_PATCH_ROW}")
     return errs
 
 # ---------------------------------------------------------------- files

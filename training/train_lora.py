@@ -176,6 +176,43 @@ def check_adapter_dir(path: Path) -> dict:
     return {"path": str(path), "adapter_sha256": C.sha256_file(st)}
 
 
+def apply_think_patch(model, torch, patch: dict) -> dict:
+    """Deviation 5 (setup 2): overwrite row 151668 of the tied embed_tokens / lm_head once with e*,
+    after the §4.2 loader call and before get_peft_model. It stays frozen (LoRA trains linear layers only)."""
+    raw = C.load_think_patch(patch["file"], patch["sha256"])
+    row = C.THINK_PATCH_ROW
+    emb = model.get_input_embeddings().weight
+    out = model.get_output_embeddings().weight
+    if emb.data_ptr() != out.data_ptr():
+        die("embed_tokens and lm_head are not one Parameter here; deviation 5 assumes tied rows")
+    if emb.dtype != torch.bfloat16 or emb.shape[1] != C.HIDDEN_SIZE:
+        die(f"embed_tokens is {emb.dtype} {tuple(emb.shape)}, expected bf16 [*, {C.HIDDEN_SIZE}]")
+
+    def rows_hash(t):
+        h = hashlib.sha256()
+        cpu = t.detach().to("cpu").contiguous().view(torch.int16)
+        h.update(cpu[:row].numpy().tobytes())
+        h.update(cpu[row + 1:].numpy().tobytes())
+        return h.hexdigest()
+
+    before = rows_hash(emb)
+    old = emb[row].detach().to("cpu").view(torch.int16).numpy().tobytes()
+    vec = torch.frombuffer(bytearray(raw), dtype=torch.int16).view(torch.bfloat16)
+    with torch.no_grad():
+        emb[row].copy_(vec.to(emb.device))
+    now = emb[row].detach().to("cpu").view(torch.int16).numpy().tobytes()
+    if now != raw:
+        die("row 151668 after the patch differs from e*'s bytes")
+    if rows_hash(emb) != before:
+        die("the patch changed rows other than 151668")
+    if out[row].detach().to("cpu").view(torch.int16).numpy().tobytes() != raw:
+        die("lm_head row 151668 does not show the patch (tie broken)")
+    info = {"row": row, "file": str(patch["file"]), "sha256": patch["sha256"], "tied": True,
+            "old_row_sha256": hashlib.sha256(old).hexdigest(), "other_rows_sha256": before}
+    print(f"think patch: row {row} <- e* {patch['sha256'][:16]}… (tied, other rows unchanged)", flush=True)
+    return info
+
+
 # ------------------------------------------------------------------ step recording
 
 def build_callbacks(TrainerCallback, torch, uuids, out_dir, n_examples, mode, stop_after, model_ref,
@@ -442,6 +479,9 @@ def main():
         if qd.get("bnb_4bit_quant_type") != "nf4":
             die(f"QLoRA must use plain bitsandbytes NF4, got {qd}")
 
+    if cfg.get("think_patch"):                       # deviation 5, setup 2 only; setup-1 configs have none
+        record["think_patch"] = apply_think_patch(model, torch, cfg["think_patch"])
+
     set_seed(seed)
     model = FastLanguageModel.get_peft_model(
         model,
@@ -618,7 +658,8 @@ def finish(record: dict, out_dir: Path, mode: str, precision: str, ok: bool):
     (out_dir / name).write_text(json.dumps(record, indent=2, default=str))
     run_id = record["config"]["run"]["run_id"]
     if mode == "train":
-        dest = REPO / "results" / "runs" / (f"{run_id}.json" if name == "run_record.json" else f"{run_id}-{name}")
+        runs_dir = REPO / "results" / "runs" / ("setup2" if record.get("think_patch") else "")
+        dest = runs_dir / (f"{run_id}.json" if name == "run_record.json" else f"{run_id}-{name}")
     else:
         dest = REPO / "results" / "week1" / f"{mode}-{precision}-{record['started_utc'][:10]}.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
