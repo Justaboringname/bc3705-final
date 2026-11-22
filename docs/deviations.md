@@ -2,14 +2,15 @@
 
 Every change after the pre-registration commit `2a81e0e` gets a row here (protocol §8, L934). A deviation never deletes a result: if the setup changes, the results of the earlier setup are still reported.
 
-> **Status: proposed, not yet in force.** Pushed on 2026-11-21 at 22:30 ET (2026-11-22 03:30Z) so that Emily can read it.
-> - Proposed by Yihan, drafted with Claude (CLAUDE.md rule 11).
-> - **Emily confirmed rows 1 and 3–8 on 2026-11-21 at 22:41 ET (2026-11-22 03:41Z).** Row 2 needs only Yihan. Confirming row 3 does not adopt it: `manifests/think_tie.json` stays `proposed` until the row-4 pilot passes M1–M4.
-> - The `Who` column names who has to agree to a row. A later commit records the confirmation, and no row is used before that.
-> - The code these rows describe is commit `2ca1c03`. It refuses MATH-500 generation while `manifests/think_tie.json` has the status `proposed`.
-> - Fields still open, marked 〔…〕:
->   - row 5 (b): the time the question to the instructor was sent. If no question is sent before the pilot, trigger (b) is deleted;
->   - rows 7–8: the date and the quota numbers, read when the rows are confirmed (L1030 wants the numbers with a timestamp).
+> **Status: confirmed by everyone named in `Who`. In force from this commit.**
+> - Proposed by Yihan, drafted with Claude (CLAUDE.md rule 11). Pushed as a proposal on 2026-11-21 at 22:30 ET (2026-11-22 03:30Z, commit `9454b70`).
+> - Emily confirmed rows 1 and 3–8 on 2026-11-21 at 22:41 ET (2026-11-22 03:41Z, commit `c743f25`).
+> - Yihan confirmed rows 2–8 on 2026-11-21 at 22:48 ET (2026-11-22 03:48Z, this commit).
+> - Changed in this commit:
+>   - trigger (b) of row 5 is deleted, because Yihan decided not to send a question to the instructor before the pilot. The proposal that Emily confirmed said (b) is deleted in that case;
+>   - rows 7–8 got their date, and row 7 got Yihan's quota reading.
+> - Confirming row 3 does not adopt it. `manifests/think_tie.json` stays `proposed` until the row-4 pilot passes M1–M4, and until then the code (commit `2ca1c03`) refuses MATH-500 generation.
+> - No field is open.
 
 The table gives each row in short form. The full text follows under "Row details", and where the two differ, the details govern. "L" numbers refer to lines of `docs/protocol-distillation.md`; the file is unchanged since `2a81e0e`.
 
@@ -19,10 +20,10 @@ The table gives each row in short form. The full text follows under "Row details
 | 2 | 2026-11-20 | §5.3 parity, §5.8, §5.12 (L703) | `eval/logprob_ref.py` (fp32 reference) now loads bf16, casts to fp32 in place and computes the log-softmax in chunks (commit `1be63b2`). | The fp32 load ran out of memory and caused a kernel panic on the 36 GB Mac. | bug | The §5.8 dtype and §5.3 parity records | No (exact cast; chunked vs one-shot max \|Δ\| 3e-6) | Yihan |
 | 3 | 2026-11-21 | §5.3 (L573–574); §5.12 (L703; items 4, 8); §9.3 (L1013); §11 schema; §3.6 | Base-model groups are sampled with `logit_bias = {151668: ln\|C\|}`. C is the set of ids whose tied embedding row matches row 151668 (\|C\| = 2,228 for the base, so the bias is +7.70886). The bias is one entry and masks nothing. Ref gets the same rule from its own weights. | Row 151668 is an untrained placeholder that 2,227 other rows share, so p(`</think>`) ≤ about 4.5e-4 and top-k/top-p truncation removes the whole class. Training through the tie is (up to rounding) the training of a model in which C is one outcome. The bias decodes that model. | DEV | B0, B0z, B0m, every trained run, session anchors, byte-identity re-run; Ref computed | No retraining; DEV pilot only (row 4) | Yihan, Emily |
 | 4 | 2026-11-21 | §5.12, §9.3 | One DEV pilot session before row 3 is used on MATH-500. Mechanics tests M1–M4 decide whether row 3 is adopted. Closure, length and accuracy are reported only. The student part has a compute guard. | Fixes the pass criterion before any output under the rule exists. | DEV (mechanics) | N1k-s0, B0, B0z (DEV only) | No | Yihan, Emily |
-| 5 | 2026-11-21 | §3.1, §4.2, §4.11, §5.3, §9.3 (conditional) | **Only if triggered**: row 151668 is replaced once by a fixed seeded vector and kept frozen; every trained run is retrained; row 3 is withdrawn. Triggers: (a) M1–M4 not passed within 24 h of the first pilot version completing; (b) a written instructor ruling against row 3, in reply to a question sent before the pilot. If setup 2 fails test T or cannot train the never-cut runs by 11/25, setup 1 stays confirmatory without row 3. | Fixes the fallback, its triggers and its exits before any result exists. | DEV | If triggered: all trained runs, B0, B0z, B0m, anchors | If triggered: all trained runs retrained; setup 1 goes to an appendix | Yihan, Emily |
+| 5 | 2026-11-21 | §3.1, §4.2, §4.11, §5.3, §9.3 (conditional) | **Only if triggered**: row 151668 is replaced once by a fixed seeded vector and kept frozen; every trained run is retrained; row 3 is withdrawn. Trigger: (a) M1–M4 not passed within 24 h of the first pilot version completing. If setup 2 fails test T or cannot train the never-cut runs by 11/25, setup 1 stays confirmatory without row 3. | Fixes the fallback, its triggers and its exits before any result exists. | DEV | If triggered: all trained runs, B0, B0z, B0m, anchors | If triggered: all trained runs retrained; setup 1 goes to an appendix | Yihan, Emily |
 | 6 | 2026-11-21 | §5.7 (L648–656) | H(k) uses measured Kaggle quota hours per sample on DEV under row 3 (B0 and B0z their own; students N1k-s0's), instead of L̄ / R. The budget stays 72 h. If no k fits, k = 1 and the §9.4 cuts are applied in order, with H recomputed after each step. | R was measured without the bias, on forced-length base outputs. Setup-1 students cost about 13× what L̄ / R predicts. L656 already uses measured cost. | compute (measured on DEV) | k (every checkpoint); cuts, if any | No | Yihan, Emily |
-| 7 | 〔commit date〕 | §9.3 gate 1b (g) (L1004, L1007) | Students may be generated on MATH-500 before Ref. Ref is generated after every core and control run, and before bonus runs. | At its DEV rate Ref costs about 33 quota h. Run first, it would leave less than one student's worth of quota before 11/27 19:00 ET. Ref is in no contrast (L929–930). | compute | Ref (order only) | No | Yihan, Emily |
-| 8 | 〔commit date〕 | §5.11 (L698), §5.12 (L703) | Shards of 10 problems × k instead of 50, plus a per-run deadline guard (a shard starts only if it is projected to end ≤ 11.5 h into the version). | A version stops at 12 h and the shard in flight is lost. One 50 × 4 student shard takes 10.7–12.2 h at the setup-1 rate. | compute | All MATH-500 generation (batch composition only) | No | Yihan, Emily |
+| 7 | 2026-11-21 | §9.3 gate 1b (g) (L1004, L1007) | Students may be generated on MATH-500 before Ref. Ref is generated after every core and control run, and before bonus runs. | At its DEV rate Ref costs about 33 quota h. Run first, it would leave less than one student's worth of quota before 11/27 19:00 ET. Ref is in no contrast (L929–930). | compute | Ref (order only) | No | Yihan, Emily |
+| 8 | 2026-11-21 | §5.11 (L698), §5.12 (L703) | Shards of 10 problems × k instead of 50, plus a per-run deadline guard (a shard starts only if it is projected to end ≤ 11.5 h into the version). | A version stops at 12 h and the shard in flight is lost. One 50 × 4 student shard takes 10.7–12.2 h at the setup-1 rate. | compute | All MATH-500 generation (batch composition only) | No | Yihan, Emily |
 
 ## Row details
 
@@ -277,13 +278,16 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 
 ### Row 5 · Fallback, conditional: patch row 151668 and retrain ("setup 2")
 
-**Triggers.** Either one, and only before the first MATH-500 generation of any group under row 3:
+**Trigger.** One only, and only before the first MATH-500 generation of any group under row 3:
 - **(a)** M1–M4 have not all passed within 24 h after the first pilot version completes.
-- **(b)** The instructor rules in writing that L574 does not allow a weight-derived sampling rule. The ruling must answer a question that Yihan sends before the pilot session starts (sent 〔date, time〕).
-  - By signing rows 3–6, we both state that we read L574 as allowing row 3. We cannot invoke (b) ourselves.
-  - A ruling that arrives after the first MATH-500 generation is recorded and reported. Row 3 then stays confirmatory, and setup 2 may be run only as an appendix.
 
 **Not triggers:** P1's lengths, cap share, closure share and accuracy, and any property of Ref.
+
+**No instructor trigger.**
+- The proposal had a second trigger (b): a written instructor ruling that L574 does not allow a weight-derived sampling rule, in reply to a question sent before the pilot session starts.
+- Yihan decided on 2026-11-21 not to send a question before the pilot, so (b) was deleted when the rows were confirmed.
+- By confirming rows 3–6, we both state that we read L574 as allowing row 3.
+- If the instructor objects later, the objection is recorded and reported. It does not trigger row 5. After the first MATH-500 generation, row 3 stays confirmatory and setup 2 may be run only as an appendix.
 
 **If triggered**
 
@@ -373,10 +377,10 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 - Ref is generated after every core and control run, and before any bonus run. If quota runs out, Ref runs after the 2026-12-05 00:00Z refresh and before the 12/9 draft.
 - The session anchors stay. k is still needed before B0's first MATH-500 generation (L648, L924).
 
-**Why** (compute numbers read at 〔time〕)
+**Why** (compute numbers read on 2026-11-22 at 03:41Z and 03:45Z, before the pilot)
 - Ref measured 0.0659 quota h per sample on DEV (`k1121-dev`: 50 outputs; the longer part took 11,865 s). At k = 1 on MATH-500 that is about 33 h.
 - Quota left before 11/27 19:00 ET:
-  - Yihan: 〔18.55 − pilot〕 h (`kaggle quota`);
+  - Yihan: 18.55 h (`kaggle quota`, read 2026-11-22 03:45Z: used 11.45 h, remaining 18.55 h, next refresh 2026-11-28 00:00Z);
   - Emily: 30.00 h (`kaggle quota` on account `emilylzy`, read 2026-11-22 03:41Z: used 0.00 h, remaining 30.00 h, next refresh 2026-11-28 00:00Z).
 - At 2026-11-21 21:52Z, with 48.55 h left in total:
   - Ref first leaves about 15.5 h. After B0, B0z, B0m and the anchors, that is less than one student at the setup-1 rate (15.3 h).
