@@ -1,0 +1,10 @@
+{
+  "n": 50,
+  "T_C_median": 0.8333080257696485,
+  "min": 0.000861920352895815,
+  "max": 0.8545093489627265,
+  "below_0.5": 3,
+  "adapter_sha256": "856e9be7d6eadedfec2c69450eb3fa999cba2e960a059a734efa471186ed1f58",
+  "dtype": "float16",
+  "engine": "vllm==0.33.0"
+}
