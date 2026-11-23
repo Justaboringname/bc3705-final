@@ -2266,7 +2266,15 @@
     }
   },
   "rule": "deviation 3: C = ids whose embed_tokens row is within L2 1e-3 of row 151668 (bf16 rows compared in fp32); logit_bias = {151668: ln|C|} if |C| > 1, else none",
-  "status": "proposed",
+  "status": "adopted",
+  "status_history": [
+    {
+      "from": "proposed",
+      "note": "docs/decisions.md, 2026-11-22, 'Row 3 adopted: extension k1122-row3b passes; k = 1 with five §9.4 cuts': M1-M4 pass in pilot k1122-row3 (first version, attempt 0) and M2/M4 again over all 600 P1 rows after the extension; rows 3-8 confirmed by both on 2026-11-21 (aec75c5)",
+      "to": "adopted",
+      "utc": "2026-11-23T03:30:26Z"
+    }
+  ],
   "target_id": 151668,
   "threshold": 0.001
 }

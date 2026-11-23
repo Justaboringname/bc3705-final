@@ -2,6 +2,106 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-11-22 · Row 3 adopted: extension `k1122-row3b` passes; k = 1 with five §9.4 cuts (Yihan)
+
+Written at 22:40 ET (2026-11-23 03:40Z). Run by Claude Mythos 5.2 on Yihan's Kaggle account, at code commit `2ca1c03`. This entry completes the pilot entry below: it records the mandatory P1 extension, the adoption of deviation row 3, and the output of the k rule (row 6, §5.7).
+
+**Session `k1122-row3b`.** Kaggle kernel `justaboringname/bc3705-k1122-row3b`, version 1, T4 ×2, DEV only. It generates N1k-s0 samples 1–3 (seeds 1–3) on DEV first 50.
+- **Inputs:** `bc3705-code` (the `git archive` of `2ca1c03`, as in the pilot; every row has `eval_commit` `2ca1c039…`), `bc3705-data`, `emilylzy/bc3705-adapter-n1k-s0` (sha256 `1e474dba…`), and the pilot version's output, attached as a kernel source and passed with `--resume-from`. No setup-1 output was passed.
+- **Time:** pushed at 20:32:27Z. The version was QUEUED until about 21:54Z and was not pushed again. Its session record runs from 21:59:54Z to 01:21:25Z, and the status read COMPLETE at 01:22:21Z.
+- **Steps, all exit 0:** pip (248 s), M1 (56 s), P1 for N1k-s0 at k = 4 (12,094 s), check-p1.
+- **Layout:** shards of 10 problems with the deadline guard on (row 8). Sample 0 was already there, so a full shard wrote 30 outputs. Part 0 took 12,074.6 s and part 1 8,765.1 s, for 75 outputs each; their longest shards took 4,671.8 s and 3,704.3 s. No shard was held back by the guard.
+- **Quota:** 15.04 h used before, 18.49 h after: 3.45 h.
+- **Environment:** the engine settings, the adapter and the tie-class block of the generate records equal the pilot's (`vllm==0.33.0`, V2 runner, Tesla T4, fp16). The two pip freezes differ in one line: `sse-starlette` 3.7.0 in the pilot, 3.7.1 here.
+- **Records:** `results/sessions/k1122-row3b.json` and its pip freeze; `results/summary/row3/k1122-row3b.check-p1.json` and `k1122-row3b.k-measured.json`. The raw files are in `results/raw/row3b/` and the script in `results/raw/kaggle-kernels/k1122-row3b/` (both gitignored).
+- **The check ran twice:** inside the version, and on the Mac from the downloaded files. The two outputs are the same JSON.
+
+**M1 · rule build: pass**, rebuilt again on Kaggle in this version: |C| = 2,228, ids sha256 `b3c4dc4d8d118b18…`, the map {151668: 7.708859601047175}, EOS not in C, shard sha256 `4c807e25…`.
+
+**M2 and M4, re-checked over all P1 rows: pass.** 600 rows: N1k-s0 200, B0z 200, B0 200.
+- Coverage: DEV 1–50, N1k-s0 at samples {0–3} (200 distinct problem–sample pairs), B0z and B0 at {0–3}.
+- M2: every row carries the manifest's `logit_bias_sha256` (`df50cfc1…`); 0 mismatches.
+- M4 (a): 0 outputs whose 151668 count differs from the `</think>` count of the decoded text.
+- M4 (b): 0 outputs with another id of C.
+- M4 (c): 157 N1k-s0 outputs contain 151668.
+- The 50 sample-0 rows of N1k-s0 are the pilot version's rows, byte for byte, and so are the four B0 and B0z part files.
+
+M3 belongs to P0, which is not part of the extension; its result is in the pilot entry.
+
+**Attempts.** P0 ran once (attempt 0). P1 ran once, and its mandatory extension once. No test failed in either version, nothing was re-run, and no code changed between them.
+
+**Output (row 4): M1–M4 all pass, so row 3 is adopted.**
+- `python eval/think_tie.py status adopted --note … --write-hashes manifests/hashes.json`, at 2026-11-23 03:30:26Z.
+- `manifests/think_tie.json` now has sha256 `7827d364…` (it was `060411d2…`), and hashes.json holds the new value and the status. Only `status` and the new `status_history` changed; the checkpoint entry (ids, bias, `logit_bias_sha256`) is the one the pilot ran.
+- From the commit that holds this entry, `generate.py` accepts MATH-500 for the base-model groups. Ref has no entry in the manifest yet, so it cannot be sampled until its entry is committed.
+- Code in the commit that holds this entry: no script under `eval/`, `analysis/` or `training/` changes. Two tests that built a `proposed` manifest by copying the committed one now set that status themselves, and a new test checks that the committed manifest is `adopted` and equals its hashes.json entry (613 passed, 8 skipped). `eval/INTERFACES.md` §16 and `eval/README.md` got the new status.
+- Row 5 (a) was not triggered (pilot entry).
+
+**Output (row 6, §5.7): k = 1 on all 500 problems, with N100-d1, N300-s1, N3k-s0, H1k-s0 and E1-s0 cut.**
+- Command: `python eval/k_rule.py choose-measured --budget-hours 120 --session results/sessions/k1122-row3.json --session results/sessions/k1122-row3b.json`, computed at 01:23:42Z and again, with the same output, at 03:31Z.
+- Budget: 0.6 × 120 = 72 h (entry of 2026-11-20). q = 1.
+- c, in quota hours per sample on DEV under row 3:
+
+| Run | Invocations (session; span; outputs) | c |
+|---|---|---|
+| B0 | `k1122-row3`; 2,225 s; 200 | 0.003090 |
+| B0z | `k1122-row3`; 2,586 s; 200 | 0.003592 |
+| N1k-s0, used for every student | `k1122-row3`; 6,049 s; 50, and `k1122-row3b`; 12,075 s; 150 | 0.025172 |
+
+- H(k) over B0, B0z and the ten students:
+
+| k | 8 | 4 | 2 | 1 |
+|---|---|---|---|---|
+| H(k), quota h | 1,033.62 | 516.81 | 258.40 | 129.20 |
+
+- No k fits 72 h, so k = 1 and §9.4 steps 2–5 are applied in order:
+
+| §9.4 step | Run cut | H(1) after the cut |
+|---|---|---|
+| 2 | N100-d1 | 116.62 h |
+| 3 | N300-s1 | 104.03 h |
+| 4 | N3k-s0 | 91.44 h |
+| 4 | H1k-s0 | 78.86 h |
+| 5 | E1-s0 | 66.27 h |
+
+- H(1) = 66.27 h ≤ 72 h after step 5, so step 7 (MATH-250) is not applied.
+- Each cut is a row in `docs/deviations.md` (rows 9–13), with what the protocol says follows from it.
+- Generated on MATH-500 at k = 1: B0, B0z, N100-s0, N100-s1, N300-s0, N1k-s0 and C1k-s0. At these costs a student takes 12.59 quota h, B0 1.55 h and B0z 1.80 h. B0m and Ref come from the 40% reserve.
+- This is gate 1b's criterion (f).
+- The L656 recompute after N1k-s0's first MATH-500 generation still applies. k cannot go below 1; if H(1) over the seven checkpoints then exceeds 72 h, §9.4 step 7 applies.
+
+**Facts behind row 3's gradient argument**, so the report can cite them. Re-checked on 2026-11-22 for this entry unless marked.
+- **The adapters are LoRA on linear layers only.**
+  - Every trained run's record (`results/runs/<run>.json`, all ten) has `trainable_params` = 132,120,576 = 36 × 64 × 57,344 (`training/train_common.py` L62; `train_lora.py` L499–500 stops otherwise). A trained embedding row or a saved module would add parameters.
+  - N1k-s0's `adapter_config.json` (sha256 `f9374341…`, as in its run config) has `modules_to_save` and `trainable_token_indices` null.
+  - The other nine adapter configs are not on the Mac and were not re-read. At generation time `generate.py` (`adapter_config_errors`) refuses an adapter with `modules_to_save`.
+- **lm_head is not quantized.** Every run record's `quantization_config.llm_int8_skip_modules` contains `lm_head`.
+- **No label smoothing and no extra loss term.**
+  - The `SFTConfig` call (`train_lora.py` L536–562) sets neither `label_smoothing_factor` nor `loss_type`, so the library defaults apply. Row 3's draft recorded them as 0 and "nll" for TRL 1.15.0; they were not re-read for this entry (TRL is not installed on the Mac).
+  - The week-1 loss check (`results/week1/losscheck-qlora_adamw-2026-11-17-run3-spread.json`) found the logged step-1 loss within 0.014% of the token-mean cross-entropy from the model's own forward pass.
+- **Unsloth leaves row 151668 alone.** The run records give `unsloth` 2026.11.2. In unsloth-zoo@`935947c5` (the commit row 3's draft names; file re-read from GitHub), `fix_untrained_tokens` marks a row only if every element of its embedding row is within 1e-16 of zero (`tokenizer_utils.py` L532–533), and combines that with the lm_head test by AND (L558). Row 151668 has norm 0.357.
+
+**Reported, never a trigger (row 4; L1013).** P1's N1k-s0 after the extension, DEV first 50. "Closed" = the output ids contain 151668; "cap" = `finish_reason` length.
+
+| N1k-s0 | Session | Outputs | Closed | Cap | Mean length | Median length | Quota h per sample (c) |
+|---|---|---|---|---|---|---|---|
+| setup 1, samples 0–3 | `k1121-dev` | 200 | 0 | 101 (50.5%) | 5,346.6 | 8,192 | 0.0306 |
+| row 3, sample 0 | `k1122-row3` | 50 | 38 | 14 | 3,900.7 | 2,458.5 | 0.0336 |
+| row 3, sample 1 | `k1122-row3b` | 50 | 40 | 10 | 3,272.8 | 2,158 | |
+| row 3, sample 2 | `k1122-row3b` | 50 | 39 | 12 | 3,877.4 | 2,408.5 | |
+| row 3, sample 3 | `k1122-row3b` | 50 | 40 | 10 | 3,748.2 | 2,838 | |
+| row 3, samples 1–3 | `k1122-row3b` | 150 | 119 (79.3%) | 32 (21.3%) | 3,632.8 | | 0.0224 |
+| row 3, samples 0–3 | both | 200 | 157 (78.5%) | 46 (23%) | 3,699.8 | 2,349.5 | 0.0252 |
+
+- B0z and B0 were not generated again; their numbers are in the pilot entry.
+- The two row-3 sessions differ in layout: 10 outputs per full shard at k = 1, 30 in the extension. Their c values are therefore not a like-for-like pair, and MATH-500 at k = 1 uses the 10-output layout. Row 6 pools every P1 invocation, and the L656 recompute measures the MATH-500 layout itself.
+
+**Not in this entry.**
+- P1's DEV accuracy. Row 4 allows it now that M1–M4 are resolved; it has not been computed.
+- The Ref entry: C_Ref is committed, built on the Mac and compared with the pilot's Kaggle copy, before Ref's first generation.
+- Still owed in this file before B0's first MATH-500 generation: R (`k1121-r`), the random-r64 parity record of gate 1b (d), and the setup-1 gate-2 entry of deviation row 1.
+- The Kaggle dataset `bc3705-code` still holds `2ca1c03`, whose manifest is `proposed`. It has to be uploaded again at this commit before any MATH-500 session.
+
 ## 2026-11-22 · Deviation 4 pilot `k1122-row3`: M1–M4 pass; row 5 (a) not triggered; the N1k-s0 extension is required (Yihan)
 
 Written at 16:40 ET (2026-11-22 21:40Z). Run by Claude Mythos 5.2 on Yihan's Kaggle account; the code (commit `2ca1c03`) was written with Claude Opus 5.5. This entry records the pilot's first version. It does not adopt row 3: `manifests/think_tie.json` stays `proposed` (see "Not in this entry").

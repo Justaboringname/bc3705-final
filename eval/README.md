@@ -20,7 +20,7 @@ Every script runs from the repo root (`python eval/score.py ...`), and every pat
 | `compare_logprobs.py` | Non-finite count, max and mean \|Δ log-prob\|, and the parity pass rule | Mac | §5.8, §5.3 |
 | `measure_r.py` | R, the aggregate tokens/s of one T4 ×2 session | Kaggle | §5.7 |
 | `k_rule.py` | L̄, H(k) and the chosen k (and the recomputation after N1k-s0) | Mac | §5.7 |
-| `think_tie.py` | The `</think>` tie class of a checkpoint from its safetensors, and `manifests/think_tie.json` (proposed deviation 3) | Mac / Kaggle | INTERFACES §16 |
+| `think_tie.py` | The `</think>` tie class of a checkpoint from its safetensors, and `manifests/think_tie.json` (deviation 3, adopted 2026-11-22) | Mac / Kaggle | INTERFACES §16 |
 | `close_probe.py` | The deviation-4 pilot: P0 close-point probe (Kaggle), M3 / M4 checks and T_C (anywhere) | Kaggle / Mac | INTERFACES §16 |
 | `engines.py` | The vLLM engine, plus a fake and an HF-debug engine for DEV only | (library) | §5.3, §5.10 |
 | `generate.py` | Raw outputs of one run on one GPU: guards, the §5.12 checklist, shards of 50, resume | Kaggle (DEV debugging: Mac) | §5.2–5.5, §5.9, §5.11 |

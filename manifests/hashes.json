@@ -20,8 +20,8 @@
       "checkpoints": [
         "Qwen/Qwen3-4B-Base@906bfd4b4dc7f14ee4320094d8b41684abff8539"
       ],
-      "sha256": "060411d2a6700f2be4ab474f37a60ad849ec923dde6afeb36630d5ed4181fca0",
-      "status": "proposed"
+      "sha256": "7827d36404d63afc3d035e5ab8609276399c1125171dc707762f8cf4cc6a90a1",
+      "status": "adopted"
     },
     "prompt_ids": {
       "dev": {

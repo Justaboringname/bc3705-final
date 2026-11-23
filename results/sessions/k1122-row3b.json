@@ -1,0 +1,564 @@
+{
+  "records": [
+    {
+      "dataset": "dev",
+      "deadline_epoch": 1795425869.9102056,
+      "environment": {
+        "CUDA_VISIBLE_DEVICES": null,
+        "kaggle_env": {
+          "KAGGLE_CONTAINER_NAME": "kaggle_CWXAByh3XfxlA636rEDzcVt7BklvTb2MvJrZTt4-372755614-webtier",
+          "KAGGLE_DATA_PROXY_PROJECT": "kaggle-161607",
+          "KAGGLE_DATA_PROXY_URL": "https://dp.kaggle.net",
+          "KAGGLE_DOCKER_IMAGE": "gcr.io/kaggle-gpu-images/python@sha256:fc720c15545eb096a510e1f085b17fc118387a007599424d953a4f327b71cacf",
+          "KAGGLE_GCP_ZONE": "us-east4-b",
+          "KAGGLE_GRPC_DATA_PROXY_URL": "dp.kaggle.net:443",
+          "KAGGLE_KERNEL_INTEGRATIONS": "",
+          "KAGGLE_KERNEL_RUN_TYPE": "Batch",
+          "KAGGLE_URL_BASE": "https://api.kaggle.com"
+        },
+        "nvidia_smi": {
+          "cuda_version": "13.0",
+          "gpus": [
+            {
+              "driver": "580.178.04",
+              "index": "0",
+              "memory": "15360 MiB",
+              "name": "Tesla T4"
+            },
+            {
+              "driver": "580.178.04",
+              "index": "1",
+              "memory": "15360 MiB",
+              "name": "Tesla T4"
+            }
+          ]
+        },
+        "pip_freeze_sha256": "d35b9403ed67e86d11d0780d4842803d3ee8b7ccc04229daa175971e976d1f94",
+        "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+        "python": "3.13.16",
+        "vllm_env": {}
+      },
+      "k": 4,
+      "kind": "session-start",
+      "resume_copied": [
+        "/kaggle/working/results-row3/raw/dev/B0.part-0.jsonl",
+        "/kaggle/working/results-row3/raw/dev/B0.part-1.jsonl",
+        "/kaggle/working/results-row3/raw/dev/B0z.part-0.jsonl",
+        "/kaggle/working/results-row3/raw/dev/B0z.part-1.jsonl",
+        "/kaggle/working/results-row3/raw/dev/N1k-s0.part-0.jsonl",
+        "/kaggle/working/results-row3/raw/dev/N1k-s0.part-1.jsonl",
+        "/kaggle/working/results-row3/sessions/k1122-row3.json",
+        "/kaggle/working/results-row3/sessions/k1122-row3.pip-freeze.txt"
+      ],
+      "shard_size": 10,
+      "started": "2026-11-22T21:59:54Z",
+      "steps": [
+        "N1k-s0"
+      ]
+    },
+    {
+      "adapter": {
+        "config_sha256": "f937434116623f4cdfb23fc97255d84aedd7c2a9b6fa4154b3be1d34a22f4601",
+        "config_sha256_in_run_config": true,
+        "files": [
+          [
+            "adapter_config.json",
+            "f937434116623f4cdfb23fc97255d84aedd7c2a9b6fa4154b3be1d34a22f4601"
+          ],
+          [
+            "adapter_model.safetensors",
+            "1e474dbac175b45ca8615d4918c1e8ac3d2d90c1ed2f51ea4abb1e2c45ae2995"
+          ]
+        ],
+        "files_sha256": "ec4cf5b41c40cae11fdba36426f0c05ed0493f7f5540ca421467ccb01f5a542d"
+      },
+      "argv": [
+        "--run",
+        "N1k-s0",
+        "--dataset",
+        "dev",
+        "--gpu",
+        "1",
+        "--n-gpus",
+        "2",
+        "--k",
+        "4",
+        "--session-id",
+        "k1122-row3b",
+        "--data-root",
+        "/kaggle/input/datasets/justaboringname/bc3705-data",
+        "--hashes",
+        "/kaggle/working/repo/manifests/hashes.json",
+        "--results-root",
+        "/kaggle/working/results-row3",
+        "--subset",
+        "first:50",
+        "--dtype",
+        "half",
+        "--shard-size",
+        "10",
+        "--deadline-epoch",
+        "1795425869.910",
+        "--ref-seconds-per-output",
+        "220",
+        "--eval-commit",
+        "2ca1c039b42828ae74cfa1c6790d8fc4f4990015",
+        "--adapter-dir",
+        "/kaggle/input/datasets/emilylzy/bc3705-adapter-n1k-s0"
+      ],
+      "backend": "vllm",
+      "checklist": {
+        "1_tokenizer": {
+          "eos_token_id": 151643,
+          "ok": true
+        },
+        "2_output_cap": {
+          "finish_reason": "length",
+          "n_tokens": 4096,
+          "ok": true,
+          "override_lines": []
+        },
+        "3_prompt_hashes": {
+          "detail": [],
+          "ok": true
+        },
+        "4_sampling": {
+          "errors": [],
+          "max_model_len": 12288,
+          "max_tokens": 8192,
+          "ok": true,
+          "sampling_params": {
+            "0": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.6, watermarking=None, top_p=0.95, top_k=20, min_p=0.0, seed=0, stop=['\\n\\nProblem:'], stop_token_ids=[151643], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=8192, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)",
+            "1": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.6, watermarking=None, top_p=0.95, top_k=20, min_p=0.0, seed=1, stop=['\\n\\nProblem:'], stop_token_ids=[151643], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=8192, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)",
+            "2": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.6, watermarking=None, top_p=0.95, top_k=20, min_p=0.0, seed=2, stop=['\\n\\nProblem:'], stop_token_ids=[151643], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=8192, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)",
+            "3": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.6, watermarking=None, top_p=0.95, top_k=20, min_p=0.0, seed=3, stop=['\\n\\nProblem:'], stop_token_ids=[151643], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=8192, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)"
+          },
+          "stop": [
+            "\n\nProblem:"
+          ],
+          "stop_token_ids": [
+            151643
+          ]
+        },
+        "5_kv_cache": {
+          "applicable": true,
+          "kv_cache_max_concurrency": 2.1028645833333335,
+          "kv_cache_size_tokens": 25840,
+          "log_lines": [
+            "(MainProcess pid=110) INFO 11-22 22:04:07 [kv_cache_utils.py:1147] GPU KV cache size: 25,840 tokens, Maximum concurrency for 12,288 tokens per request: 2.10x"
+          ],
+          "ok": true
+        },
+        "6_extract_tests": {
+          "ok": true,
+          "returncode": 0,
+          "tail": "........................................................................ [ 86%]\n.........s.                                                              [100%]\n82 passed, 1 skipped in 4.26s\n"
+        },
+        "7_adapter_sha256": {
+          "config": "configs/runs/N1k-s0.yaml",
+          "config_sha256": "f937434116623f4cdfb23fc97255d84aedd7c2a9b6fa4154b3be1d34a22f4601",
+          "files_sha256": "ec4cf5b41c40cae11fdba36426f0c05ed0493f7f5540ca421467ccb01f5a542d",
+          "ok": true,
+          "sha256": "1e474dbac175b45ca8615d4918c1e8ac3d2d90c1ed2f51ea4abb1e2c45ae2995"
+        },
+        "8_logit_bias": {
+          "bias": {
+            "151668": 7.708859601047175
+          },
+          "checkpoint": "Qwen/Qwen3-4B-Base@906bfd4b4dc7f14ee4320094d8b41684abff8539",
+          "entry_logit_bias_sha256": "df50cfc13fdac538d6846cc8be626e5227a7ba98b5609628048587ca5fe91355",
+          "errors": [],
+          "ids_sha256": "b3c4dc4d8d118b18b30617025429a728e9c1c13142f60ae0747b031f83f1dac9",
+          "manifest_logit_bias_sha256": "df50cfc13fdac538d6846cc8be626e5227a7ba98b5609628048587ca5fe91355",
+          "n_class": 2228,
+          "ok": true,
+          "status": "proposed"
+        }
+      },
+      "checklist_skipped": false,
+      "dataset": "dev",
+      "deadline": {
+        "deadline_epoch": 1795425869.91,
+        "first_shard_outputs": 30,
+        "ref_seconds_per_output": 220.0
+      },
+      "engine": {
+        "cuda": "13.0",
+        "device": "Tesla T4",
+        "dtype": "float16",
+        "engine": "vllm==0.33.0",
+        "env": {
+          "CUDA_VISIBLE_DEVICES": "1",
+          "VLLM_ENABLE_V1_MULTIPROCESSING": "0"
+        },
+        "eos_token_id": 151643,
+        "llm_kwargs": {
+          "dtype": "half",
+          "enable_lora": true,
+          "generation_config": "vllm",
+          "max_lora_rank": 64,
+          "max_loras": 1,
+          "max_model_len": 12288,
+          "model": "Qwen/Qwen3-4B-Base",
+          "revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+          "tokenizer_revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539"
+        },
+        "lora": true,
+        "max_model_len": 12288,
+        "model_runner": "V2",
+        "torch": "2.14.0+cu130",
+        "vllm": "0.33.0"
+      },
+      "environment": {
+        "CUDA_VISIBLE_DEVICES": "1",
+        "kaggle_env": {
+          "KAGGLE_CONTAINER_NAME": "kaggle_CWXAByh3XfxlA636rEDzcVt7BklvTb2MvJrZTt4-372755614-webtier",
+          "KAGGLE_DATA_PROXY_PROJECT": "kaggle-161607",
+          "KAGGLE_DATA_PROXY_URL": "https://dp.kaggle.net",
+          "KAGGLE_DOCKER_IMAGE": "gcr.io/kaggle-gpu-images/python@sha256:fc720c15545eb096a510e1f085b17fc118387a007599424d953a4f327b71cacf",
+          "KAGGLE_GCP_ZONE": "us-east4-b",
+          "KAGGLE_GRPC_DATA_PROXY_URL": "dp.kaggle.net:443",
+          "KAGGLE_KERNEL_INTEGRATIONS": "",
+          "KAGGLE_KERNEL_RUN_TYPE": "Batch",
+          "KAGGLE_URL_BASE": "https://api.kaggle.com"
+        },
+        "nvidia_smi": {
+          "cuda_version": "13.0",
+          "gpus": [
+            {
+              "driver": "580.178.04",
+              "index": "0",
+              "memory": "15360 MiB",
+              "name": "Tesla T4"
+            },
+            {
+              "driver": "580.178.04",
+              "index": "1",
+              "memory": "15360 MiB",
+              "name": "Tesla T4"
+            }
+          ]
+        },
+        "pip_freeze_sha256": "d35b9403ed67e86d11d0780d4842803d3ee8b7ccc04229daa175971e976d1f94",
+        "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+        "python": "3.13.16",
+        "vllm_env": {
+          "VLLM_ENABLE_V1_MULTIPROCESSING": "0",
+          "VLLM_OBJECT_STORAGE_SHM_BUFFER_NAME": "vllm_mm_Ocl5Nq84QEu-gE93vxzgCA"
+        }
+      },
+      "finished": "2026-11-23T00:26:00Z",
+      "fp16_rule": null,
+      "health": {
+        "hit_limit_rate": 0.17,
+        "longest_zero_run": 1,
+        "n_gen_tokens": {
+          "max": 8192,
+          "mean": 3125.0,
+          "median": 2026.5
+        },
+        "n_outputs": 100,
+        "zero_run_outputs": 0
+      },
+      "k": 4,
+      "kind": "generate",
+      "max_model_len": 12288,
+      "n_gpus": 2,
+      "part": 1,
+      "planned_outputs": 100,
+      "result": {
+        "deadline_epoch": 1795425869.91,
+        "longest_shard_seconds": 3704.3,
+        "path": "/kaggle/working/results-row3/raw/dev/N1k-s0.part-1.jsonl",
+        "planned": 100,
+        "skipped": 25,
+        "stopped_at_shard": null,
+        "stopped_by_deadline": false,
+        "torn_bytes_cut": 0,
+        "written": 75
+      },
+      "run_id": "N1k-s0",
+      "samples": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "started": "2026-11-22T21:59:55Z",
+      "status": "ok",
+      "subset": "first:50",
+      "think_tie": {
+        "checkpoint": "Qwen/Qwen3-4B-Base@906bfd4b4dc7f14ee4320094d8b41684abff8539",
+        "ids_sha256": "b3c4dc4d8d118b18b30617025429a728e9c1c13142f60ae0747b031f83f1dac9",
+        "logit_bias_sha256": "df50cfc13fdac538d6846cc8be626e5227a7ba98b5609628048587ca5fe91355",
+        "manifest_sha256": "060411d2a6700f2be4ab474f37a60ad849ec923dde6afeb36630d5ed4181fca0",
+        "n_class": 2228,
+        "status": "proposed"
+      },
+      "wall_seconds": 8765.1
+    },
+    {
+      "adapter": {
+        "config_sha256": "f937434116623f4cdfb23fc97255d84aedd7c2a9b6fa4154b3be1d34a22f4601",
+        "config_sha256_in_run_config": true,
+        "files": [
+          [
+            "adapter_config.json",
+            "f937434116623f4cdfb23fc97255d84aedd7c2a9b6fa4154b3be1d34a22f4601"
+          ],
+          [
+            "adapter_model.safetensors",
+            "1e474dbac175b45ca8615d4918c1e8ac3d2d90c1ed2f51ea4abb1e2c45ae2995"
+          ]
+        ],
+        "files_sha256": "ec4cf5b41c40cae11fdba36426f0c05ed0493f7f5540ca421467ccb01f5a542d"
+      },
+      "argv": [
+        "--run",
+        "N1k-s0",
+        "--dataset",
+        "dev",
+        "--gpu",
+        "0",
+        "--n-gpus",
+        "2",
+        "--k",
+        "4",
+        "--session-id",
+        "k1122-row3b",
+        "--data-root",
+        "/kaggle/input/datasets/justaboringname/bc3705-data",
+        "--hashes",
+        "/kaggle/working/repo/manifests/hashes.json",
+        "--results-root",
+        "/kaggle/working/results-row3",
+        "--subset",
+        "first:50",
+        "--dtype",
+        "half",
+        "--shard-size",
+        "10",
+        "--deadline-epoch",
+        "1795425869.910",
+        "--ref-seconds-per-output",
+        "220",
+        "--eval-commit",
+        "2ca1c039b42828ae74cfa1c6790d8fc4f4990015",
+        "--adapter-dir",
+        "/kaggle/input/datasets/emilylzy/bc3705-adapter-n1k-s0"
+      ],
+      "backend": "vllm",
+      "checklist": {
+        "1_tokenizer": {
+          "eos_token_id": 151643,
+          "ok": true
+        },
+        "2_output_cap": {
+          "finish_reason": "length",
+          "n_tokens": 4096,
+          "ok": true,
+          "override_lines": []
+        },
+        "3_prompt_hashes": {
+          "detail": [],
+          "ok": true
+        },
+        "4_sampling": {
+          "errors": [],
+          "max_model_len": 12288,
+          "max_tokens": 8192,
+          "ok": true,
+          "sampling_params": {
+            "0": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.6, watermarking=None, top_p=0.95, top_k=20, min_p=0.0, seed=0, stop=['\\n\\nProblem:'], stop_token_ids=[151643], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=8192, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)",
+            "1": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.6, watermarking=None, top_p=0.95, top_k=20, min_p=0.0, seed=1, stop=['\\n\\nProblem:'], stop_token_ids=[151643], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=8192, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)",
+            "2": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.6, watermarking=None, top_p=0.95, top_k=20, min_p=0.0, seed=2, stop=['\\n\\nProblem:'], stop_token_ids=[151643], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=8192, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)",
+            "3": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.6, watermarking=None, top_p=0.95, top_k=20, min_p=0.0, seed=3, stop=['\\n\\nProblem:'], stop_token_ids=[151643], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=8192, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)"
+          },
+          "stop": [
+            "\n\nProblem:"
+          ],
+          "stop_token_ids": [
+            151643
+          ]
+        },
+        "5_kv_cache": {
+          "applicable": true,
+          "kv_cache_max_concurrency": 2.1028645833333335,
+          "kv_cache_size_tokens": 25840,
+          "log_lines": [
+            "(MainProcess pid=109) INFO 11-22 22:04:08 [kv_cache_utils.py:1147] GPU KV cache size: 25,840 tokens, Maximum concurrency for 12,288 tokens per request: 2.10x"
+          ],
+          "ok": true
+        },
+        "6_extract_tests": {
+          "ok": true,
+          "returncode": 0,
+          "tail": "........................................................................ [ 86%]\n.........s.                                                              [100%]\n82 passed, 1 skipped in 4.26s\n"
+        },
+        "7_adapter_sha256": {
+          "config": "configs/runs/N1k-s0.yaml",
+          "config_sha256": "f937434116623f4cdfb23fc97255d84aedd7c2a9b6fa4154b3be1d34a22f4601",
+          "files_sha256": "ec4cf5b41c40cae11fdba36426f0c05ed0493f7f5540ca421467ccb01f5a542d",
+          "ok": true,
+          "sha256": "1e474dbac175b45ca8615d4918c1e8ac3d2d90c1ed2f51ea4abb1e2c45ae2995"
+        },
+        "8_logit_bias": {
+          "bias": {
+            "151668": 7.708859601047175
+          },
+          "checkpoint": "Qwen/Qwen3-4B-Base@906bfd4b4dc7f14ee4320094d8b41684abff8539",
+          "entry_logit_bias_sha256": "df50cfc13fdac538d6846cc8be626e5227a7ba98b5609628048587ca5fe91355",
+          "errors": [],
+          "ids_sha256": "b3c4dc4d8d118b18b30617025429a728e9c1c13142f60ae0747b031f83f1dac9",
+          "manifest_logit_bias_sha256": "df50cfc13fdac538d6846cc8be626e5227a7ba98b5609628048587ca5fe91355",
+          "n_class": 2228,
+          "ok": true,
+          "status": "proposed"
+        }
+      },
+      "checklist_skipped": false,
+      "dataset": "dev",
+      "deadline": {
+        "deadline_epoch": 1795425869.91,
+        "first_shard_outputs": 30,
+        "ref_seconds_per_output": 220.0
+      },
+      "engine": {
+        "cuda": "13.0",
+        "device": "Tesla T4",
+        "dtype": "float16",
+        "engine": "vllm==0.33.0",
+        "env": {
+          "CUDA_VISIBLE_DEVICES": "0",
+          "VLLM_ENABLE_V1_MULTIPROCESSING": "0"
+        },
+        "eos_token_id": 151643,
+        "llm_kwargs": {
+          "dtype": "half",
+          "enable_lora": true,
+          "generation_config": "vllm",
+          "max_lora_rank": 64,
+          "max_loras": 1,
+          "max_model_len": 12288,
+          "model": "Qwen/Qwen3-4B-Base",
+          "revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+          "tokenizer_revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539"
+        },
+        "lora": true,
+        "max_model_len": 12288,
+        "model_runner": "V2",
+        "torch": "2.14.0+cu130",
+        "vllm": "0.33.0"
+      },
+      "environment": {
+        "CUDA_VISIBLE_DEVICES": "0",
+        "kaggle_env": {
+          "KAGGLE_CONTAINER_NAME": "kaggle_CWXAByh3XfxlA636rEDzcVt7BklvTb2MvJrZTt4-372755614-webtier",
+          "KAGGLE_DATA_PROXY_PROJECT": "kaggle-161607",
+          "KAGGLE_DATA_PROXY_URL": "https://dp.kaggle.net",
+          "KAGGLE_DOCKER_IMAGE": "gcr.io/kaggle-gpu-images/python@sha256:fc720c15545eb096a510e1f085b17fc118387a007599424d953a4f327b71cacf",
+          "KAGGLE_GCP_ZONE": "us-east4-b",
+          "KAGGLE_GRPC_DATA_PROXY_URL": "dp.kaggle.net:443",
+          "KAGGLE_KERNEL_INTEGRATIONS": "",
+          "KAGGLE_KERNEL_RUN_TYPE": "Batch",
+          "KAGGLE_URL_BASE": "https://api.kaggle.com"
+        },
+        "nvidia_smi": {
+          "cuda_version": "13.0",
+          "gpus": [
+            {
+              "driver": "580.178.04",
+              "index": "0",
+              "memory": "15360 MiB",
+              "name": "Tesla T4"
+            },
+            {
+              "driver": "580.178.04",
+              "index": "1",
+              "memory": "15360 MiB",
+              "name": "Tesla T4"
+            }
+          ]
+        },
+        "pip_freeze_sha256": "d35b9403ed67e86d11d0780d4842803d3ee8b7ccc04229daa175971e976d1f94",
+        "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+        "python": "3.13.16",
+        "vllm_env": {
+          "VLLM_ENABLE_V1_MULTIPROCESSING": "0",
+          "VLLM_OBJECT_STORAGE_SHM_BUFFER_NAME": "vllm_mm_A9xppksEQ5apvhnYp8z10A"
+        }
+      },
+      "finished": "2026-11-23T01:21:10Z",
+      "fp16_rule": null,
+      "health": {
+        "hit_limit_rate": 0.29,
+        "longest_zero_run": 1,
+        "n_gen_tokens": {
+          "max": 8192,
+          "mean": 4274.55,
+          "median": 3017.0
+        },
+        "n_outputs": 100,
+        "zero_run_outputs": 0
+      },
+      "k": 4,
+      "kind": "generate",
+      "max_model_len": 12288,
+      "n_gpus": 2,
+      "part": 0,
+      "planned_outputs": 100,
+      "result": {
+        "deadline_epoch": 1795425869.91,
+        "longest_shard_seconds": 4671.8,
+        "path": "/kaggle/working/results-row3/raw/dev/N1k-s0.part-0.jsonl",
+        "planned": 100,
+        "skipped": 25,
+        "stopped_at_shard": null,
+        "stopped_by_deadline": false,
+        "torn_bytes_cut": 0,
+        "written": 75
+      },
+      "run_id": "N1k-s0",
+      "samples": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "started": "2026-11-22T21:59:55Z",
+      "status": "ok",
+      "subset": "first:50",
+      "think_tie": {
+        "checkpoint": "Qwen/Qwen3-4B-Base@906bfd4b4dc7f14ee4320094d8b41684abff8539",
+        "ids_sha256": "b3c4dc4d8d118b18b30617025429a728e9c1c13142f60ae0747b031f83f1dac9",
+        "logit_bias_sha256": "df50cfc13fdac538d6846cc8be626e5227a7ba98b5609628048587ca5fe91355",
+        "manifest_sha256": "060411d2a6700f2be4ab474f37a60ad849ec923dde6afeb36630d5ed4181fca0",
+        "n_class": 2228,
+        "status": "proposed"
+      },
+      "wall_seconds": 12074.6
+    },
+    {
+      "completeness": {
+        "N1k-s0": {
+          "complete": true,
+          "detail": [],
+          "planned": 200,
+          "rows": 200
+        }
+      },
+      "finished": "2026-11-23T01:21:25Z",
+      "kind": "session-end",
+      "status": 0
+    },
+    {
+      "kind": "quota",
+      "note": "read with 'kaggle quota' (GPU used hours) at 2026-11-22T20:32:25Z, just before 'kaggle kernels push --accelerator NvidiaTeslaT4' at 20:32:27Z, and at 2026-11-23T01:22:21Z after the version was COMPLETE; the version was QUEUED until about 21:54Z (no quota spent while queued) and its session record runs 21:59:54Z to 01:21:25Z; the 3.45 h difference matches the time the version was RUNNING",
+      "quota_hours_after": 18.49,
+      "quota_hours_before": 15.04,
+      "quota_hours_used": 3.45,
+      "recorded": "2026-11-23T01:23:30Z"
+    }
+  ],
+  "session_id": "k1122-row3b"
+}

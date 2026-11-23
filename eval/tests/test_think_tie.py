@@ -724,8 +724,10 @@ def test_tc_on_the_setup_1_n1k_logprobs():
 
 
 def _with_status(tmp_path, status, *, record_in_hashes=True):
-    """A copy of the test manifest with a status, and a hashes.json whose entry matches it (or not)."""
+    """A copy of the test manifest with a status, and a hashes.json whose entry matches it (or not). The copy starts
+    from "proposed" whatever the committed manifest says (it has been "adopted" since 2026-11-22)."""
     doc = json.loads(C.THINK_TIE.read_text())
+    doc = {**{k: v for k, v in doc.items() if k != "status_history"}, "status": "proposed"}
     doc = TT.set_status(doc, status, "test") if status != "proposed" else doc
     man = tmp_path / "tie.json"
     man.write_text(json.dumps(doc))
@@ -746,6 +748,15 @@ def test_math500_needs_an_adopted_committed_manifest(tmp_path):
     man, hashes = _with_status(tmp_path, "adopted", record_in_hashes=False)
     with pytest.raises(ValueError, match="hashes.json"):
         C.check_think_tie_for("math500", man, hashes)
+
+
+def test_the_committed_manifest_is_adopted_and_recorded():
+    """Deviation 4, adopted on 2026-11-22 (docs/decisions.md): the real manifest and its hashes.json entry are
+    committed together (INTERFACES reading 52), so the MATH-500 gate passes on a clean checkout."""
+    info = C.check_think_tie_for("math500", C.MANIFESTS / "think_tie.json", C.HASHES)
+    assert info["status"] == "adopted" and info["hashes_json"] == "matches"
+    entry = C.eval_files(C.HASHES)[C.THINK_TIE_HASH_KEY]
+    assert entry["status"] == "adopted"
 
 
 def test_withdrawn_rule_decodes_without_the_bias(tmp_path, monkeypatch):

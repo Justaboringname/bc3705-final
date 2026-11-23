@@ -595,7 +595,7 @@ Readings the code takes where the protocol leaves a choice open (Emily agreed to
 
 ## 16. The `</think>` tie-merge bias and the pilot (deviations 3–8, `docs/deviations.md`)
 
-**Status: proposed on 2026-11-21. Nothing here is agreed until both of us sign deviation rows 3–8.** The code enforces this: the manifest's status is `proposed`, and `generate.py` refuses MATH-500 until it is `adopted`.
+**Status: adopted on 2026-11-22.** Both of us confirmed deviation rows 3–8 on 2026-11-21 (commit `aec75c5`), the row-4 pilot passed M1–M4, and the manifest's status is `adopted` (`docs/decisions.md`, 2026-11-22, "Row 3 adopted"). The code enforces the gate: `generate.py` refuses MATH-500 while the status is `proposed`.
 
 ```
 python eval/think_tie.py build --model base|ref [--write [--replace]] [--write-hashes manifests/hashes.json] [--download]

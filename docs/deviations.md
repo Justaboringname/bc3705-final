@@ -2,15 +2,19 @@
 
 Every change after the pre-registration commit `2a81e0e` gets a row here (protocol §8, L934). A deviation never deletes a result: if the setup changes, the results of the earlier setup are still reported.
 
-> **Status: confirmed by everyone named in `Who`. In force from this commit.**
+> **Status: confirmed by everyone named in `Who`. Rows 1–8 are in force from commit `aec75c5`, rows 9–13 from the commit that adds them.**
 > - Proposed by Yihan, drafted with Claude (CLAUDE.md rule 11). Pushed as a proposal on 2026-11-21 at 22:30 ET (2026-11-22 03:30Z, commit `9454b70`).
 > - Emily confirmed rows 1 and 3–8 on 2026-11-21 at 22:41 ET (2026-11-22 03:41Z, commit `c743f25`).
-> - Yihan confirmed rows 2–8 on 2026-11-21 at 22:48 ET (2026-11-22 03:48Z, this commit).
-> - Changed in this commit:
+> - Yihan confirmed rows 2–8 on 2026-11-21 at 22:48 ET (2026-11-22 03:48Z, commit `aec75c5`).
+> - Changed in `aec75c5`:
 >   - trigger (b) of row 5 is deleted, because Yihan decided not to send a question to the instructor before the pilot. The proposal that Emily confirmed said (b) is deleted in that case;
 >   - rows 7–8 got their date, and row 7 got Yihan's quota reading.
-> - Confirming row 3 does not adopt it. `manifests/think_tie.json` stays `proposed` until the row-4 pilot passes M1–M4, and until then the code (commit `2ca1c03`) refuses MATH-500 generation.
+> - Confirming row 3 did not adopt it. `manifests/think_tie.json` stayed `proposed` until the row-4 pilot passed M1–M4, and until then the code (commit `2ca1c03`) refused MATH-500 generation.
 > - No field is open.
+> - **Added on 2026-11-22 at 22:40 ET (2026-11-23 03:40Z) by Yihan, written with Claude:**
+>   - **Row 3 is adopted.** The pilot passed M1–M4, and `manifests/think_tie.json` has been `adopted` since 2026-11-23 03:30:26Z (decisions.md, 2026-11-22, "Row 3 adopted").
+>   - **Rows 9–13** are the five §9.4 cuts that row 6 gives at the measured costs. They are outputs of a rule we both confirmed, not new choices. Row 6 and L1030 require each cut to be its own row, logged before the first MATH-500 session. Emily has not confirmed them separately.
+>   - Rows 1–8 and their details are unchanged, apart from this banner.
 
 The table gives each row in short form. The full text follows under "Row details", and where the two differ, the details govern. "L" numbers refer to lines of `docs/protocol-distillation.md`; the file is unchanged since `2a81e0e`.
 
@@ -24,6 +28,11 @@ The table gives each row in short form. The full text follows under "Row details
 | 6 | 2026-11-21 | §5.7 (L648–656) | H(k) uses measured Kaggle quota hours per sample on DEV under row 3 (B0 and B0z their own; students N1k-s0's), instead of L̄ / R. The budget stays 72 h. If no k fits, k = 1 and the §9.4 cuts are applied in order, with H recomputed after each step. | R was measured without the bias, on forced-length base outputs. Setup-1 students cost about 13× what L̄ / R predicts. L656 already uses measured cost. | compute (measured on DEV) | k (every checkpoint); cuts, if any | No | Yihan, Emily |
 | 7 | 2026-11-21 | §9.3 gate 1b (g) (L1004, L1007) | Students may be generated on MATH-500 before Ref. Ref is generated after every core and control run, and before bonus runs. | At its DEV rate Ref costs about 33 quota h. Run first, it would leave less than one student's worth of quota before 11/27 19:00 ET. Ref is in no contrast (L929–930). | compute | Ref (order only) | No | Yihan, Emily |
 | 8 | 2026-11-21 | §5.11 (L698), §5.12 (L703) | Shards of 10 problems × k instead of 50, plus a per-run deadline guard (a shard starts only if it is projected to end ≤ 11.5 h into the version). | A version stops at 12 h and the shard in flight is lost. One 50 × 4 student shard takes 10.7–12.2 h at the setup-1 rate. | compute | All MATH-500 generation (batch composition only) | No | Yihan, Emily |
+| 9 | 2026-11-22 | §9.4 step 2 (L1034); row 6 | **N100-d1 is cut.** It is not generated on MATH-500. P1 is labelled "single data draw" (L840). | Row 6: no k fits. H(1) = 129.20 h over B0, B0z and the ten students, against 72 h. | compute (c from `k1122-row3` and `k1122-row3b`; computed 2026-11-23 01:23:42Z) | N100-d1; P1's label | No | Yihan |
+| 10 | 2026-11-22 | §9.4 step 3 (L1035); row 6 | **N300-s1 is cut.** D(N300-s1, N300-s0) is not reported. σ̂²_seed has 1 df (L843). P3's seed condition uses N100-s1 alone, and P3 is labelled "single seed at N300" (L873). | After row 9, H(1) = 116.62 h > 72 h. | compute (as row 9) | N300-s1; σ̂²_seed; P3's label | No | Yihan |
+| 11 | 2026-11-22 | §9.4 step 4 (L1036–1037); row 6 | **N3k-s0 is cut.** The amount curve ends at N1k, and the report says so (change 23). | After row 10, H(1) = 104.03 h > 72 h. | compute (as row 9) | N3k-s0 | No | Yihan |
+| 12 | 2026-11-22 | §9.4 step 4 (L1036, L1038–1039); row 6 | **H1k-s0 is cut.** Its list exists and the run is trained, but it cannot be generated within the budget. There is no failed-problem comparison, and the report says so (change 25). | After row 11, H(1) = 91.44 h > 72 h. | compute (as row 9) | H1k-s0 | No | Yihan |
+| 13 | 2026-11-22 | §9.4 step 5 (L1041); row 6 | **E1-s0 is cut.** P4 enters Holm with p = 1 and is reported as not tested (L805). | After row 12, H(1) = 78.86 h > 72 h. After this cut H(1) = 66.27 h ≤ 72 h, so step 7 (MATH-250) is not reached. | compute (as row 9) | E1-s0; P4 | No | Yihan |
 
 ## Row details
 
@@ -405,3 +414,49 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
   - N1k-s0 takes 192–220 s per output per GPU (`k1121-dev`: 19,210 s and 22,000 s for 100 outputs each). A 50 × 4 shard needs 10.7–12.2 h, so after install, the anchor and engine load it cannot reliably finish inside a 12 h version.
   - Ref takes 300–475 s per output. A 50-problem shard needs 4.1–6.6 h, and up to that much is lost in each version.
 - Whether `/kaggle/working` survives a version stopped at 12 h is UNVERIFIED.
+
+### Rows 9–13 · The five §9.4 cuts given by row 6
+
+**What changed.** Five trained runs are cut: N100-d1, N300-s1, N3k-s0, H1k-s0 and E1-s0. They are not generated on MATH-500 and enter no contrast. k = 1 for every checkpoint, on all 500 problems. The k output itself is in decisions.md (2026-11-22, "Row 3 adopted").
+
+**The numbers** (`python eval/k_rule.py choose-measured --budget-hours 120 --session results/sessions/k1122-row3.json --session results/sessions/k1122-row3b.json`, computed on 2026-11-23 at 01:23:42Z and recomputed with the same output at 03:31Z; output in `results/summary/row3/k1122-row3b.k-measured.json`)
+- c, in Kaggle quota hours per sample on DEV first 50 under row 3, with q = 1:
+
+| Run | Invocations (session; span; outputs) | c |
+|---|---|---|
+| B0 | `k1122-row3`; 2,225 s; 200 | 0.003090 |
+| B0z | `k1122-row3`; 2,586 s; 200 | 0.003592 |
+| N1k-s0, used for every student | `k1122-row3`; 6,049 s; 50 (k = 1), and `k1122-row3b`; 12,075 s; 150 (samples 1–3) | 0.025172 |
+
+- Budget: 0.6 × 120 = 72 h (decisions.md, 2026-11-20).
+- H(k) over B0, B0z and the ten students: H(8) = 1,033.62 h, H(4) = 516.81 h, H(2) = 258.40 h, H(1) = 129.20 h. No k fits, so k = 1 and §9.4 steps 2–5 apply in order.
+- At k = 1 a student costs 500 × 0.025172 = 12.59 h, B0 1.55 h and B0z 1.80 h.
+
+| Row | §9.4 step | Run cut | H(1) before | H(1) after |
+|---|---|---|---|---|
+| 9 | 2 | N100-d1 | 129.20 h | 116.62 h |
+| 10 | 3 | N300-s1 | 116.62 h | 104.03 h |
+| 11 | 4 | N3k-s0 | 104.03 h | 91.44 h |
+| 12 | 4 | H1k-s0 | 91.44 h | 78.86 h |
+| 13 | 5 | E1-s0 | 78.86 h | 66.27 h |
+
+- The rule stops at the first step with H(1) ≤ 72 h, which is step 5. Step 7 (MATH-250) is not applied.
+- With four cuts the students' c would have had to be at most 0.02289; with none, at most 0.01373.
+
+**What is left on MATH-500:** B0, B0z, N100-s0, N100-s1, N300-s0, N1k-s0 and C1k-s0 at k = 1 (H(1) = 66.27 h), plus B0m and Ref from the 40% reserve. These are the never-cut runs of L1028 and B0z.
+
+**Consequences, as the protocol states them**
+- Row 9: P1 is labelled "single data draw" (L840, L1034).
+- Row 10: D(N300-s1, N300-s0) is not reported (L838). σ̂²_seed has 1 df (L843). P3's seed condition uses N100-s1 alone, and P3 is labelled "single seed at N300" (L873).
+- Row 11: the amount curve ends at N1k, and the report says so (L1037, change 23).
+- Row 12: there is no failed-problem comparison, and the report says so (L1038, change 25). H1k's list exists (`data/train/H1k.jsonl` in hashes.json) and the run was trained (row 1), so this is a cut under L1039, not the "no list" case of L1040.
+- Row 13: P4 enters Holm with p = 1 and is reported as not tested (L805, L1041).
+- Gate 3 (L1023) names N300 "both seeds" and E1. With rows 10 and 13 it cannot pass as written; L1024 already says that a failed gate 3 leads to these cuts and then to the single scoring pass.
+
+**Why:** compute only (L1030). No output of any run was scored to decide this, and no MATH-500 output exists. The cut runs' adapters, training records and T_C values (commit `77e13c2`) are kept.
+
+**Afterwards**
+- The L656 recompute after N1k-s0's first MATH-500 generation still applies (row 6). k cannot go below 1, so if H(1) over the seven remaining checkpoints then exceeds 72 h, step 7 (MATH-250) applies.
+- Row 6 applies steps 2–5. Step 1 (the bonus runs and the §6.3 DEV sensitivity runs) is not part of H: those runs are paid from the 40% reserve. These rows do not decide them. §9.4 does put them before step 2 in the cut order.
+
+**Runs affected:** the five cut runs, and through them P1's label, σ̂²_seed, P3's label and P4. **Re-run?** No.

@@ -540,7 +540,12 @@ def test_prereg_guard_needs_the_predictions_file(tmp_path, monkeypatch):
         G.prepare(args(*argv))
     (tmp_path / "predictions").mkdir()
     (tmp_path / "predictions" / "2026-11-13-distillation.md").write_text("P1-P5\n")
-    with pytest.raises(ValueError, match="still 'proposed'"):  # past guard (i): deviation 4's gate stops MATH-500
+    # past guard (i): deviation 4's gate stops MATH-500 under a proposed manifest. The committed manifest has been
+    # "adopted" since 2026-11-22, so the test makes its own proposed copy.
+    proposed = tmp_path / "think_tie-proposed.json"
+    proposed.write_text(json.dumps({**json.loads(C.THINK_TIE.read_text()), "status": "proposed"}))
+    monkeypatch.setattr(C, "THINK_TIE", proposed)
+    with pytest.raises(ValueError, match="still 'proposed'"):
         G.prepare(args(*argv))
     monkeypatch.setattr(C, "check_think_tie_for", lambda dataset, **kw: {"status": "adopted"})
     with pytest.raises(FileNotFoundError):                    # past both: it stops only at the missing data file
