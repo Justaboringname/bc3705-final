@@ -2,6 +2,56 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-11-22 · §5.3 parity test with the random r = 64 adapter: pass (measured 2026-11-21); gate 1b (d) (Yihan)
+
+Written at 22:47 ET (2026-11-23 03:47Z) by Claude Mythos 5.2 from the committed records. The measurement is from 2026-11-21; its summary was committed that day (`f57f635`) without an entry here. The entry of 2026-11-20 lists it as still owed.
+
+- **Adapter.** Built on the Mac with `eval/make_random_adapter.py`, seed 3705: r = 64, lora_alpha = 64, the seven §4.3 modules on all 36 layers, 132,120,576 parameters in fp32. A has PEFT's default init, and B ~ N(0, 0.02), as §5.3 asks. sha256 `80d5f93f…` (`checkpoints/random-r64/`, gitignored, with its recipe file; the Kaggle upload copy has the same sha256).
+- **(a) Served.** `eval/logprob_vllm.py` on a Kaggle T4, `vllm==0.33.0`, fp16, tag `vllm-random-r64-fp16`, inside Kaggle version `bc3705-k1121` on 2026-11-21 (448 s on GPU 0, per the quota note of `k1121-dev`).
+- **(b) Reference.** `eval/logprob_ref.py` with the loader of deviation row 2 (`1be63b2`, committed 2026-11-20 22:55 ET) on the Mac (MPS): `transformers==5.23.0` + `peft==0.21.3`, fp32. The adapter was built at 23:00 ET and the reference file written at 23:02 ET.
+- **Compared:** the first 20 DEV targets, 48,665 target tokens, with `eval/compare_logprobs.py`. Non-finite values: 0 on each side.
+
+| Quantity | Value |
+|---|---|
+| Base fp16-vs-fp32 mean \|Δ\| (`dtype-base.json`, 50 targets) | 0.001942 |
+| Tolerance = 2 × that | 0.003884 |
+| Mean \|Δ\|, served vs reference | 0.002050 |
+| Max \|Δ\| (one token) | 0.0340 |
+| fp32 mean log-prob, bare base → with the adapter | −0.88487 → −0.91397 (shift 0.02910) |
+| Served (fp16) shift, reported only | 0.02908 |
+
+**Output: pass.** The mean |Δ| is within the tolerance, and the adapter moves the fp32 mean log-prob by more than the tolerance.
+- Summary: `results/summary/logprobs/parity-random-r64.json` (2026-11-21 15:37:12Z). Recomputed for this entry from the raw log-prob files: every field is the same apart from the timestamp and the commit.
+- §5.3 calls vLLM LoRA on SM75 UNVERIFIED. vLLM 0.33.0 served an r = 64 LoRA on a T4 and matched the fp32 PEFT reference within the tolerance, for this adapter and for N1k-s0 (entry of 2026-11-20).
+- The teacher-forced path builds its own `SamplingParams` without the row-3 bias, so adopting row 3 leaves this record as it is.
+
+**Gate 1b (d):** met. The dtype check is done and the device is fixed at T4 fp16 (entry of 2026-11-20), and the LoRA serving path and the random-adapter parity test are done (this entry).
+- The plan put this test in week 1 (gate 1b: 11/17). It ran on 2026-11-21, a day after the N1k-s0 repeat was recorded, and before any MATH-500 generation.
+
+## 2026-11-22 · §5.7 R = 271.66 tokens/s (`k1121-r`, measured 2026-11-21); the L̄ / R rule is not applied (row 6) (Yihan)
+
+Written at 22:47 ET (2026-11-23 03:47Z) by Claude Mythos 5.2 from the committed record `results/sessions/k1121-r-R.json` (committed 2026-11-21, `f57f635`, without an entry here).
+
+**Session `k1121-r`.** Inside Kaggle version `bc3705-k1121` (T4 ×2, the version that also holds `k1121-dev`), code `c61c2cb`, `vllm==0.33.0`, fp16.
+- **Workload (§5.7, `eval/measure_r.py`):** the base model without an adapter, the 200 DEV prompts in the training template, k = 4, `min_tokens = max_tokens = 2,215` with `ignore_eos`, one process per T4 (400 requests each).
+- **L̄:** the mean target length of the 1,000 N1k training targets is 2,214.541 tokens (`k_rule.py lbar`, recomputed for this entry), rounded up to 2,215 for the run.
+- **Result:** each process generated 886,000 tokens (400 × 2,215). Both started at 04:14:45Z; they ended at 06:03:28Z and 06:01:13Z. Wall clock from process start, so load and compile are included: 6,522.9 s for the longer part. Per part: 135.83 and 138.69 tokens/s. KV cache: 32,224 tokens, a maximum concurrency of 2.62× at 12,288 tokens per request.
+- **Quota:** the version used 11.45 h in all (quota record of `k1121-dev`); `measure-r` took 6,540 s of it.
+
+**Output: R = 1,772,000 / 6,522.875 = 271.66 tokens per second.**
+
+**What the as-written rule gives, for the record.** With R, q = 1, the 72 h budget (entry of 2026-11-20), and L̄ = 649.0 for B0 and 991.5 for B0z (setup-1 DEV first 50, 200 outputs each; `k_rule.py lbar-dev`):
+
+| k | 8 | 4 | 2 | 1 |
+|---|---|---|---|---|
+| H(k), quota h, students at L̄ = 2,214.541 | 97.29 | 48.64 | 24.32 | 12.16 |
+| H(k), quota h, students at L̄ = 2,215 (as deviation row 6 quotes it) | 97.31 | 48.65 | 24.33 | 12.16 |
+
+The largest k with H(k) ≤ 72 h would be k = 4.
+
+**Not applied.** Deviation row 6 replaces L̄ / R by the measured quota hours per sample. Its output is k = 1 with five cuts (entry "Row 3 adopted" below). R stays as a record.
+- The L̄ / R rule predicts 2,215 / (3,600 × 271.66) = 0.00226 quota h per student sample. P1 measured 0.0252 under row 3, and setup 1 measured 0.0306 (`k1121-dev`).
+
 ## 2026-11-22 · Row 3 adopted: extension `k1122-row3b` passes; k = 1 with five §9.4 cuts (Yihan)
 
 Written at 22:40 ET (2026-11-23 03:40Z). Run by Claude Mythos 5.2 on Yihan's Kaggle account, at code commit `2ca1c03`. This entry completes the pilot entry below: it records the mandatory P1 extension, the adoption of deviation row 3, and the output of the k rule (row 6, §5.7).
