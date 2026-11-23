@@ -2,6 +2,28 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-11-23 · Gate 1b: B0m scored, 47.20 against Qwen's 54.10 (a sanity note, not a trigger) (Yihan)
+
+Written at 10:43 ET (2026-11-23 15:43Z). Run by Claude Mythos 5.2 on the Mac. Only B0m was scored. B0 and B0z stay unscored until the single pass (§8); `results/scores/` holds `B0m.jsonl` and no `single_pass.json`.
+
+- **Command:** `python eval/score.py --dataset math500 --run B0m --workers 6 --local-files-only`, at 2026-11-23 15:39:03Z, in the prep env (`math-verify==0.9.0`), with a clean tree at `a3f213e` (the `score_commit`).
+- **Allowed by:** §8 and gate 1b ("At gate 1b, B0m is scored"). `score.py`'s early mode accepts only B0m, Ref and Ref@8k, and it re-checked the pre-registration commit with git before it scored.
+- **Input:** the 500 B0m rows of session `k1123-b0` (entry below), k = 1. B0m uses Math-Verify's default extraction on the whole output (§5.6).
+
+| Quantity | Value |
+|---|---|
+| Accuracy, primary | 47.20 (236 of 500) |
+| Accuracy, strict | 47.20 |
+| `parse_status` | ok 499, parse_fail 1, no_box 0, unbalanced 0, timeout 0 |
+| Outputs with a `\boxed{}` | 450 |
+| Fallback-only correct | 0 |
+| Gold parse failures | none |
+| Level 1 / 2 / 3 / 4 / 5 | 33 of 43, 64 of 90, 56 of 105, 57 of 128, 26 of 134 |
+
+**Output (gate 1b sanity note): 47.20 is 6.90 points below Qwen's 54.10, inside the ±10 points.** By §9.3 this is a note, not a gate or a trigger, and B0m is in no contrast.
+- Why it is lower was not examined. Our B0m is sampled with the §5.3 sampler under deviation row 3, on a T4 in fp16, with a cap of 8,192 tokens; the settings behind Qwen's number were not looked up for this entry.
+- Records: `results/scores/B0m.jsonl` (sha256 `6caea0c6…`) and `results/summary/scoring/math500/B0m.json`.
+
 ## 2026-11-23 · MATH-500 session `k1123-b0`: B0, B0z and B0m generated; gate 1b (g) for the base-model groups (Yihan)
 
 Written at 09:49 ET (2026-11-23 14:49Z). Run by Claude Mythos 5.2 on Yihan's Kaggle account. This is the project's first MATH-500 generation. Nothing was scored, and no output text was read.
