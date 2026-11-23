@@ -15,6 +15,7 @@ Every change after the pre-registration commit `2a81e0e` gets a row here (protoc
 >   - **Row 3 is adopted.** The pilot passed M1–M4, and `manifests/think_tie.json` has been `adopted` since 2026-11-23 03:30:26Z (decisions.md, 2026-11-22, "Row 3 adopted").
 >   - **Rows 9–13** are the five §9.4 cuts that row 6 gives at the measured costs. They are outputs of a rule we both confirmed, not new choices. Row 6 and L1030 require each cut to be its own row, logged before the first MATH-500 session. Emily has not confirmed them separately.
 >   - Rows 1–8 and their details are unchanged, apart from this banner.
+> - **Row 14 is a proposal, not in force.** Proposed by Emily on 2026-11-22 at 23:55 ET (2026-11-23 04:55Z), drafted with Claude (CLAUDE.md rule 11). It takes effect only when Yihan confirms it here, and only if that happens before the first MATH-500 generation of any student. Until then rows 9–13 stand as written.
 
 The table gives each row in short form. The full text follows under "Row details", and where the two differ, the details govern. "L" numbers refer to lines of `docs/protocol-distillation.md`; the file is unchanged since `2a81e0e`.
 
@@ -33,6 +34,7 @@ The table gives each row in short form. The full text follows under "Row details
 | 11 | 2026-11-22 | §9.4 step 4 (L1036–1037); row 6 | **N3k-s0 is cut.** The amount curve ends at N1k, and the report says so (change 23). | After row 10, H(1) = 104.03 h > 72 h. | compute (as row 9) | N3k-s0 | No | Yihan |
 | 12 | 2026-11-22 | §9.4 step 4 (L1036, L1038–1039); row 6 | **H1k-s0 is cut.** Its list exists and the run is trained, but it cannot be generated within the budget. There is no failed-problem comparison, and the report says so (change 25). | After row 11, H(1) = 91.44 h > 72 h. | compute (as row 9) | H1k-s0 | No | Yihan |
 | 13 | 2026-11-22 | §9.4 step 5 (L1041); row 6 | **E1-s0 is cut.** P4 enters Holm with p = 1 and is reported as not tested (L805). | After row 12, H(1) = 78.86 h > 72 h. After this cut H(1) = 66.27 h ≤ 72 h, so step 7 (MATH-250) is not reached. | compute (as row 9) | E1-s0; P4 | No | Yihan |
+| 14 | 2026-11-22 | §9.2 (Kaggle accounts); §5.7 budget (decisions.md 2026-11-20); rows 6, 11–13 | **Proposed.** A third Kaggle account, `miumiuxia`, run by its owner, adds 30 quota h per week. The budget becomes 3 × 30 × 2 = 180 h, so H(k) ≤ 0.6 × 180 = 108 h. Reversing rows 13, 12 and 11 in that order restores E1-s0, H1k-s0 and N3k-s0 (H(1) = 104.03 h). Rows 9 and 10 stay. k stays 1. Gate 3 stays 11/29. | Quota, not time or training, is the binding limit: every trained run exists. The extra account restores the two runs added after the course feedback (changes 23 and 25) and P4 without moving any date. | compute (the c values of row 6; no MATH-500 output exists) | E1-s0, H1k-s0, N3k-s0; P4; the change-23 and change-25 statements | No | Emily, Yihan |
 
 ## Row details
 
@@ -460,3 +462,39 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 - Row 6 applies steps 2–5. Step 1 (the bonus runs and the §6.3 DEV sensitivity runs) is not part of H: those runs are paid from the 40% reserve. These rows do not decide them. §9.4 does put them before step 2 in the cut order.
 
 **Runs affected:** the five cut runs, and through them P1's label, σ̂²_seed, P3's label and P4. **Re-run?** No.
+
+### Row 14 · A third Kaggle account; three cut runs restored (proposed)
+
+**Status.** Proposed by Emily, not in force. Yihan confirms or rejects it in this file. It can take effect only before the first MATH-500 generation of any student, so that no student output exists when the run list changes.
+
+**What changes**
+- §9.2 says each of us evaluates under our own Kaggle account. A third account, `miumiuxia`, is added. Its owner runs every session on it himself, in his own browser and with his own credentials. Neither of us logs into it, and its API token is never shared. This keeps the account within Kaggle's one-person-one-account terms.
+- Its sessions are identical to ours: the same kernel, the same `bc3705-code` version (the commit in force), `bc3705-data`, the adapters shared to it as Viewer, T4 ×2, `vllm==0.33.0`. Every session record already carries the code commit, the engine and the GPU; the account name is added to its entry in decisions.md, and its quota use is logged like ours (§9.2).
+- Its outputs are handed to Yihan before gate 3 and scored in the single pass (§8), like every other output.
+
+**The numbers** (c and costs from row 6, unchanged)
+- Quota: 30.00 h available of 30 h on `miumiuxia` on 2026-11-22 (read by its owner), plus the 2026-11-28 refresh. With the two existing accounts: 3 × 30 h × 2 = 180 h. The 2026-11-28 hours of all three accounts can only be used between 11/27 19:00 ET and gate 3, as in the 2026-11-20 entry.
+- Budget for H: 0.6 × 180 = 108 h. The 40% reserve becomes 72 h.
+- Restored in the reverse of the §9.4 order:
+
+| Row reversed | Run restored | H(1) after |
+|---|---|---|
+| (rows 9–13 in force) | – | 66.27 h |
+| 13 | E1-s0 | 78.86 h |
+| 12 | H1k-s0 | 91.44 h |
+| 11 | N3k-s0 | 104.03 h |
+| 10 | N300-s1 would need | 116.62 h > 108 h, so it stays cut |
+
+**Consequences**
+- Rows 11, 12 and 13 are withdrawn; rows 9 and 10 stand. P4 is tested again (L805). The amount curve reaches N3k (descriptive, change 23), and the failed-problem comparison D(H1k-s0, N1k-s0) is reported (descriptive, change 25), with the caveats in decisions.md 2026-11-19.
+- Generated on MATH-500 at k = 1: B0, B0z, N100-s0, N100-s1, N300-s0, N1k-s0, C1k-s0, E1-s0, H1k-s0 and N3k-s0, plus B0m and Ref from the reserve. The §9.5 order is unchanged: N1k-s0 first.
+- The L656 recompute after N1k-s0's first MATH-500 generation still applies, now against 108 h. If H(1) over the ten checkpoints then exceeds 108 h, §9.4 is applied again from step 4 (N3k-s0 first), before any lower step.
+- The course report states that a third person supplied Kaggle quota and ran sessions, and did nothing else (design, code, analysis, writing).
+
+**Why:** compute only (L1030). No MATH-500 output exists and no score was looked at.
+
+**Open before it takes effect**
+- Yihan's confirmation, and the account split (which checkpoints run on which account).
+- Whether the course allows quota from outside the team (Emily asks the TA).
+
+**Runs affected:** E1-s0, H1k-s0, N3k-s0; P4. **Re-run?** No.
