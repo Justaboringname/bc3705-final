@@ -2,6 +2,51 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-11-23 · MATH-500 session `k1123-b0`: B0, B0z and B0m generated; gate 1b (g) for the base-model groups (Yihan)
+
+Written at 09:49 ET (2026-11-23 14:49Z). Run by Claude Mythos 5.2 on Yihan's Kaggle account. This is the project's first MATH-500 generation. Nothing was scored, and no output text was read.
+
+**Session `k1123-b0`.** Kaggle kernel `justaboringname/bc3705-k1123-b0`, version 1, T4 ×2.
+- **Inputs:** `bc3705-code` (a new dataset version, the `git archive` of `b88555d`) and `bc3705-data`. Before anything else ran, the kernel compared the sha256 of seven files of the code input with that commit (`eval/generate.py`, `common.py`, `engines.py`, `prompts.py`, `kaggle/run_session.py`, `manifests/hashes.json`, `manifests/think_tie.json`): all equal.
+- **On record when it was pushed:** k = 1 and rows 9–13 (entry of 2026-11-22, "Row 3 adopted"); row 3 adopted, with the manifest's sha256 `7827d364…` equal to its hashes.json entry; gate 1b (d), (e) and (f) (entries of 2026-11-20 and 2026-11-22).
+- **Pre-registration (guard (i)):** `--prereg-commit 2a81e0e`. The code input holds `predictions/2026-11-19-distillation.md`. A Kaggle copy has no git, so the session records "not checked"; the same check ran on the Mac before the push (`check_prereg`: the commit contains the predictions file), and `score.py` repeats it.
+- **Checked on the Mac before the push,** with `generate.py`'s `prepare()` for every run and both GPUs: the prompt hashes equal hashes.json, `max_model_len` is 12,288, and the adoption gate passes. Nothing was generated or written by that check.
+- **Time:** pushed at 04:54:56Z. The session record runs from 05:00:56Z to 09:50:13Z, and the status first read COMPLETE at 09:50:28Z.
+- **Steps, both exit 0:** pip (327 s) and `run_session.py run` (17,359 s).
+- **Layout:** the anchor first (§5.9), then B0, B0z, B0m, each at k = 1 on all 500 problems. Shards of 10 problems with the deadline guard (row 8); no shard was held back. Reference per-output times: 22.2 s for B0, B0m and the anchor, 25.9 s for B0z (the slower part of each run in `k1122-row3`).
+- **Engine:** `vllm==0.33.0`, V2 runner, Tesla T4, fp16; KV cache 32,224 tokens. The pip freeze equals `k1122-row3b`'s.
+- **Quota:** 18.49 h used before, 23.41 h after: 4.92 h. 6.59 h are left on the account until the 2026-11-28 refresh.
+- **Records:** `results/sessions/k1123-b0.json` and its pip freeze. The raw files are in `results/raw/` (`B0`, `B0z`, `B0m`, `B0-anchor-k1123-b0`, two part files each), the logs in `results/raw/logs/k1123-b0/` and the script in `results/raw/kaggle-kernels/k1123-b0/` (all gitignored).
+
+**What was generated.** The score-free numbers that `generate.py` stores (§8), pooled over the two parts. "Cap" = `finish_reason` length. Span = first part start to last part end.
+
+| Run | Rows / planned | Cap | Mean length | Median length (part 0 / part 1) | Span | Quota h per sample |
+|---|---|---|---|---|---|---|
+| `B0-anchor-k1123-b0` | 100 / 100 | 1 (1.0%) | 425.2 | 297 / 256 | 1,178 s | – |
+| B0 | 500 / 500 | 10 (2.0%) | 532.4 | 308 / 273.5 | 5,004 s | 0.00278 |
+| B0z | 500 / 500 | 15 (3.0%) | 702.0 | 392.5 / 339 | 5,161 s | 0.00287 |
+| B0m | 500 / 500 | 23 (4.6%) | 558.9 | 145.5 / 146 | 5,862 s | 0.00326 |
+
+- Row 6's c values stay the DEV ones (B0 0.003090, B0z 0.003592). The MATH-500 values above are reported, not used.
+
+**Checks**
+- **§5.12 checklist:** items 1–6 and 8 are ok in all eight generate records. Item 7 applies to students only.
+- **Row 3:** every record has status `adopted` and `hashes_json` "matches", and all 1,600 rows carry the manifest's `logit_bias_sha256` (`df50cfc1…`).
+- **Rows, checked on the Mac:** each run has one row per planned (problem, sample 0) pair, every `unique_id` is a MATH-500 id, and every row has `eval_commit` `b88555d`, `prereg_commit` `2a81e0e` and this session id. No output is empty.
+- **§5.8 token ids:** no output has a run of token id 0 (`zero_run_outputs` 0, longest run 1). The rule itself is read on N1k-s0's first generation.
+- **Deadline guard:** `stopped_by_deadline` is false in every record.
+
+**Output (gate 1b (g)): B0, B0z and B0m are generated on MATH-500.**
+- Ref is not generated yet. Deviation row 7 puts it after every core and control run, and its tie-class entry is committed first.
+- With (d), (e) and (f), gate 1b's criteria are met except for Ref, as row 7 allows.
+- Gate 1b also says that B0m is scored. That has not been done.
+
+**Consequences on record**
+- Deviation row 5's trigger window is closed: it applied only before the first MATH-500 generation of any group under row 3.
+- Deviation row 14 was confirmed by both of us with its TA question still open; no student has been generated.
+
+**Not in this entry.** Any score. B0 and B0z stay unscored until the single pass (§8); B0m and Ref may be scored earlier.
+
 ## 2026-11-22 · §5.3 parity test with the random r = 64 adapter: pass (measured 2026-11-21); gate 1b (d) (Yihan)
 
 Written at 22:47 ET (2026-11-23 03:47Z) by Claude Mythos 5.2 from the committed records. The measurement is from 2026-11-21; its summary was committed that day (`f57f635`) without an entry here. The entry of 2026-11-20 lists it as still owed.
