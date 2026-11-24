@@ -21,7 +21,7 @@ Every change after the pre-registration commit `2a81e0e` gets a row here (protoc
 >   - No student has been generated on MATH-500. The only MATH-500 session so far is `k1123-b0` (B0, B0z and B0m on `justaboringname`, pushed 2026-11-23 04:54:56Z).
 >   - One item of the row is still open: whether the course allows quota from outside the team (Emily asks the TA). Row 14 takes effect when that is settled. Until then rows 9–13 stand as written.
 > - **Row 15 is a proposal, not in force.** Proposed by Emily on 2026-11-23 at 23:02 ET (2026-11-24 04:02Z), drafted with Claude (CLAUDE.md rule 11). It takes effect only when Yihan confirms it here, the TA question of row 14 is settled for both extra accounts, and before the first MATH-500 generation of N300-s1 or N100-d1.
-> - **Yihan confirmed row 15 on 2026-11-23 at 23:15 ET (2026-11-24 04:15Z)**, written with Claude, in the commit that adds this line.
+> - **Yihan confirmed row 15 on 2026-11-23 at 23:13 ET (2026-11-24 04:13Z)**, written with Claude, in the commit that adds this line.
 >   - The account split is replaced by a four-account split in row 15's details. The split proposed with the row put N300-s1 and N100-d1 before the refresh, which row 14's order rule does not allow.
 >   - One wording fix in row 15's consequences: H(1) is over B0, B0z and the ten students.
 >   - No student has been generated on MATH-500.
@@ -529,7 +529,7 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 ### Row 15 · A fourth Kaggle account; the last two cut runs restored (confirmed by both; the TA question is open)
 
 **Status.** Proposed by Emily, not in force. It needs Yihan's confirmation here and the TA's answer on outside quota (the question of row 14, asked for both extra accounts). It builds on row 14 and changes nothing in it except the budget, the two rows it reverses and the account split.
-- Yihan confirmed it on 2026-11-23 at 23:15 ET (2026-11-24 04:15Z). No student had been generated on MATH-500 at that time.
+- Yihan confirmed it on 2026-11-23 at 23:13 ET (2026-11-24 04:13Z). No student had been generated on MATH-500 at that time.
 - It is not in force yet: the TA question below is open.
 
 **What changes**
@@ -576,7 +576,7 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 **Why:** compute only (L1030). No student output exists and no student score was looked at. Only B0m has been scored (gate 1b), and it is in no contrast.
 
 **Open before it takes effect**
-- ~~Yihan's confirmation, and his view of the split.~~ Done on 2026-11-23 at 23:15 ET.
+- ~~Yihan's confirmation, and his view of the split.~~ Done on 2026-11-23 at 23:13 ET.
 - The TA's answer on outside quota, for both `miumiuxia` and `zoe309`.
 - Not part of this row, but every student slot above waits for it: the gate-2 entry that row 1 calls for is not in decisions.md yet, and no trained checkpoint is generated on MATH-500 before gate 2 is passed (L1020).
 
