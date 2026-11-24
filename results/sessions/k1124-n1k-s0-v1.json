@@ -1026,6 +1026,14 @@
       "finished": "2026-11-24T15:19:32Z",
       "kind": "session-end",
       "status": 0
+    },
+    {
+      "kind": "quota",
+      "note": "emilylzy, read with kaggle quota (CLI): 0.00h used at push 2026-11-24 05:38Z, 9.68h used at 15:32Z after COMPLETE",
+      "quota_hours_after": 9.68,
+      "quota_hours_before": 0.0,
+      "quota_hours_used": 9.68,
+      "recorded": "2026-11-24T19:00:31Z"
     }
   ],
   "session_id": "k1124-n1k-s0-v1"
