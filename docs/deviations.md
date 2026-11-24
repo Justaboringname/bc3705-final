@@ -21,6 +21,11 @@ Every change after the pre-registration commit `2a81e0e` gets a row here (protoc
 >   - No student has been generated on MATH-500. The only MATH-500 session so far is `k1123-b0` (B0, B0z and B0m on `justaboringname`, pushed 2026-11-23 04:54:56Z).
 >   - One item of the row is still open: whether the course allows quota from outside the team (Emily asks the TA). Row 14 takes effect when that is settled. Until then rows 9–13 stand as written.
 > - **Row 15 is a proposal, not in force.** Proposed by Emily on 2026-11-23 at 23:02 ET (2026-11-24 04:02Z), drafted with Claude (CLAUDE.md rule 11). It takes effect only when Yihan confirms it here, the TA question of row 14 is settled for both extra accounts, and before the first MATH-500 generation of N300-s1 or N100-d1.
+> - **Yihan confirmed row 15 on 2026-11-23 at 23:15 ET (2026-11-24 04:15Z)**, written with Claude, in the commit that adds this line.
+>   - The account split is replaced by a four-account split in row 15's details. The split proposed with the row put N300-s1 and N100-d1 before the refresh, which row 14's order rule does not allow.
+>   - One wording fix in row 15's consequences: H(1) is over B0, B0z and the ten students.
+>   - No student has been generated on MATH-500.
+>   - Still open: the TA question, for both extra accounts. Rows 14 and 15 take effect when it is settled. Until then rows 9–13 stand as written.
 
 The table gives each row in short form. The full text follows under "Row details", and where the two differ, the details govern. "L" numbers refer to lines of `docs/protocol-distillation.md`; the file is unchanged since `2a81e0e`.
 
@@ -40,7 +45,7 @@ The table gives each row in short form. The full text follows under "Row details
 | 12 | 2026-11-22 | §9.4 step 4 (L1036, L1038–1039); row 6 | **H1k-s0 is cut.** Its list exists and the run is trained, but it cannot be generated within the budget. There is no failed-problem comparison, and the report says so (change 25). | After row 11, H(1) = 91.44 h > 72 h. | compute (as row 9) | H1k-s0 | No | Yihan |
 | 13 | 2026-11-22 | §9.4 step 5 (L1041); row 6 | **E1-s0 is cut.** P4 enters Holm with p = 1 and is reported as not tested (L805). | After row 12, H(1) = 78.86 h > 72 h. After this cut H(1) = 66.27 h ≤ 72 h, so step 7 (MATH-250) is not reached. | compute (as row 9) | E1-s0; P4 | No | Yihan |
 | 14 | 2026-11-22 | §9.2 (Kaggle accounts); §5.7 budget (decisions.md 2026-11-20); rows 6, 11–13 | **Confirmed by both (Yihan on 2026-11-23); one item open, see the details.** A third Kaggle account, `miumiuxia`, run by its owner, adds 30 quota h per week. The budget becomes 3 × 30 × 2 = 180 h, so H(k) ≤ 0.6 × 180 = 108 h. Reversing rows 13, 12 and 11 in that order restores E1-s0, H1k-s0 and N3k-s0 (H(1) = 104.03 h). Rows 9 and 10 stay. k stays 1. Gate 3 stays 11/29. | Quota, not time or training, is the binding limit: every trained run exists. The extra account restores the two runs added after the course feedback (changes 23 and 25) and P4 without moving any date. | compute (the c values of row 6; no MATH-500 output exists) | E1-s0, H1k-s0, N3k-s0; P4; the change-23 and change-25 statements | No | Emily, Yihan |
-| 15 | 2026-11-23 | §9.2 (Kaggle accounts); §5.7 budget; rows 6, 9, 10, 14 | **Proposed.** A fourth Kaggle account, `zoe309`, run by its owner, adds 30 quota h per week. The budget becomes 4 × 30 × 2 = 240 h, so H(k) ≤ 0.6 × 240 = 144 h. Reversing rows 10 and 9 restores N300-s1 and N100-d1, so all ten trained runs are generated (H(1) = 129.20 h). k stays 1. Gate 3 stays 11/29. | As row 14: quota is the binding limit. The two restored runs are the replicates of P1 and P3, so the "single data draw" and "single seed at N300" labels are no longer needed. | compute (the c values of row 6; no student output exists) | N300-s1, N100-d1; P1's and P3's labels; σ̂²_seed | No | Emily, Yihan |
+| 15 | 2026-11-23 | §9.2 (Kaggle accounts); §5.7 budget; rows 6, 9, 10, 14 | **Confirmed by both (Yihan on 2026-11-23); one item open, see the details.** A fourth Kaggle account, `zoe309`, run by its owner, adds 30 quota h per week. The budget becomes 4 × 30 × 2 = 240 h, so H(k) ≤ 0.6 × 240 = 144 h. Reversing rows 10 and 9 restores N300-s1 and N100-d1, so all ten trained runs are generated (H(1) = 129.20 h). k stays 1. Gate 3 stays 11/29. | As row 14: quota is the binding limit. The two restored runs are the replicates of P1 and P3, so the "single data draw" and "single seed at N300" labels are no longer needed. | compute (the c values of row 6; no student output exists) | N300-s1, N100-d1; P1's and P3's labels; σ̂²_seed | No | Emily, Yihan |
 
 ## Row details
 
@@ -501,7 +506,7 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 
 **Why:** compute only (L1030). No MATH-500 output exists and no score was looked at.
 
-**Account split** (added by Yihan on 2026-11-23, with the confirmation)
+**Account split** (added by Yihan on 2026-11-23, with the confirmation; replaced by row 15's four-account split when row 15 takes effect)
 
 | Account | Until the refresh of 2026-11-28 00:00Z | From the refresh to gate 3 (11/29) |
 |---|---|---|
@@ -521,9 +526,11 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 
 **Runs affected:** E1-s0, H1k-s0, N3k-s0; P4. **Re-run?** No.
 
-### Row 15 · A fourth Kaggle account; the last two cut runs restored (proposed)
+### Row 15 · A fourth Kaggle account; the last two cut runs restored (confirmed by both; the TA question is open)
 
-**Status.** Proposed by Emily, not in force. It needs Yihan's confirmation here and the TA's answer on outside quota (the question of row 14, asked for both extra accounts). It builds on row 14 and changes nothing in it except the budget and the two rows it reverses.
+**Status.** Proposed by Emily, not in force. It needs Yihan's confirmation here and the TA's answer on outside quota (the question of row 14, asked for both extra accounts). It builds on row 14 and changes nothing in it except the budget, the two rows it reverses and the account split.
+- Yihan confirmed it on 2026-11-23 at 23:15 ET (2026-11-24 04:15Z). No student had been generated on MATH-500 at that time.
+- It is not in force yet: the TA question below is open.
 
 **What changes**
 - A fourth account, `zoe309`, is added under the same terms as `miumiuxia` in row 14: its owner runs every session on it, in their own browser and with their own credentials; neither of us logs into it, and its API token is never shared. Sessions are identical to ours (same kernel, `bc3705-code` version, `bc3705-data`, adapters shared as Viewer, T4 ×2, `vllm==0.33.0`), and its quota use is logged.
@@ -539,24 +546,38 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 | 10 | N300-s1 | 116.62 h |
 | 9 | N100-d1 | 129.20 h ≤ 144 h |
 
-**Account split** (proposed; Yihan may change it)
+- Recomputed for the confirmation on 2026-11-24 at 04:08Z: `python eval/k_rule.py choose-measured --budget-hours 240` with the sessions `k1122-row3` and `k1122-row3b` gives a limit of 144.0 h, H(1) = 129.20 h over B0, B0z and the ten students, k = 1 and no cut.
+
+**Account split** (set by Yihan on 2026-11-23 with the confirmation; it replaces row 14's split and the one proposed with this row)
 
 | Account | Until the refresh of 2026-11-28 00:00Z | From the refresh to gate 3 (11/29) |
 |---|---|---|
-| `zoe309` (its owner) | N300-s1, then N100-d1 | – (spare) |
+| `justaboringname` (Yihan) | `k1123-b0` (B0, B0z and B0m; done). 6.59 h are left, less than one student | N3k-s0 |
+| `emilylzy` (Emily) | N1k-s0, then C1k-s0 | N300-s1 |
+| `miumiuxia` (its owner) | N300-s0, then N100-s1 | H1k-s0 |
+| `zoe309` (its owner) | N100-s0, then E1-s0 | N100-d1 |
 
-- The other accounts keep the split of row 14. Both runs start only under row 14's order rule: after N1k-s0's first MATH-500 version and the L656 recompute, and after every earlier run in the §9.5 order has started.
-- Two students take 25.17 quota h, inside the account's 30 h.
+- **Why the proposed split is changed.** It gave `zoe309` N300-s1 and N100-d1 before the refresh and left the other accounts as in row 14. Those are runs 9 and 10 of the §9.5 order, and row 14's order rule lets a run start only when every run before it has started. Runs 5–8 (N100-s1, E1-s0, H1k-s0, N3k-s0) were all placed after the refresh, N3k-s0 as the second run on `justaboringname`. So `zoe309` could not have started before N3k-s0 did, about one student after 11/27 19:00 ET, and its 30 pre-refresh hours would have gone unused.
+- **This split follows the §9.5 order.** Runs 1–6 (the five never-cut runs and E1-s0) take the six pre-refresh slots. Runs 7–10 (H1k-s0, N3k-s0, N300-s1, N100-d1) run after the refresh, one per account, so all four can start when the refresh arrives, in that order.
+- Before the refresh, N300-s0 and N100-s0 start on the two outside accounts once C1k-s0 has started. N100-s1 and E1-s0 follow on them, in that order.
+- Changed against row 14: N100-s1 moves from `justaboringname` (after the refresh) to `miumiuxia` (before it), N100-s0 from `miumiuxia` to `zoe309`, and E1-s0 from `emilylzy` (after the refresh) to `zoe309` (before it). N1k-s0, C1k-s0, N300-s0, H1k-s0 and N3k-s0 keep their accounts.
+- **Order.** Row 14's rule is unchanged. N1k-s0 is the first student (§9.5). No other student starts before N1k-s0's first MATH-500 version has ended without exit code 3 and before the L656 recompute, now against 144 h. After that, a run starts only when every run before it in the §9.5 order has started.
+- **Quota.** Two students take 25.17 quota h of an account's 30 h before the refresh; every MATH-500 session also generates its anchor (§5.9). After the refresh each account carries one student (12.59 h). That leaves about 17.4 h per account for Ref (about 33 h, row 7) and the §5.9 byte-identity re-run, which are not assigned here.
+- **If a pre-refresh run is not finished by the refresh**, it takes a post-refresh slot on an account that still has 12.59 h free, ahead of Ref. Each account has room for one such run. Runs are cut only by §9.4, each as its own row.
+- If the recompute cuts runs again (N100-d1 first), their slots are dropped and the others keep their accounts.
+- If row 14 takes effect and row 15 does not, row 14's split stands.
+- `bc3705-code`, `bc3705-data` and the adapters are shared as Viewer with the account that runs a session, as in row 14.
 
 **Consequences**
 - Rows 9 and 10 are withdrawn. P1 is no longer labelled "single data draw" and P3 no longer "single seed at N300". D(N300-s1, N300-s0) is reported and σ̂²_seed has its planned degrees of freedom.
-- The L656 recompute now runs against 144 h. If H(1) over the ten students then exceeds 144 h, §9.4 is applied again from step 2 (N100-d1 first), before any lower step.
+- The L656 recompute now runs against 144 h. If H(1) over B0, B0z and the ten students then exceeds 144 h, §9.4 is applied again from step 2 (N100-d1 first), before any lower step.
 - The course report states that two people outside the team supplied Kaggle quota and ran sessions, and did nothing else.
 
 **Why:** compute only (L1030). No student output exists and no student score was looked at. Only B0m has been scored (gate 1b), and it is in no contrast.
 
 **Open before it takes effect**
-- Yihan's confirmation, and his view of the split.
+- ~~Yihan's confirmation, and his view of the split.~~ Done on 2026-11-23 at 23:15 ET.
 - The TA's answer on outside quota, for both `miumiuxia` and `zoe309`.
+- Not part of this row, but every student slot above waits for it: the gate-2 entry that row 1 calls for is not in decisions.md yet, and no trained checkpoint is generated on MATH-500 before gate 2 is passed (L1020).
 
 **Runs affected:** N300-s1, N100-d1; P1's and P3's labels; σ̂²_seed. **Re-run?** No.
