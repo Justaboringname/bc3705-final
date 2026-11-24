@@ -20,7 +20,7 @@ Every change after the pre-registration commit `2a81e0e` gets a row here (protoc
 >   - The account split is in the row's details.
 >   - No student has been generated on MATH-500. The only MATH-500 session so far is `k1123-b0` (B0, B0z and B0m on `justaboringname`, pushed 2026-11-23 04:54:56Z).
 >   - One item of the row is still open: whether the course allows quota from outside the team (Emily asks the TA). Row 14 takes effect when that is settled. Until then rows 9–13 stand as written.
-> - **Row 15 is a proposal, not in force.** Proposed by Emily on 2026-11-23 at 23:10 ET (2026-11-24 04:10Z), drafted with Claude (CLAUDE.md rule 11). It takes effect only when Yihan confirms it here, the TA question of row 14 is settled for both extra accounts, and before the first MATH-500 generation of N300-s1 or N100-d1.
+> - **Row 15 is a proposal, not in force.** Proposed by Emily on 2026-11-23 at 23:02 ET (2026-11-24 04:02Z), drafted with Claude (CLAUDE.md rule 11). It takes effect only when Yihan confirms it here, the TA question of row 14 is settled for both extra accounts, and before the first MATH-500 generation of N300-s1 or N100-d1.
 
 The table gives each row in short form. The full text follows under "Row details", and where the two differ, the details govern. "L" numbers refer to lines of `docs/protocol-distillation.md`; the file is unchanged since `2a81e0e`.
 
