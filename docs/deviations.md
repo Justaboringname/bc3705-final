@@ -26,6 +26,7 @@ Every change after the pre-registration commit `2a81e0e` gets a row here (protoc
 >   - One wording fix in row 15's consequences: H(1) is over B0, B0z and the ten students.
 >   - No student has been generated on MATH-500.
 >   - Still open: the TA question, for both extra accounts. Rows 14 and 15 take effect when it is settled. Until then rows 9–13 stand as written.
+> - **2026-11-23, recorded by Emily (written with Claude): the TA condition is dropped.** Emily and Yihan agreed not to wait for the TA and to proceed. **Rows 14 and 15 are in force from the commit that adds this line, and rows 9–13 are withdrawn by them.** The report still states that two people outside the team supplied Kaggle quota and ran sessions and did nothing else (rows 14 and 15, "Consequences"). No student has been generated on MATH-500.
 
 The table gives each row in short form. The full text follows under "Row details", and where the two differ, the details govern. "L" numbers refer to lines of `docs/protocol-distillation.md`; the file is unchanged since `2a81e0e`.
 
@@ -44,8 +45,8 @@ The table gives each row in short form. The full text follows under "Row details
 | 11 | 2026-11-22 | §9.4 step 4 (L1036–1037); row 6 | **N3k-s0 is cut.** The amount curve ends at N1k, and the report says so (change 23). | After row 10, H(1) = 104.03 h > 72 h. | compute (as row 9) | N3k-s0 | No | Yihan |
 | 12 | 2026-11-22 | §9.4 step 4 (L1036, L1038–1039); row 6 | **H1k-s0 is cut.** Its list exists and the run is trained, but it cannot be generated within the budget. There is no failed-problem comparison, and the report says so (change 25). | After row 11, H(1) = 91.44 h > 72 h. | compute (as row 9) | H1k-s0 | No | Yihan |
 | 13 | 2026-11-22 | §9.4 step 5 (L1041); row 6 | **E1-s0 is cut.** P4 enters Holm with p = 1 and is reported as not tested (L805). | After row 12, H(1) = 78.86 h > 72 h. After this cut H(1) = 66.27 h ≤ 72 h, so step 7 (MATH-250) is not reached. | compute (as row 9) | E1-s0; P4 | No | Yihan |
-| 14 | 2026-11-22 | §9.2 (Kaggle accounts); §5.7 budget (decisions.md 2026-11-20); rows 6, 11–13 | **Confirmed by both (Yihan on 2026-11-23); one item open, see the details.** A third Kaggle account, `miumiuxia`, run by its owner, adds 30 quota h per week. The budget becomes 3 × 30 × 2 = 180 h, so H(k) ≤ 0.6 × 180 = 108 h. Reversing rows 13, 12 and 11 in that order restores E1-s0, H1k-s0 and N3k-s0 (H(1) = 104.03 h). Rows 9 and 10 stay. k stays 1. Gate 3 stays 11/29. | Quota, not time or training, is the binding limit: every trained run exists. The extra account restores the two runs added after the course feedback (changes 23 and 25) and P4 without moving any date. | compute (the c values of row 6; no MATH-500 output exists) | E1-s0, H1k-s0, N3k-s0; P4; the change-23 and change-25 statements | No | Emily, Yihan |
-| 15 | 2026-11-23 | §9.2 (Kaggle accounts); §5.7 budget; rows 6, 9, 10, 14 | **Confirmed by both (Yihan on 2026-11-23); one item open, see the details.** A fourth Kaggle account, `zoe309`, run by its owner, adds 30 quota h per week. The budget becomes 4 × 30 × 2 = 240 h, so H(k) ≤ 0.6 × 240 = 144 h. Reversing rows 10 and 9 restores N300-s1 and N100-d1, so all ten trained runs are generated (H(1) = 129.20 h). k stays 1. Gate 3 stays 11/29. | As row 14: quota is the binding limit. The two restored runs are the replicates of P1 and P3, so the "single data draw" and "single seed at N300" labels are no longer needed. | compute (the c values of row 6; no student output exists) | N300-s1, N100-d1; P1's and P3's labels; σ̂²_seed | No | Emily, Yihan |
+| 14 | 2026-11-22 | §9.2 (Kaggle accounts); §5.7 budget (decisions.md 2026-11-20); rows 6, 11–13 | **Confirmed by both; in force from 2026-11-23 (TA condition dropped).** A third Kaggle account, `miumiuxia`, run by its owner, adds 30 quota h per week. The budget becomes 3 × 30 × 2 = 180 h, so H(k) ≤ 0.6 × 180 = 108 h. Reversing rows 13, 12 and 11 in that order restores E1-s0, H1k-s0 and N3k-s0 (H(1) = 104.03 h). Rows 9 and 10 stay. k stays 1. Gate 3 stays 11/29. | Quota, not time or training, is the binding limit: every trained run exists. The extra account restores the two runs added after the course feedback (changes 23 and 25) and P4 without moving any date. | compute (the c values of row 6; no MATH-500 output exists) | E1-s0, H1k-s0, N3k-s0; P4; the change-23 and change-25 statements | No | Emily, Yihan |
+| 15 | 2026-11-23 | §9.2 (Kaggle accounts); §5.7 budget; rows 6, 9, 10, 14 | **Confirmed by both; in force from 2026-11-23 (TA condition dropped).** A fourth Kaggle account, `zoe309`, run by its owner, adds 30 quota h per week. The budget becomes 4 × 30 × 2 = 240 h, so H(k) ≤ 0.6 × 240 = 144 h. Reversing rows 10 and 9 restores N300-s1 and N100-d1, so all ten trained runs are generated (H(1) = 129.20 h). k stays 1. Gate 3 stays 11/29. | As row 14: quota is the binding limit. The two restored runs are the replicates of P1 and P3, so the "single data draw" and "single seed at N300" labels are no longer needed. | compute (the c values of row 6; no student output exists) | N300-s1, N100-d1; P1's and P3's labels; σ̂²_seed | No | Emily, Yihan |
 
 ## Row details
 
@@ -478,7 +479,7 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 
 **Status.** Proposed by Emily, not in force. Yihan confirms or rejects it in this file. It can take effect only before the first MATH-500 generation of any student, so that no student output exists when the run list changes.
 - Yihan confirmed it on 2026-11-23 at 00:25 ET (05:25Z). No student had been generated on MATH-500 at that time.
-- It is not in force yet: the TA question below is open.
+- In force from the banner entry of 2026-11-23 (TA condition dropped by both).
 
 **What changes**
 - §9.2 says each of us evaluates under our own Kaggle account. A third account, `miumiuxia`, is added. Its owner runs every session on it himself, in his own browser and with his own credentials. Neither of us logs into it, and its API token is never shared. This keeps the account within Kaggle's one-person-one-account terms.
@@ -522,7 +523,7 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 
 **Open before it takes effect**
 - ~~Yihan's confirmation, and the account split (which checkpoints run on which account).~~ Done on 2026-11-23 at 00:25 ET.
-- Whether the course allows quota from outside the team (Emily asks the TA).
+- ~~Whether the course allows quota from outside the team (Emily asks the TA).~~ (dropped on 2026-11-23 by Emily and Yihan without asking the TA; see the banner)
 
 **Runs affected:** E1-s0, H1k-s0, N3k-s0; P4. **Re-run?** No.
 
@@ -530,7 +531,7 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 
 **Status.** Proposed by Emily, not in force. It needs Yihan's confirmation here and the TA's answer on outside quota (the question of row 14, asked for both extra accounts). It builds on row 14 and changes nothing in it except the budget, the two rows it reverses and the account split.
 - Yihan confirmed it on 2026-11-23 at 23:13 ET (2026-11-24 04:13Z). No student had been generated on MATH-500 at that time.
-- It is not in force yet: the TA question below is open.
+- In force from the banner entry of 2026-11-23 (TA condition dropped by both).
 
 **What changes**
 - A fourth account, `zoe309`, is added under the same terms as `miumiuxia` in row 14: its owner runs every session on it, in their own browser and with their own credentials; neither of us logs into it, and its API token is never shared. Sessions are identical to ours (same kernel, `bc3705-code` version, `bc3705-data`, adapters shared as Viewer, T4 ×2, `vllm==0.33.0`), and its quota use is logged.
@@ -577,7 +578,7 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 
 **Open before it takes effect**
 - ~~Yihan's confirmation, and his view of the split.~~ Done on 2026-11-23 at 23:13 ET.
-- The TA's answer on outside quota, for both `miumiuxia` and `zoe309`.
+- ~~The TA's answer on outside quota, for both `miumiuxia` and `zoe309`.~~ (dropped on 2026-11-23 by Emily and Yihan without asking the TA; see the banner)
 - Not part of this row, but every student slot above waits for it: the gate-2 entry that row 1 calls for is not in decisions.md yet, and no trained checkpoint is generated on MATH-500 before gate 2 is passed (L1020).
 
 **Runs affected:** N300-s1, N100-d1; P1's and P3's labels; σ̂²_seed. **Re-run?** No.
