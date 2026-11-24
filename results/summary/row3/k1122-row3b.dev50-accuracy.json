@@ -1,0 +1,133 @@
+{
+  "dataset": "dev",
+  "k": 4,
+  "killed_workers": {},
+  "note": "ad hoc: score.py functions on DEV first 50; no score file",
+  "results_root": "results/raw/row3b",
+  "runs": {
+    "B0": {
+      "accuracy": 24.5,
+      "accuracy_by_sample": {
+        "0": 20.0,
+        "1": 20.0,
+        "2": 32.0,
+        "3": 26.0
+      },
+      "accuracy_strict": 24.5,
+      "bool_markers": {
+        "n_reasoning_tokens": {
+          "None": 200
+        },
+        "think_closed": {
+          "False": 200
+        }
+      },
+      "boxed": 196,
+      "boxed_and_ok": 196,
+      "closed_and_correct": 0,
+      "closed_and_ok": 0,
+      "correct_rows": 49,
+      "eval_commits": [
+        "2ca1c039b42828ae74cfa1c6790d8fc4f4990015"
+      ],
+      "fallback_only_correct": 0,
+      "finish_length": 4,
+      "k": 4,
+      "n_problems": 50,
+      "n_rows": 200,
+      "parse_status": {
+        "no_box": 4,
+        "ok": 196,
+        "parse_fail": 0,
+        "timeout": 0,
+        "unbalanced": 0
+      },
+      "sessions": [
+        "k1122-row3"
+      ]
+    },
+    "B0z": {
+      "accuracy": 23.5,
+      "accuracy_by_sample": {
+        "0": 24.0,
+        "1": 22.0,
+        "2": 24.0,
+        "3": 24.0
+      },
+      "accuracy_strict": 0.0,
+      "bool_markers": {
+        "n_reasoning_tokens": {
+          "None": 200
+        },
+        "think_closed": {
+          "False": 200
+        }
+      },
+      "boxed": 189,
+      "boxed_and_ok": 189,
+      "closed_and_correct": 0,
+      "closed_and_ok": 0,
+      "correct_rows": 47,
+      "eval_commits": [
+        "2ca1c039b42828ae74cfa1c6790d8fc4f4990015"
+      ],
+      "fallback_only_correct": 47,
+      "finish_length": 9,
+      "k": 4,
+      "n_problems": 50,
+      "n_rows": 200,
+      "parse_status": {
+        "no_box": 11,
+        "ok": 189,
+        "parse_fail": 0,
+        "timeout": 0,
+        "unbalanced": 0
+      },
+      "sessions": [
+        "k1122-row3"
+      ]
+    },
+    "N1k-s0": {
+      "accuracy": 28.5,
+      "accuracy_by_sample": {
+        "0": 30.0,
+        "1": 30.0,
+        "2": 26.0,
+        "3": 28.0
+      },
+      "accuracy_strict": 28.5,
+      "bool_markers": {
+        "think_closed": {
+          "False": 43,
+          "True": 157
+        }
+      },
+      "boxed": 157,
+      "boxed_and_ok": 155,
+      "closed_and_correct": 57,
+      "closed_and_ok": 153,
+      "correct_rows": 57,
+      "eval_commits": [
+        "2ca1c039b42828ae74cfa1c6790d8fc4f4990015"
+      ],
+      "fallback_only_correct": 0,
+      "finish_length": 46,
+      "k": 4,
+      "n_problems": 50,
+      "n_rows": 200,
+      "parse_status": {
+        "no_box": 42,
+        "ok": 155,
+        "parse_fail": 2,
+        "timeout": 0,
+        "unbalanced": 1
+      },
+      "sessions": [
+        "k1122-row3",
+        "k1122-row3b"
+      ]
+    }
+  },
+  "score_commit": "4086917c419d24550af317c1dede649d2f813752",
+  "subset": "first:50"
+}

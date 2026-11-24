@@ -2,6 +2,43 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-11-23 · Gate 2: N1k-s0's check passes on (a) and (b); the entry that deviation row 1 calls for (Yihan)
+
+Written at 23:40 ET (2026-11-24 04:40Z) by Claude Mythos 5.2 from the committed records, plus one ad-hoc DEV scoring on the Mac for the reported numbers. N1k-s0 was trained on 2026-11-20 (03:59–06:31Z). This entry has been owed since deviation row 1. No trained checkpoint has been generated on MATH-500 (L1020).
+
+**Criteria (§9.3; mechanics only)**
+- **(a) The mean loss over the final epoch is below the mean over the first 50 steps: 0.551 < 0.7165.**
+  - 0.551 is the epoch-3 mean in the message of Emily's run-record commit `6eeea14` (epoch means 0.680 / 0.593 / 0.551).
+  - 0.7165 is the mean over steps 1–50 of the lab-PC log `checkpoints/N1k-s0/step_log.jsonl`, read by Emily on 2026-11-22 at 03:41Z (deviation row 1).
+  - The step log is on the lab PC and not in the repo. Neither number was recomputed for this entry.
+- **(b) The tests on the actual N1k-s0 batches pass.** From `results/runs/N1k-s0.json` (trained at `2a81e0e` on a clean tree; `ok` true; 375 of 375 steps):
+  - §4.6 label/EOS unit test: `label_test` = pass. `train_lora.py` runs it on the trainer's own first batch before any step.
+  - §3.2 step 3 tokenizer assertions: `check_tokenizer` runs at the start of every training process and stops it on a mismatch. The run completed.
+  - No truncation: `data.max_len` is 4,096 over 1,000 examples. `encode_example` and the collator raise on a longer sequence; they never truncate.
+- The other nine run records also have `label_test` = pass, `ok` true, and a `max_len` of at most 4,096. Gate 2 is defined on N1k-s0 alone.
+
+**Output: gate 2 is passed.** Trained checkpoints may be generated on MATH-500 (L1020), in the §9.5 order with N1k-s0 first.
+- With gate 1b (entries of 2026-11-20, 2026-11-22 and 2026-11-23; Ref after the students, deviation row 7), nothing on record stands in the way of N1k-s0's first MATH-500 version.
+- Deviation row 15's order rule applies to every later student.
+
+**Reported, never a trigger (L1013–1015).** DEV first 50, k = 4 for every run.
+
+| Run | Setup | Outputs | With `</think>` | With `</think>` and a parsable `\boxed{}` | Accuracy | Strict |
+|---|---|---|---|---|---|---|
+| N1k-s0 | setup 1 (`k1121-dev`) | 200 | 0 | 0 | 26.5 | 0 |
+| B0 | setup 1 (`k1120-dev`) | 200 | 0 | 0 | 22.5 | 22.5 |
+| N1k-s0 | row 3 (`k1122-row3`, `k1122-row3b`) | 200 | 157 (78.5%) | 153 (76.5%) | 28.5 | 28.5 |
+| B0 | row 3 (`k1122-row3`) | 200 | 0 | 0 | 24.5 | 24.5 |
+| B0z | row 3 (`k1122-row3`) | 200 | 0 | 0 | 23.5 | 0.0 |
+
+- **N1k-s0 against B0 on DEV under row 3 (the comparison row 3 names for L1015): 28.5 against 24.5, point estimates on 50 problems.** By sample 0–3: N1k-s0 30 / 30 / 26 / 28, B0 20 / 20 / 32 / 26.
+- `parse_status` under row 3: N1k-s0 ok 155, no_box 42, parse_fail 2, unbalanced 1; B0 ok 196, no_box 4; B0z ok 189, no_box 11. No timeout.
+- B0 has no reasoning block, so its `</think>` columns are 0 by design; its parsable `\boxed{}` count is 196.
+- **How the row-3 numbers were computed.** `eval/score.py`'s command line needs all 200 DEV problems, and P1 covers the first 50. So an ad-hoc script (`results/raw/tools/score_p1_dev50.py`, gitignored) called `score.py`'s own `score_chunk` and `run_report` on the P1 rows, with `math-verify==0.9.0` in the prep env and the DEV gold of §3.2 step 6. No DEV score file was written. The numbers are in `results/summary/row3/k1122-row3b.dev50-accuracy.json`.
+- The setup-1 numbers are the ad-hoc ones of 2026-11-21 that deviation row 3 lists. They were not recomputed.
+
+**Not in this entry.** The L656 recompute. It follows N1k-s0's first MATH-500 version, against 144 h (deviation row 15).
+
 ## 2026-11-23 · Gate 1b: B0m scored, 47.20 against Qwen's 54.10 (a sanity note, not a trigger) (Yihan)
 
 Written at 10:43 ET (2026-11-23 15:43Z). Run by Claude Mythos 5.2 on the Mac. Only B0m was scored. B0 and B0z stay unscored until the single pass (§8); `results/scores/` holds `B0m.jsonl` and no `single_pass.json`.
