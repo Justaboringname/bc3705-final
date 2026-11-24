@@ -2,6 +2,52 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-11-24 · MATH-500 session `k1124-n1k-s0-v1`: N1k-s0 generated; the §5.8 token-id rule did not fire; L656 recompute: k stays 1, no cut (Yihan)
+
+Written at 13:40 ET (2026-11-24 18:40Z) by Claude Mythos 5.2 on the Mac, from the version's output. The session ran on Emily's Kaggle account `emilylzy`; she shared its output as the private dataset `emilylzy/bc3705-out-k1124-n1k-s0-v1` (uploaded 2026-11-24 15:34Z). This is the first student on MATH-500. Nothing was scored, and no output text was read.
+
+**Session `k1124-n1k-s0-v1`.** The kernel is `eval/kaggle/student_math500.py` (commit `db3a63c`) with `RUN = "N1k-s0"` and `VERSION = 1`, on T4 ×2.
+- **Inputs:** `bc3705-code` (the `git archive` of `b88555d`; the kernel's sha256 check of seven files passed), `bc3705-data`, and `emilylzy/bc3705-adapter-n1k-s0`. The gate record is `results/summary/logprobs/parity-n1k-s0.json` from the code input.
+- **Time:** the session record runs from 05:42:46Z to 15:19:32Z. The version's log ends 34,852 s after its start (9.68 h), so one version was enough.
+- **Steps, both exit 0:** pip (224 s) and `run_session.py run` (34,608 s).
+- **Layout:** the anchor first (§5.9), then N1k-s0 at k = 1 on all 500 problems, in shards of 10 with the deadline guard (row 8). Reference per-output times: 242.0 s for the student, 22.2 s for the anchor. No shard was held back.
+- **Engine:** `vllm==0.33.0`, two Tesla T4, fp16, `max_model_len` 12,288. The pip freeze differs from `k1123-b0`'s in one line: `anthropic` 2.13.0 here, 2.12.0 there.
+- **Quota:** the meter readings of `emilylzy` before and after are not in the output. They are still owed (`record-quota`).
+- **Records:** `results/sessions/k1124-n1k-s0-v1.json` and its pip freeze. The raw files are in `results/raw/` (`N1k-s0`, `B0-anchor-k1124-n1k-s0-v1`, two part files each), the logs in `results/raw/logs/k1124-n1k-s0-v1/` and the download in `results/raw/kaggle-kernels/k1124-n1k-s0-v1/` (all gitignored).
+
+**What was generated.** The score-free numbers that `generate.py` stores (§8). "Cap" = `finish_reason` length. Span = first part start to last part end.
+
+| Run | Rows / planned | Cap | Mean length | Median length (part 0 / part 1) | Span | Quota h per sample |
+|---|---|---|---|---|---|---|
+| `B0-anchor-k1124-n1k-s0-v1` | 100 / 100 | 1 (1.0%) | 425.2 | 297 / 256 | 1,145 s | – |
+| N1k-s0 | 500 / 500 | 62 (12.4%) | 2,074.8 | 821.5 / 714 | 33,352 s | 0.018529 |
+
+**Checks**
+- **§5.12 checklist:** items 1–6 and 8 are ok in all four generate records, and item 7 (the adapter's sha256) in both student records.
+- **Row 3:** every record has status `adopted` and `hashes_json` "matches", and all 600 rows carry the manifest's `logit_bias_sha256` (`df50cfc1…`).
+- **Rows, checked on the Mac:** each run has one row per planned (problem, sample 0) pair, every `unique_id` is a MATH-500 id, and every row has `eval_commit` `b88555d`, `prereg_commit` `2a81e0e` and this session id. All 500 student rows carry N1k-s0's adapter sha256 (`1e474dba…`). No output is empty.
+- **Deadline guard:** `stopped_by_deadline` is false in every record.
+- The download's `SHA256SUMS` names a `results.tar.gz` that is not in the dataset, so that hash could not be checked. The kernel log's hash matches.
+
+**Output (§5.8, the reading the 2026-11-20 entry left open): the token-id rule did not fire, so T4 fp16 is kept.** No output has a run of 50 or more token id 0 (`zero_run_outputs` 0, longest run 1, in both parts). The step ended with exit 0, not 3.
+
+**Output (row 6, the L656 recompute): k stays 1 and nothing is cut.**
+- c(N1k-s0 on MATH-500) = 33,352 s ÷ 3,600 ÷ 500 = **0.018529 quota h per sample**. The pilot gave 0.025172 on DEV. A student therefore costs 9.26 h at k = 1, not 12.59 h.
+- B0 and B0z keep their pilot c (0.003090 and 0.003592), as row 6 says.
+- Limit: 0.6 × 240 = 144 h (deviation row 15).
+
+| k | 8 | 4 | 2 | 1 |
+|---|---|---|---|---|
+| H(k) over B0, B0z and the ten students, quota h | 767.88 | 383.94 | 191.97 | 95.99 |
+
+- The largest k that fits is 1, and k is never raised (L656). H(1) = 95.99 h ≤ 144 h, so no §9.4 step applies.
+- Computed at 18:34Z with `k_rule.recompute_measured` (it has no command line; called from Python with the three session files). Output: `results/summary/row3/k1124-n1k-s0-v1.l656-recompute.json`.
+
+**What this allows (deviation row 15, "Order").** N1k-s0's first MATH-500 version has ended without exit code 3, and the recompute is done. From the commit that holds this entry, a student may start once every run before it in the §9.5 order has started: C1k-s0 next, then N300-s0, N100-s0, N100-s1 and E1-s0.
+- At 9.26 h plus about 0.4 h for pip and the anchor, a student fits in one version. A second version is needed only if the completeness count is below 500.
+
+**Not in this entry.** Any score. The quota readings. The §5.9 comparison of this session's anchor with `k1123-b0`'s.
+
 ## 2026-11-23 · Gate 2: N1k-s0's check passes on (a) and (b); the entry that deviation row 1 calls for (Yihan)
 
 Written at 23:40 ET (2026-11-24 04:40Z) by Claude Mythos 5.2 from the committed records, plus one ad-hoc DEV scoring on the Mac for the reported numbers. N1k-s0 was trained on 2026-11-20 (03:59–06:31Z). This entry has been owed since deviation row 1. No trained checkpoint has been generated on MATH-500 (L1020).
