@@ -2,6 +2,70 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-11-25 · MATH-500 sessions `k1124-c1k-s0-v1`, `k1125-n100-s0-v1` and `k1125-n300-s0-v1`: C1k-s0, N100-s0 and N300-s0 generated; one session's anchor differs from the earlier ones (Yihan)
+
+Written at 23:20 ET (2026-11-26 04:20Z) by Claude Mythos 5.2 on the Mac, from the versions' outputs. Emily shared each output as a private dataset under `emilylzy` (`bc3705-out-<session id>`, uploaded 2026-11-25 05:01Z, 2026-11-26 03:44Z and 2026-11-26 04:03Z). Nothing was scored, and no output text was read. No rule gives an output in this entry; it records the sessions and what is still owed.
+
+**Sessions.** Each is one version of `eval/kaggle/student_math500.py` on T4 ×2, with `VERSION = 1`. One version was enough every time.
+
+| Session | Run | Session record (UTC) | Version log ends after | pip | `run_session.py run` |
+|---|---|---|---|---|---|
+| `k1124-c1k-s0-v1` | C1k-s0 | 11-24 19:08:20 → 11-25 04:10:08 | 32,854 s (9.13 h) | 321 s, exit 0 | 32,510 s, exit 0 |
+| `k1125-n100-s0-v1` | N100-s0 | 11-25 16:48:59 → 11-26 02:57:45 | 36,850 s (10.24 h) | 289 s, exit 0 | 36,527 s, exit 0 |
+| `k1125-n300-s0-v1` | N300-s0 | 11-25 16:49:39 → 11-26 03:05:55 | 37,306 s (10.36 h) | 293 s, exit 0 | 36,978 s, exit 0 |
+
+- **Inputs:** `bc3705-code` (each kernel log says "code input matches b88555d on 7 files"), `bc3705-data`, and the run's adapter dataset under `emilylzy` (`bc3705-adapter-c1k-s0`, `-n100-s0`, `-n300-s0`). The gate record is `results/summary/logprobs/parity-n1k-s0.json` from the code input.
+- **Layout:** the anchor first (§5.9), then the student at k = 1 on all 500 problems, in shards of 10 with the deadline guard (row 8). Reference per-output times: 242.0 s for the student, 22.2 s for the anchor. No shard was held back.
+- **Engine:** `vllm==0.33.0`, two Tesla T4, fp16, `max_model_len` 12,288, driver 580.178.04. The image digest is the one `k1123-b0` and `k1124-n1k-s0-v1` ran on (`…4f327b71cacf`). The pip freeze of `k1124-c1k-s0-v1` equals `k1124-n1k-s0-v1`'s. The two 11-25 freezes equal each other and differ from it in one line: `anthropic` 2.14.0, not 2.13.0.
+- **Account:** the output does not say which account ran a session. Row 15's split gives C1k-s0 to `emilylzy`, N300-s0 to `miumiuxia` and N100-s0 to `zoe309`. The two 11-25 kernel logs carry auto-generated notebook names (`notebook8bc11cca7a`, `notebook44ef467848`), and the two versions ran at the same time. Emily to confirm.
+- **Quota:** no meter reading is in the outputs. All three are owed (`record-quota`).
+- **Records:** `results/sessions/<session id>.json` and its pip freeze, byte-identical to the files in the datasets. The raw files are in `results/raw/` (the run and `B0-anchor-<session id>`, two part files each), the logs in `results/raw/logs/<session id>/` and the downloads in `results/raw/kaggle-kernels/<session id>/` (all gitignored).
+
+**What was generated.** The score-free numbers that `generate.py` stores (§8). "Cap" = `finish_reason` length. Span = first part start to last part end.
+
+| Run | Rows / planned | Cap | Mean length | Median length (part 0 / part 1) | Span | Quota h per sample |
+|---|---|---|---|---|---|---|
+| `B0-anchor-k1124-c1k-s0-v1` | 100 / 100 | 1 (1.0%) | 425.2 | 297 / 256 | 1,163 s | – |
+| C1k-s0 | 500 / 500 | 45 (9.0%) | 1,765.1 | 831 / 700.5 | 31,244 s | 0.017358 |
+| `B0-anchor-k1125-n100-s0-v1` | 100 / 100 | 1 (1.0%) | 425.2 | 297 / 256 | 1,151 s | – |
+| N100-s0 | 500 / 500 | 66 (13.2%) | 1,932.8 | 814 / 718 | 35,297 s | 0.019609 |
+| `B0-anchor-k1125-n300-s0-v1` | 100 / 100 | 1 (1.0%) | 423.5 | 297 / 240 | 1,179 s | – |
+| N300-s0 | 500 / 500 | 73 (14.6%) | 1,987.4 | 764 / 605 | 35,705 s | 0.019836 |
+
+For comparison, N1k-s0 (2026-11-24 entry): cap 62 (12.4%), mean 2,074.8, 0.018529 quota h per sample.
+
+**Checks** (the same ones as for `k1124-n1k-s0-v1`, on all three sessions)
+- **§5.12 checklist:** items 1–6 and 8 are ok in all twelve generate records, and item 7 (the adapter's sha256) in the six student records. No checklist was skipped.
+- **Row 3:** every record has status `adopted` and `hashes_json` "matches", and all 1,800 rows carry the `logit_bias_sha256` of `manifests/think_tie.json` (`df50cfc1…`).
+- **Rows, checked on the Mac:** each run has one row per planned (problem, sample 0) pair. The student ids are the 500 ids of `B0`, and the anchor ids are the 100 of `B0-anchor-k1123-b0`. Every row has `eval_commit` `b88555d`, `prereg_commit` `2a81e0e`, its own session id, fp16 on a Tesla T4, and the §5.3 sampling values. Each student's rows carry the adapter sha256 of its run config (C1k-s0 `b642b292…`, N100-s0 `44753611…`, N300-s0 `50322ac0…`). No output is empty.
+- **Deadline guard:** `stopped_by_deadline` is false in every record, and nothing was skipped or cut.
+- **Token id 0 (§5.8):** no output has a run of 50 or more (`zero_run_outputs` 0, longest run 1, in every part). The rule itself applies to the first student only and gave its output on 2026-11-24, so `fp16_rule` is null in these records.
+- Each download's `SHA256SUMS` names a `results.tar.gz` that is not in the dataset, as before. The kernel log's hash matches in all three.
+
+**The anchors, compared by token ids only** (no text read, nothing scored). §5.9's own comparison, D(B0-session, B0-original) with its interval, is made at scoring time and is not made here.
+
+| Session | Anchor outputs with the same token ids as `B0-anchor-k1123-b0` |
+|---|---|
+| `k1124-n1k-s0-v1` | 100 of 100 |
+| `k1124-c1k-s0-v1` | 100 of 100 |
+| `k1125-n100-s0-v1` | 100 of 100 |
+| `k1125-n300-s0-v1` | **86 of 100** |
+
+- In `k1125-n300-s0-v1`, 14 anchor outputs differ: 6 of the 45 on part 0 and 8 of the 55 on part 1. Each one shares a prefix of 18 to 381 tokens with the `k1123-b0` output and then departs. The prompt hashes, the part assignment and the finish reasons are the same.
+- Nothing in the records explains it. The image digest, driver, vLLM version, pip freeze and sampling values equal those of `k1125-n100-s0-v1`, which started within a minute and whose anchor is identical.
+- No rule acts on this before scoring. §5.9 reports D on the anchor for every session, and if an interval excludes 0, every contrast with arms from different sessions is labelled "session-confounded" (§7.10). N300-s0 is the only student generated in this session.
+
+**Start order (deviation row 15, "Order").** Version start = the session record's start minus the log clock at the `run_session.py` line. The time of the Save Version click is not in the output.
+- C1k-s0: about 19:02:39Z on 2026-11-24, after the commit that holds the L656 recompute (`ca37ab3`, 18:35:58Z).
+- N100-s0: about 16:43:44Z on 2026-11-25. N300-s0: about 16:44:19Z, **35 s later**. §9.5 puts N300-s0 before N100-s0, and row 15 says a run starts only when every run before it has started.
+- Recorded as measured. Whether this needs a row in `docs/deviations.md` is for Emily and Yihan to decide.
+
+**Cost, reported only.** L656 was applied once, after N1k-s0, and is not applied again. At k = 1 the three students' generation spans are 8.68 h, 9.80 h and 9.92 h (N1k-s0: 9.26 h). With pip and the anchor, the two 11-25 versions ended 1.1–1.3 h before the deadline guard would have stopped them (about 11.5 h).
+
+**What this allows (deviation row 15).** Runs 1–4 of the §9.5 order have started and are complete. N100-s1 and then E1-s0 may start. H1k-s0, N3k-s0, N300-s1 and N100-d1 wait for the refresh, as the split says.
+
+**Not in this entry.** Any score. The quota readings of the three sessions. Which account ran each 11-25 session. The §5.9 comparison at scoring time.
+
 ## 2026-11-24 · MATH-500 session `k1124-n1k-s0-v1`: N1k-s0 generated; the §5.8 token-id rule did not fire; L656 recompute: k stays 1, no cut (Yihan)
 
 Written at 13:40 ET (2026-11-24 18:40Z) by Claude Mythos 5.2 on the Mac, from the version's output. The session ran on Emily's Kaggle account `emilylzy`; she shared its output as the private dataset `emilylzy/bc3705-out-k1124-n1k-s0-v1` (uploaded 2026-11-24 15:34Z). This is the first student on MATH-500. Nothing was scored, and no output text was read.

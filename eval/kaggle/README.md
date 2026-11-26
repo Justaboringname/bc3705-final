@@ -114,7 +114,7 @@ _Added 2026-11-23._ One kernel for every student and every account: [`student_ma
 3. Under **Add Input**, add `bc3705-code`, `bc3705-data` and the adapter dataset of `RUN`. Add no other adapter.
 4. Write down the GPU quota used so far. Click **Save Version**, choose **Save & Run All (Commit)**, then **Save**. Never run the cell interactively (§5.11).
 
-**A student usually takes one version.** N1k-s0 took 9.7 h (`k1124-n1k-s0-v1`), and a version stops at 12 h. If a run is slower, the deadline guard ends version 1 cleanly after about 11.5 h, and the completeness count at the end of the log is below 500. Only then:
+**A student usually takes one version.** The first four took 9.1 to 10.4 h (N1k-s0 9.7 h, C1k-s0 9.1 h, N100-s0 10.2 h, N300-s0 10.4 h), and a version stops at 12 h. If a run is slower, the deadline guard ends version 1 cleanly after about 11.5 h, and the completeness count at the end of the log is below 500. Only then:
 
 5. For version 2, create a **new notebook** with the same cell and `VERSION = 2`. Add the same three inputs, plus the output of the version-1 notebook (Add Input, then your notebook's output). The cell refuses to start if `VERSION` and the attached outputs disagree.
 6. The log ends with a completeness count for `RUN`. If it is below 500 of 500, repeat step 5 with `VERSION = 3` and the output of every earlier version.
