@@ -27,6 +27,7 @@ Every change after the pre-registration commit `2a81e0e` gets a row here (protoc
 >   - No student has been generated on MATH-500.
 >   - Still open: the TA question, for both extra accounts. Rows 14 and 15 take effect when it is settled. Until then rows 9–13 stand as written.
 > - **2026-11-23, recorded by Emily (written with Claude): the TA condition is dropped.** Emily and Yihan agreed not to wait for the TA and to proceed. **Rows 14 and 15 are in force from the commit that adds this line, and rows 9–13 are withdrawn by them.** The report still states that two people outside the team supplied Kaggle quota and ran sessions and did nothing else (rows 14 and 15, "Consequences"). No student has been generated on MATH-500.
+> - **Row 16 is a record proposed by Emily, written with Claude, on 2026-11-27 at 22:00 ET (2026-11-28 03:00Z).** Yihan confirms or rejects it here.
 
 The table gives each row in short form. The full text follows under "Row details", and where the two differ, the details govern. "L" numbers refer to lines of `docs/protocol-distillation.md`; the file is unchanged since `2a81e0e`.
 
@@ -47,6 +48,7 @@ The table gives each row in short form. The full text follows under "Row details
 | 13 | 2026-11-22 | §9.4 step 5 (L1041); row 6 | **E1-s0 is cut.** P4 enters Holm with p = 1 and is reported as not tested (L805). | After row 12, H(1) = 78.86 h > 72 h. After this cut H(1) = 66.27 h ≤ 72 h, so step 7 (MATH-250) is not reached. | compute (as row 9) | E1-s0; P4 | No | Yihan |
 | 14 | 2026-11-22 | §9.2 (Kaggle accounts); §5.7 budget (decisions.md 2026-11-20); rows 6, 11–13 | **Confirmed by both; in force from 2026-11-23 (TA condition dropped).** A third Kaggle account, `miumiuxia`, run by its owner, adds 30 quota h per week. The budget becomes 3 × 30 × 2 = 180 h, so H(k) ≤ 0.6 × 180 = 108 h. Reversing rows 13, 12 and 11 in that order restores E1-s0, H1k-s0 and N3k-s0 (H(1) = 104.03 h). Rows 9 and 10 stay. k stays 1. Gate 3 stays 11/29. | Quota, not time or training, is the binding limit: every trained run exists. The extra account restores the two runs added after the course feedback (changes 23 and 25) and P4 without moving any date. | compute (the c values of row 6; no MATH-500 output exists) | E1-s0, H1k-s0, N3k-s0; P4; the change-23 and change-25 statements | No | Emily, Yihan |
 | 15 | 2026-11-23 | §9.2 (Kaggle accounts); §5.7 budget; rows 6, 9, 10, 14 | **Confirmed by both; in force from 2026-11-23 (TA condition dropped).** A fourth Kaggle account, `zoe309`, run by its owner, adds 30 quota h per week. The budget becomes 4 × 30 × 2 = 240 h, so H(k) ≤ 0.6 × 240 = 144 h. Reversing rows 10 and 9 restores N300-s1 and N100-d1, so all ten trained runs are generated (H(1) = 129.20 h). k stays 1. Gate 3 stays 11/29. | As row 14: quota is the binding limit. The two restored runs are the replicates of P1 and P3, so the "single data draw" and "single seed at N300" labels are no longer needed. | compute (the c values of row 6; no student output exists) | N300-s1, N100-d1; P1's and P3's labels; σ̂²_seed | No | Emily, Yihan |
+| 16 | 2026-11-27 | row 14 "Order" (as kept by row 15) | **Record, proposed.** N300-s1 (run 9 of §9.5) started on `emilylzy` at 2026-11-28 02:58:54Z after H1k-s0 (run 7) had started on `miumiuxia` (owner's report), but before N3k-s0 (run 8) was confirmed started. | Emily chose to start it right after the quota refresh. H(1) = 95.99 h against 144 h (L656 recompute, decisions.md 2026-11-24), so no further §9.4 cut is possible and the order rule protects no cut decision. | compute | N300-s1 (order only) | No | Emily, Yihan |
 
 ## Row details
 
@@ -582,3 +584,11 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 - Not part of this row, but every student slot above waits for it: the gate-2 entry that row 1 calls for is not in decisions.md yet, and no trained checkpoint is generated on MATH-500 before gate 2 is passed (L1020).
 
 **Runs affected:** N300-s1, N100-d1; P1's and P3's labels; σ̂²_seed. **Re-run?** No.
+
+### Row 16 · N300-s1 started before N3k-s0 was confirmed started (record, proposed)
+
+**What happened.** Row 14's order rule (kept by row 15) lets a run start only when every run before it in the §9.5 order has started. N300-s1 is run 9; H1k-s0 (run 7) had started on `miumiuxia` by the owner's report, but N3k-s0 (run 8, `justaboringname`) was not confirmed started when Emily's kernel `emilylzy/bc3705-n300-s1-v1` was pushed at 2026-11-28 02:58:54Z (quota 0.00 h used of 30 after the 11/28 refresh).
+
+**Why it does not matter for any decision.** The rule exists so that a late §9.4 cut removes the last runs first. After the L656 recompute, H(1) = 95.99 h over B0, B0z and the ten students, against the 144 h limit of row 15, so no cut can be triggered; all ten students are generated whatever the start order. No MATH-500 output has been scored.
+
+**Runs affected:** N300-s1 (start order only). **Re-run?** No.
