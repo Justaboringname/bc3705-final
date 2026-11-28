@@ -1018,6 +1018,14 @@
       "finished": "2026-11-26T03:05:55Z",
       "kind": "session-end",
       "status": 0
+    },
+    {
+      "kind": "quota",
+      "note": "miumiuxia, read by its owner: 29h56m available before (the failed first attempt used ~4 min), 19h34m after; converted to used hours",
+      "quota_hours_after": 10.43,
+      "quota_hours_before": 0.07,
+      "quota_hours_used": 10.36,
+      "recorded": "2026-11-28T02:53:15Z"
     }
   ],
   "session_id": "k1125-n300-s0-v1"

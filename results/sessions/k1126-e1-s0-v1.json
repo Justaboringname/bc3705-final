@@ -1018,6 +1018,14 @@
       "finished": "2026-11-26T14:04:41Z",
       "kind": "session-end",
       "status": 0
+    },
+    {
+      "kind": "quota",
+      "note": "zoe309, read by its owner: 19h41m available before, 9h36m after; converted to used hours",
+      "quota_hours_after": 20.4,
+      "quota_hours_before": 10.32,
+      "quota_hours_used": 10.08,
+      "recorded": "2026-11-28T02:53:15Z"
     }
   ],
   "session_id": "k1126-e1-s0-v1"
