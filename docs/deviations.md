@@ -28,6 +28,7 @@ Every change after the pre-registration commit `2a81e0e` gets a row here (protoc
 >   - Still open: the TA question, for both extra accounts. Rows 14 and 15 take effect when it is settled. Until then rows 9–13 stand as written.
 > - **2026-11-23, recorded by Emily (written with Claude): the TA condition is dropped.** Emily and Yihan agreed not to wait for the TA and to proceed. **Rows 14 and 15 are in force from the commit that adds this line, and rows 9–13 are withdrawn by them.** The report still states that two people outside the team supplied Kaggle quota and ran sessions and did nothing else (rows 14 and 15, "Consequences"). No student has been generated on MATH-500.
 > - **Row 16 is a record proposed by Emily, written with Claude, on 2026-11-27 at 22:00 ET (2026-11-28 03:00Z).** Yihan confirms or rejects it here.
+> - **Row 17 is a record proposed by Emily, written with Claude, on 2026-11-29 at 12:40 ET (17:40Z).** Yihan confirms or rejects it here.
 
 The table gives each row in short form. The full text follows under "Row details", and where the two differ, the details govern. "L" numbers refer to lines of `docs/protocol-distillation.md`; the file is unchanged since `2a81e0e`.
 
@@ -49,6 +50,7 @@ The table gives each row in short form. The full text follows under "Row details
 | 14 | 2026-11-22 | §9.2 (Kaggle accounts); §5.7 budget (decisions.md 2026-11-20); rows 6, 11–13 | **Confirmed by both; in force from 2026-11-23 (TA condition dropped).** A third Kaggle account, `miumiuxia`, run by its owner, adds 30 quota h per week. The budget becomes 3 × 30 × 2 = 180 h, so H(k) ≤ 0.6 × 180 = 108 h. Reversing rows 13, 12 and 11 in that order restores E1-s0, H1k-s0 and N3k-s0 (H(1) = 104.03 h). Rows 9 and 10 stay. k stays 1. Gate 3 stays 11/29. | Quota, not time or training, is the binding limit: every trained run exists. The extra account restores the two runs added after the course feedback (changes 23 and 25) and P4 without moving any date. | compute (the c values of row 6; no MATH-500 output exists) | E1-s0, H1k-s0, N3k-s0; P4; the change-23 and change-25 statements | No | Emily, Yihan |
 | 15 | 2026-11-23 | §9.2 (Kaggle accounts); §5.7 budget; rows 6, 9, 10, 14 | **Confirmed by both; in force from 2026-11-23 (TA condition dropped).** A fourth Kaggle account, `zoe309`, run by its owner, adds 30 quota h per week. The budget becomes 4 × 30 × 2 = 240 h, so H(k) ≤ 0.6 × 240 = 144 h. Reversing rows 10 and 9 restores N300-s1 and N100-d1, so all ten trained runs are generated (H(1) = 129.20 h). k stays 1. Gate 3 stays 11/29. | As row 14: quota is the binding limit. The two restored runs are the replicates of P1 and P3, so the "single data draw" and "single seed at N300" labels are no longer needed. | compute (the c values of row 6; no student output exists) | N300-s1, N100-d1; P1's and P3's labels; σ̂²_seed | No | Emily, Yihan |
 | 16 | 2026-11-27 | row 14 "Order" (as kept by row 15) | **Record, proposed.** N300-s1 (run 9 of §9.5) started on `emilylzy` at 2026-11-28 02:58:54Z after H1k-s0 (run 7) had started on `miumiuxia` (owner's report), but before N3k-s0 (run 8) was confirmed started. | Emily chose to start it right after the quota refresh. H(1) = 95.99 h against 144 h (L656 recompute, decisions.md 2026-11-24), so no further §9.4 cut is possible and the order rule protects no cut decision. | compute | N300-s1 (order only) | No | Emily, Yihan |
+| 17 | 2026-11-29 | row 15 account split | **Record, proposed.** H1k-s0 and N100-d1 move from `miumiuxia` and `zoe309` to `emilylzy`. Both were pushed by CLI at 2026-11-29 17:37:38Z and 17:37:40Z (kernels `emilylzy/bc3705-h1k-s0-v1`, `emilylzy/bc3705-n100-d1-v1`), with the unchanged `student_math500.py` of `db3a63c` and only `RUN` set. | The owners' first versions (`miumiuxia/notebook9cc18cfaf0`, `zoe309/notebookaabcb9a737`, 2026-11-28 ~03:00Z) stopped at once with a Python syntax error from a bad paste (extra text in the cell), wrote no rows and were not re-run; on gate-3 day, running both on one account by CLI was the fastest safe option. `emilylzy` had 20.23 h left (9.77 h used by N300-s1). | compute | H1k-s0, N100-d1 (account only) | No | Emily, Yihan |
 
 ## Row details
 
@@ -592,3 +594,13 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 **Why it does not matter for any decision.** The rule exists so that a late §9.4 cut removes the last runs first. After the L656 recompute, H(1) = 95.99 h over B0, B0z and the ten students, against the 144 h limit of row 15, so no cut can be triggered; all ten students are generated whatever the start order. No MATH-500 output has been scored.
 
 **Runs affected:** N300-s1 (start order only). **Re-run?** No.
+
+### Row 17 · H1k-s0 and N100-d1 run on `emilylzy` instead of the outside accounts (record, proposed)
+
+**What happened.** Under row 15's split, H1k-s0 (`miumiuxia`) and N100-d1 (`zoe309`) were to run after the 11/28 refresh. Each owner pushed a first version at about 2026-11-28 03:00Z; both ended within minutes with a Python error raised before any code ran (`SyntaxError` at line 136 on `zoe309`, `IndentationError` at line 265 on `miumiuxia`: the cell held more than the 132-line script). No rows were written, and the versions were not re-run. On 2026-11-29 (gate 3), Emily had both runs pushed on her own account by CLI.
+
+**What is unchanged.** The kernel is `eval/kaggle/student_math500.py` at `db3a63c` with only `RUN` set, the same inputs (`bc3705-code`, `bc3705-data`, the run's adapter), T4 ×2, k = 1, shards of 10 with the deadline guard. Only the account differs, and every session record names its kernel.
+
+**Quota.** `emilylzy`: 9.77 h used of 30 before both pushes (after N300-s1). Two students at about 9.3–10.4 h each fit in the 20.23 h left, but with little margin; if the quota runs out, the unfinished run resumes with `VERSION = 2` on another account.
+
+**Runs affected:** H1k-s0, N100-d1 (account only). **Re-run?** No.
