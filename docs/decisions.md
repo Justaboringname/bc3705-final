@@ -2,6 +2,90 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-11-30 · MATH-500 sessions `k1128-n300-s1-v1`, `k1129-h1k-s0-v1`, `k1129-n100-d1-v1` and `k1130-n3k-s0-v1`: N300-s1, H1k-s0, N100-d1 and N3k-s0 generated; all ten students are complete (Yihan)
+
+Written at 16:20 ET (2026-11-30 21:20Z) by Claude Opus 5.5 on the Mac, from the versions' outputs. Emily shared each output as a private dataset under `emilylzy` (`bc3705-out-<session id>`, uploaded 2026-11-29 17:34Z, 2026-11-30 04:21Z, 03:31Z and 15:32Z). Nothing was scored, and no output text was read. No rule gives an output in this entry; it records the sessions and what is still owed.
+
+**Sessions.** Each is one version of `eval/kaggle/student_math500.py` on T4 ×2, with `VERSION = 1`. One version was enough every time.
+
+| Session | Run | Session record (UTC) | Version log ends after | pip | `run_session.py run` |
+|---|---|---|---|---|---|
+| `k1128-n300-s1-v1` | N300-s1 | 11-28 03:11:38 → 11-28 12:53:22 | 35,176 s (9.77 h) | 246 s, exit 0 | 34,906 s, exit 0 |
+| `k1129-h1k-s0-v1` | H1k-s0 | 11-29 17:45:17 → 11-30 04:18:06 | 38,428 s (10.67 h) | 434 s, exit 0 | 37,971 s, exit 0 |
+| `k1129-n100-d1-v1` | N100-d1 | 11-29 17:44:54 → 11-30 02:21:09 | 31,409 s (8.72 h) | 411 s, exit 0 | 30,977 s, exit 0 |
+| `k1130-n3k-s0-v1` | N3k-s0 | 11-30 04:58:45 → 11-30 14:46:02 | 35,551 s (9.88 h) | 285 s, exit 0 | 35,238 s, exit 0 |
+
+- **Inputs:** `bc3705-code` (each kernel log says "code input matches b88555d on 7 files"), `bc3705-data`, and the run's adapter dataset under `emilylzy` (`bc3705-adapter-n300-s1`, `-h1k-s0`, `-n100-d1`, `-n3k-s0`). The gate record is `results/summary/logprobs/parity-n1k-s0.json` from the code input (`parity_pass` true in every student record).
+- **Layout:** as in the 2026-11-25 entry: the anchor first (§5.9), then the student at k = 1 on all 500 problems, in shards of 10 with the deadline guard (row 8). Reference per-output times: 242.0 s for the student, 22.2 s for the anchor. No shard was held back.
+- **Batch only (§5.11):** every session-start record has `KAGGLE_KERNEL_RUN_TYPE` "Batch", including the `zoe309` notebook version.
+- **Engine:** `vllm==0.33.0`, two Tesla T4, fp16, `max_model_len` 12,288, driver 580.178.04, the same image digest (`…4f327b71cacf`).
+  - The pip freeze of `k1128-n300-s1-v1` (sha256 `4200e1e0…`) differs from the 11-25 and 11-26 freezes (`239ecf44…`) in one line: `fastapi-cloud-cli` 0.28.1, not 0.28.0.
+  - The three later freezes equal each other (`1c0bab00…`) and differ from `239ecf44…` in two lines: `fastapi-cloud-cli` 0.28.1 and `msgspec` 0.23.0, not 0.22.0. Every other line, vLLM and torch included, is unchanged.
+- **Account:** the output does not say which account ran a session. By deviation rows 16–18: N300-s1, H1k-s0 and N100-d1 on `emilylzy` (kernel logs `bc3705-n300-s1-v1`, `bc3705-h1k-s0-v1`, `bc3705-n100-d1-v1`), N3k-s0 on `zoe309` (kernel log `notebookaabcb9a737`).
+  - That is the notebook whose 11-28 version for N100-d1 stopped on a paste error (row 17). The kernel source of this version is not in the output. Its four generate `argv` lists equal those of the CLI session `k1128-n300-s1-v1`, part for part, except in the run id, the session id, the adapter path and the deadline epoch.
+  - As in the earlier notebook versions (`k1126-n100-s1-v1`, `k1126-e1-s0-v1`), most lines of `run_session.py`'s output appear twice in the notebook log. The session record holds one run of each step.
+- **Session id `k1130-n3k-s0-v1`:** the version pushed on `justaboringname` (`bc3705-k1130-n3k-s0-v1`) would have taken the same id. It was cancelled at 2026-11-30 04:29Z without starting (the note on rows 16–18 at the top of `docs/deviations.md`), so no rows exist under it, and every row and record with this id comes from the `zoe309` version, which started about 25 min later.
+- **Quota:** no meter reading is in the outputs, and none of the four session records has a `quota` record yet (`record-quota`). Emily plans to add the `emilylzy` ones once this entry is committed. The deviation rows already give some readings:
+  - N300-s1: 0.00 h used at its push (row 16) and 9.77 h used after it (row 17), so 9.77 h, equal to its version log end. For each of the six earlier student sessions too, the recorded hours used equal the version log end.
+  - H1k-s0 and N100-d1 ran at the same time on `emilylzy`, with 20.23 h left before both pushes (row 17). One reading after both gives only their sum (their version logs add up to 19.39 h), not one before/after pair per session as before.
+  - N3k-s0: 29h59m available on `zoe309` before (row 18); the reading after is owed.
+  - The five readings the 2026-11-26 entry listed as owed were added on 2026-11-28 (commit `60393ab`).
+- **Records:** `results/sessions/<session id>.json` and its pip freeze, byte-identical to the files in the datasets. The raw files are in `results/raw/` (the run and `B0-anchor-<session id>`, two part files each), the logs in `results/raw/logs/<session id>/` and the downloads in `results/raw/kaggle-kernels/<session id>/output/` (all gitignored). The folder `k1130-n3k-s0-v1/` also holds the files of the cancelled `justaboringname` push.
+
+**What was generated.** The score-free numbers that `generate.py` stores (§8). "Cap" = `finish_reason` length. Span = first part start to last part end.
+
+| Run | Rows / planned | Cap | Mean length | Median length (part 0 / part 1) | Span | Quota h per sample |
+|---|---|---|---|---|---|---|
+| `B0-anchor-k1128-n300-s1-v1` | 100 / 100 | 1 (1.0%) | 425.2 | 297 / 256 | 1,150 s | – |
+| N300-s1 | 500 / 500 | 62 (12.4%) | 1,893.8 | 771 / 615.5 | 33,672 s | 0.018707 |
+| `B0-anchor-k1129-h1k-s0-v1` | 100 / 100 | 1 (1.0%) | 425.2 | 297 / 256 | 1,163 s | – |
+| H1k-s0 | 500 / 500 | 71 (14.2%) | 2,105.3 | 788.5 / 700.5 | 36,682 s | 0.020379 |
+| `B0-anchor-k1129-n100-d1-v1` | 100 / 100 | 1 (1.0%) | 425.2 | 297 / 256 | 1,206 s | – |
+| N100-d1 | 500 / 500 | 40 (8.0%) | 1,710.6 | 886.5 / 816.5 | 29,685 s | 0.016492 |
+| `B0-anchor-k1130-n3k-s0-v1` | 100 / 100 | 1 (1.0%) | 425.2 | 297 / 256 | 1,126 s | – |
+| N3k-s0 | 500 / 500 | 52 (10.4%) | 2,085.9 | 805 / 706.5 | 34,041 s | 0.018912 |
+
+For comparison (earlier entries): N1k-s0 cap 62 (12.4%), mean 2,074.8, 0.018529 quota h per sample; N300-s0 73 (14.6%), 1,987.4; N100-s0 66 (13.2%), 1,932.8.
+
+**Checks** (the same ones as in the 2026-11-25 and 2026-11-26 entries, on all four sessions)
+- **§5.12 checklist:** items 1–6 and 8 are ok in all sixteen generate records, and item 7 (the adapter's sha256) in the eight student records. No checklist was skipped.
+- **Row 3:** every record has status `adopted` and `hashes_json` "matches", and all 2,400 rows carry the `logit_bias_sha256` of `manifests/think_tie.json` (`df50cfc1…`).
+- **Rows, checked on the Mac:** each run has one row per planned (problem, sample 0) pair. The student ids are the 500 ids of `B0`, and the anchor ids are the 100 of `B0-anchor-k1123-b0`. Every row has `eval_commit` `b88555d`, `prereg_commit` `2a81e0e`, its own session id, fp16 on a Tesla T4, and the §5.3 sampling values. Each student's rows carry the adapter sha256 of its run config (N300-s1 `9ea1c4f0…`, H1k-s0 `64f86dba…`, N100-d1 `54136363…`, N3k-s0 `856e9be7…`). No output is empty.
+- **Deadline guard:** `stopped_by_deadline` is false in every record, and nothing was skipped or cut.
+- **Token id 0 (§5.8):** no output has a run of 50 or more (`zero_run_outputs` 0, longest run at most 1, in every part). `fp16_rule` is null, as for every student after the first.
+- Each download's `SHA256SUMS` names a `results.tar.gz` that is not in the dataset, as before. The kernel log's hash matches in all four.
+
+**The anchors, compared by token ids only** (no text read, nothing scored). §5.9's own comparison is made at scoring time and is not made here.
+
+| Session | Zone in the session record | Anchor outputs with the same token ids as `B0-anchor-k1123-b0` |
+|---|---|---|
+| `k1128-n300-s1-v1` | us-east4-a | 100 of 100 |
+| `k1129-h1k-s0-v1` | us-central1-c | 100 of 100 |
+| `k1129-n100-d1-v1` | us-central1-c | 100 of 100 |
+| `k1130-n3k-s0-v1` | europe-west4-a | 100 of 100 |
+
+- `k1125-n300-s0-v1` (86 of 100, 2026-11-25 entry) stays the only session whose anchor differs, and us-east1-c stays unique to it.
+- `k1130-n3k-s0-v1` is the first session with a recorded zone outside the US, and its anchor is identical.
+- The anchors of the earlier sessions are in the 2026-11-26 table.
+
+**Start order (deviation row 15, "Order"; rows 16–18).** Version start = the session record's start minus the log clock at the `run_session.py` line, as before. §9.5 orders the four H1k-s0 (run 7), N3k-s0 (run 8), N300-s1 (run 9), N100-d1 (run 10).
+- N300-s1: about 03:07:12Z on 2026-11-28, 8 min 18 s after its push at 02:58:54Z (row 16's details).
+- H1k-s0: about 17:37:45Z on 2026-11-29. N100-d1: about 17:37:47Z, 2 s later (pushed 17:37:38Z and 17:37:40Z, row 17). The session-start records, written after pip, have them the other way round (17:45:17Z and 17:44:54Z).
+- N3k-s0: about 04:53:40Z on 2026-11-30. (`deadline_epoch` − 11.5 h gives 04:53:52Z, 12 s later; the earlier notebook versions show offsets of 9–15 s, the CLI ones under 1 s.)
+- So in the §9.5 order, both later runs started before two earlier ones:
+  - N300-s1 (run 9) started about 38.5 h before the H1k-s0 version that produced rows (run 7), and about 2 days before N3k-s0 (run 8). Row 16 records it as starting before N3k-s0 was confirmed started, and counts H1k-s0 as started on `miumiuxia`; row 17 then records that the `miumiuxia` version stopped before any code ran.
+  - N100-d1 (run 10) started about 11 h before N3k-s0 (run 8). Rows 17 and 18 give the times, but no row treats this as a departure from the order rule.
+- Recorded as measured. As row 16 says, H(1) = 95.99 h ≤ 144 h, so the order rule protects no cut decision. Whether these need a row in `docs/deviations.md` is for Emily and Yihan to decide.
+
+**Cost, reported only.** At k = 1 the four students' generation spans are 9.35 h (N300-s1), 10.19 h (H1k-s0), 8.25 h (N100-d1) and 9.46 h (N3k-s0). With pip and the anchor, the versions ended 1.7, 0.8, 2.8 and 1.6 h before the deadline guard would have stopped them (about 11.5 h). H1k-s0 came closest of any student so far.
+
+**What this allows (§8; deviation row 18).**
+- All ten students are generated, each in one version, with no shard held back. With B0, B0z and B0m (`k1123-b0`), every core and control run is generated; none is cut (rows 9–13 were reversed by rows 14 and 15). The single pass covers B0, B0z and the ten students (`SINGLE_PASS_RUNS` in `eval/common.py`).
+- Row 18 held the single scoring pass until N3k-s0 was generated. That condition is now met, so under §8 the single pass may run.
+- Ref is not generated. Ref may be scored apart from the single pass (§8, L929–930; row 7), so Ref does not hold it.
+
+**Not in this entry.** Any score. The quota readings of the four sessions. The §5.9 comparison at scoring time. Whether and when Ref is generated.
+
 ## 2026-11-30 · §4.5 consequence: NF4 vs 16-bit target-token loss of N1k-s0 on 20 DEV examples (Emily)
 
 Written at 11:45 ET (16:45Z), on the lab RTX 3060 (WSL2), after every student had been generated and before any student was scored. DEV only; MATH-500 was not touched.
