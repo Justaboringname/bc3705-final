@@ -1,0 +1,31 @@
+{
+  "kind": "nf4_vs_16bit_loss",
+  "protocol": "\u00a74.5 'If QLoRA is chosen'",
+  "run": "N1k-s0",
+  "adapter_sha256": "1e474dbac175b45ca8615d4918c1e8ac3d2d90c1ed2f51ea4abb1e2c45ae2995",
+  "n_examples": 20,
+  "n_tokens": 48665,
+  "nonfinite": 0,
+  "train_stack": {
+    "base": "NF4 (bitsandbytes, double quant), bf16 compute, Unsloth loader of \u00a74.2",
+    "engine": "unsloth-nf4+transformers==5.17.0+peft==0.21.3",
+    "device": "NVIDIA GeForce RTX 3060",
+    "mean_nll": 0.6857623857626376,
+    "loaded_commit_hash": "906bfd4b4dc7f14ee4320094d8b41684abff8539"
+  },
+  "eval_stack_fp16": {
+    "source": "results/summary/logprobs/parity-n1k-s0.json a",
+    "engine": "vllm==0.33.0",
+    "device": "Tesla T4",
+    "mean_nll": 0.6874142514266464
+  },
+  "eval_stack_fp32": {
+    "source": "results/summary/logprobs/parity-n1k-s0.json b",
+    "engine": "transformers==5.23.0+peft==0.21.3",
+    "device": "mps",
+    "mean_nll": 0.6874250604724986
+  },
+  "gap_nf4_minus_fp16": -0.001651865664008767,
+  "gap_nf4_minus_fp32": -0.001662674709861034,
+  "relative_gap_vs_fp32": -0.0024186995870040025
+}

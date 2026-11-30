@@ -2,6 +2,25 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-11-30 · §4.5 consequence: NF4 vs 16-bit target-token loss of N1k-s0 on 20 DEV examples (Emily)
+
+Written at 11:45 ET (16:45Z), on the lab RTX 3060 (WSL2), after every student had been generated and before any student was scored. DEV only; MATH-500 was not touched.
+
+- **What.** §4.5 ("If QLoRA is chosen") asks for the mean target-token loss on 20 DEV examples under the training stack (NF4 base) and under the eval stack (16-bit base), with the gap listed as a limitation.
+- **Run and targets.** N1k-s0's final adapter (`checkpoints/N1k-s0/epoch-3`, sha256 `1e474dba…`, as in its config) on the first 20 DEV examples, prompt + target as in `eval/logprob_ref.py` (`dev_rows`, `encode_rows`, `target_logprobs_torch`): 48,665 target tokens, the same set as the §5.3 parity record (checked by count). 0 non-finite values.
+- **Training stack.** `training/nf4_loss_check.py`: the exact §4.2 loader of `train_lora.load_base` with `load_in_4bit=True` (NF4, double quant, bf16 compute, lm_head not quantized; loaded commit `906bfd4b…`), the adapter applied with `peft.PeftModel.from_pretrained`, fp32 log-softmax. Unsloth 2026.11.2, transformers 5.17.0, peft 0.21.3.
+- **Eval stack.** Taken from `results/summary/logprobs/parity-n1k-s0.json`: vLLM 0.33.0 fp16 on a T4 (a) and transformers 5.23.0 + peft fp32 on the Mac (b).
+
+| Stack | Base | Mean target-token NLL |
+|---|---|---|
+| Training | NF4, bf16 compute (3060) | 0.68576 |
+| Eval, served | 16-bit, fp16 (T4, vLLM) | 0.68741 |
+| Eval, reference | 16-bit, fp32 (Mac) | 0.68743 |
+
+- **Gap.** NF4 − fp32 = −0.00166 nats per token (−0.24%); NF4 − fp16 = −0.00165. The adapter fits slightly better on the base it was trained on, and the 16-bit eval stack gives a 0.24% higher loss.
+- **For the report (limitation).** The adapters were trained on an NF4-quantized base and are evaluated on the 16-bit base; on N1k-s0 and 20 DEV targets the mean target-token loss differs by 0.0017 nats (0.24%). One run and 20 examples only; the other nine adapters were not measured.
+- **Records.** `results/summary/logprobs/nf4-vs-16bit-n1k-s0.json`; per-token rows in `results/raw/logprobs/train-N1k-s0-nf4.jsonl` (gitignored).
+
 ## 2026-11-26 · MATH-500 sessions `k1126-n100-s1-v1` and `k1126-e1-s0-v1`: N100-s1 and E1-s0 generated; the six students planned before the refresh are complete (Yihan)
 
 Written at 18:30 ET (2026-11-26 23:30Z) by Claude Mythos 5.2 on the Mac, from the versions' outputs. Emily shared each output as a private dataset under `emilylzy` (`bc3705-out-<session id>`, uploaded 2026-11-26 16:13Z and 16:17Z). Nothing was scored, and no output text was read. No rule gives an output in this entry; it records the sessions and what is still owed.
@@ -592,7 +611,7 @@ Run by Claude Opus 5.5 on Yihan's Kaggle account.
 
 **Consequences (§4.5, "If QLoRA is chosen").**
 - [ ] Evaluate the adapters on the pinned 16-bit base (§5).
-- [ ] On 20 DEV examples, report the mean target-token loss under the training stack (NF4 base) and under the eval stack (16-bit base). List the gap as a limitation.
+- [x] On 20 DEV examples, report the mean target-token loss under the training stack (NF4 base) and under the eval stack (16-bit base). List the gap as a limitation. Done 2026-11-30 (entry of that date).
 
 Records: `results/week1/memory-{bf16_adamw,bf16_adamw8bit,qlora_adamw}-2026-11-17.json`.
 
