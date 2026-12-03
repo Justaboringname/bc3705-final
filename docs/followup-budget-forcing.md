@@ -108,7 +108,7 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
 
 **Measured on the DEV pilot (2026-12-03).** The session took 2.51 quota hours for 81 forced outputs: 128.9 GPU-seconds per forced output. At that rate the 1,525 forced outputs of the 16 runs need about 27 quota hours of generation on two evenly loaded T4s, about 34 with the 0.7 h per session before the continuations. The estimate above is too low. B = 4,096 alone (751 forced outputs) comes to about 20. Details: decisions.md, 2026-12-03.
 
-**Measured on MATH-500 (2026-12-03, session `k1203-bf-n100-s1-v1`).** A forced output took 257 s, twice the DEV time: 49 of the 75 continuations ran to the 8,192-token cap. At that rate the 16 runs need at least 68 quota hours, not 34, and N1k-s0's three budgets do not fit in one 12 h session. This is more than the cut runs' 49 h. Details: decisions.md, 2026-12-03 (the MATH-500 entry).
+**Measured on MATH-500 (2026-12-03, session `k1203-bf-n100-s1-v1`).** A forced output took 257 s, twice the DEV time: 49 of the 75 continuations ran to the 8,192-token cap. At that rate the 16 runs need at least 68 quota hours, not 34, and N1k-s0's three budgets do not fit in one 12 h session. This is more than the cut runs' 49 h. **Corrected the same day:** that estimate was too high. N1k-s0 finished its three budgets in one version (`k1203-bf-n1k-s0-v1`, 8.98 h, about 160 s per forced output). With both measured rates the follow-up comes to about 45 to 62 quota hours, about what the cut runs needed or more. Details: decisions.md, 2026-12-03 (the MATH-500 entry).
 
 ## 7. What exists now (2026-12-03)
 
@@ -117,16 +117,16 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
 - The predictions file is `predictions/2026-12-03-budget-forcing.md` (Yihan's prediction only). With it and the pilot's records, `generate` accepts MATH-500.
 - The cascade is computed: `results/summary/budget_forcing.md`. With B0 as the fallback, the cascade of N300-s0 scores 79.2 and that of N1k-s0 75.2, against B0's 70.0.
 - Forced outputs exist on DEV only (the pilot: 19 / 25 / 37 at B = 4,096 / 2,048 / 1,024). MATH-500 generation starts after this commit, on the account `justaboringname`.
-- MATH-500 state on 2026-12-03 at 19:06Z: N100-s1@bf4096 is generated and passes `check`. N1k-s0 (three budgets) is running and N100-d1 is queued, both on `justaboringname`.
+- MATH-500 state on 2026-12-03 at 19:10Z: N100-s1@bf4096 and N1k-s0 at its three budgets are generated and pass `check` (4 of the 16 runs). N100-d1 and C1k-s0 are queued on `justaboringname`.
 - Who runs what (decided by Yihan on 2026-12-03; row 20, "cost and accounts"):
 
-  | Account | Source students | Estimated quota (257 s per forced output on the busier GPU, plus 0.45 h per session) |
+  | Account | Source students | Estimated quota (160 to 257 s per forced output on the busier GPU, plus 0.45 h per session) |
   |---|---|---|
-  | `justaboringname` | N1k-s0 (two versions), N100-s1 (done), N100-d1, C1k-s0, E1-s0 | 3.5 (done) + at least 14.5 + 2.2 + 2.9 + 3.5 |
-  | Emily's side (`emilylzy`, `miumiuxia`, `zoe309`) | N300-s0 (two versions), N100-s0 (two versions), N300-s1, N3k-s0, H1k-s0 | at least 15.3 + at least 14.3 + 4.0 + 4.2 + 4.3 |
+  | `justaboringname` | N1k-s0 (done), N100-s1 (done), N100-d1, C1k-s0, E1-s0 | 9.0 and 3.5 (done); 1.6–2.2, 2.0–2.9, 2.4–3.5 |
+  | Emily's side (`emilylzy`, `miumiuxia`, `zoe309`) | N300-s0, N100-s0, N300-s1, N3k-s0, H1k-s0 | 9.5–14.8, 8.9–13.8, 2.7–4.0, 2.8–4.2, 2.9–4.3 |
 
   - Every session uses the cell `eval/kaggle/bf_math500.py` from `main` with only `SOURCE` changed, and these inputs: `bc3705-code` (its newest version, commit `dca6d22`), `bc3705-data`, the adapter of `SOURCE`, and `justaboringname/bc3705-out-students` as the one input with the source rows.
-  - A student with three budgets does not fit in one session. Its `VERSION = 1` stops at the 11.5 h deadline guard, and `VERSION = 2` with the first version's output attached finishes it (`eval/kaggle/README.md` §7, "Resume").
+  - A student with three budgets may not fit in one session (N1k-s0 did, in 8.98 h). If its `VERSION = 1` stops at the 11.5 h deadline guard, a part's log says so, and `VERSION = 2` with the first version's output attached finishes it (`eval/kaggle/README.md` §7, "Resume").
   - One source student runs on one account only, so that no session id is used twice.
 
 ## 8. Open points for Emily and Yihan

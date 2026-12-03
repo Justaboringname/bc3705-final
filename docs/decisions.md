@@ -2,11 +2,39 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-03 · Thinking-budget follow-up on MATH-500: session `k1203-bf-n1k-s0-v1` (N1k-s0 at B = 4,096 / 2,048 / 1,024) generated in one version; M1–M5 pass; the cost estimate of 68 h was too high (Yihan)
+
+Written at 14:10 ET (2026-12-03 19:10Z) by Claude Mythos 5.2 on the Mac. Row 20 is still a proposal: Emily has not confirmed it. Nothing was scored, and no output text was read.
+
+- **Session:** Kaggle account `justaboringname`, batch, T4 x2, kernel `bc3705-k1203-bf-n1k-s0-v1`. Pushed 2026-12-03 10:08:47Z, RUNNING by 10:09:26Z, COMPLETE by 19:07:49Z (status polls every 3 minutes).
+  - The cell is `eval/kaggle/bf_math500.py` at `2053c12`, unchanged (`SOURCE = "N1k-s0"`).
+  - Code input: `bc3705-code` at `dca6d22` (log: "code input matches dca6d22 on 9 files"). Adapter: `emilylzy/bc3705-adapter-n1k-s0`. Source rows: `justaboringname/bc3705-out-students`.
+  - Exit codes: pip 0, anchor 0, budget_force-0 0, budget_force-1 0. No part stopped at the deadline.
+- **Anchor** `B0-anchor-k1203-bf-n1k-s0-v1`: 100 rows (45 + 55), 10:13:51Z to 10:33:05Z (648.5 s and 1,154.5 s per part).
+- **Continuations:** 365 forced outputs, as the plan table says: 84 / 115 / 166 at B = 4,096 / 2,048 / 1,024 (GPU 0: 43 / 59 / 87; GPU 1: 41 / 56 / 79). Started 10:33:21Z; GPU 1 finished 18:06:15Z (27,173.6 s) and GPU 0 19:07:22Z (30,841.1 s).
+- **Compose and check** on the Mac at 19:08Z (`budget_force.py compose`, then `check`, `--source N1k-s0 --dataset math500`, one budget at a time): all mechanics tests pass for the three runs.
+
+  | Run | M1 prefix mismatches | M2 kept rows differing | M3 finish reasons | M4 largest output, over cap | M5 text equals decoded ids |
+  |---|---|---|---|---|---|
+  | N1k-s0@bf4096 | 0 of 84 | 0 | `stop` 57, `length` 27 | 8,192; 0 | 84 of 84 |
+  | N1k-s0@bf2048 | 0 of 115 | 0 | `stop` 77, `length` 38 | 8,192; 0 | 115 of 115 |
+  | N1k-s0@bf1024 | 0 of 166 | 0 | `stop` 138, `length` 28 | 8,192; 0 | 166 of 166 |
+
+- **Quota:** 15.12 h used at 19:08:01Z, against 2.63 h before the pushes. The difference (12.49 h) is this session (8.98 h; the kernel log ends 32,325 s after its start) plus `k1203-bf-n100-s1-v1` (about 3.5 h). `k1203-bf-n100-d1-v1` was QUEUED the whole time.
+- **Measured time:** 163.2 s (GPU 0) and 154.4 s (GPU 1) per forced output over the three budgets, against 257 s for N100-s1 at B = 4,096. Fewer of N1k-s0's continuations ran to the cap (27 of 84 at B = 4,096, against 49 of 75 for N100-s1).
+- **Correction of the two entries below (Claude's estimates, written at 17:08Z and 19:06Z).**
+  - "N1k-s0 needs at least 13.5 h and a `VERSION = 2`" was wrong. It took 8.98 h in one version.
+  - "All 16 runs come to at least 68 quota hours" was too high. It applied N100-s1's 257 s to every run and called the result a lower bound. With the two measured rates (about 160 s and 257 s per forced output), the 13 runs still to generate (eight sessions, 644 forced outputs on the busier GPUs) need about 33 to 50 quota hours. With the 12.5 h already spent, the follow-up comes to about 45 to 62 quota hours. That is about what the cut runs needed (49 h) or more, not "more" for certain.
+  - N300-s0 (201 forced outputs on its busier GPU) and N100-s0 (187) come to about 9.5 to 14.8 h and 8.9 to 13.8 h. Each may or may not fit in one version.
+  - Yihan decided to keep all 16 runs when he had the number 68. The corrected number is lower, so the decision is not reopened here.
+- **Next session:** `k1203-bf-c1k-s0-v1` (C1k-s0), pushed 19:08:56Z with 15.12 h of quota used. `k1203-bf-n100-d1-v1` is still QUEUED (pushed 17:07:21Z).
+- **Not in this entry:** no score, no accuracy, no bonus pass.
+
 ## 2026-12-03 · Thinking-budget follow-up: all 16 runs stay; five source students go to Emily's accounts (Yihan)
 
 Written at 14:06 ET (2026-12-03 19:06Z) by Claude Mythos 5.2 on the Mac. Row 20 is still a proposal: Emily has not confirmed it in `docs/deviations.md`.
 
-- **Trigger:** the measured cost of at least 68 quota hours (entry below), against 14.90 h left on `justaboringname` until 2026-12-05 00:00Z and 30 h in the week after.
+- **Trigger:** the measured cost of at least 68 quota hours (entry below; too high, corrected to 45–62 in the entry above), against 14.90 h left on `justaboringname` until 2026-12-05 00:00Z and 30 h in the week after.
 - **Decision (Yihan, in chat):** "没关系，她那边额度够的，她说可以跑". No run is dropped. Claude had proposed dropping B = 2,048 and B = 1,024 for N300-s0 and N100-s0.
 - **Split:** `justaboringname` keeps N1k-s0, N100-d1, C1k-s0 and E1-s0 (N100-s1 is done). Emily's side runs N300-s0, N100-s0, N300-s1, N3k-s0 and H1k-s0. The table is in `docs/followup-budget-forcing.md` §7.
 - **Sharing:** `justaboringname/bc3705-out-students` (private) is shared as Viewer with `emilylzy`, `miumiuxia` and `zoe309` since 19:06Z, read back with `kaggle datasets metadata` (still private). `bc3705-code` and `bc3705-data` were shared with them before.
@@ -34,8 +62,8 @@ Written at 12:08 ET (2026-12-03 17:08Z) by Claude Mythos 5.2 on the Mac. This be
 - **Measured time on MATH-500:** 256.5 s (GPU 0) and 258.8 s (GPU 1) per forced output, against 128.9 s on the DEV pilot. The likely reason is in M3: 49 of 75 continuations ran to the 8,192-token cap (on DEV at this budget, 4 of 19), so most of them generate the full 4,093 tokens.
 - **Consequence for cost (an estimate, not a measurement).** A session costs about 0.45 h before the continuations, plus 257 s per forced output on its busier GPU.
   - The six remaining students with B = 4,096 only come to about 21 quota hours (N100-d1 2.2, C1k-s0 2.9, E1-s0 3.5, N300-s1 4.0, N3k-s0 4.2, H1k-s0 4.3).
-  - N1k-s0 with its three budgets has 189 forced outputs on GPU 0: at least 13.5 h, more than the 11.5 h deadline guard. Its first version will stop at the deadline, and a `VERSION = 2` is needed.
-  - All 16 runs come to at least 68 quota hours (876 forced outputs on the busier GPUs), and more if the smaller budgets' longer continuations (up to 6,141 and 7,165 tokens) also run to the cap. The DEV-based estimate was 34.
+  - N1k-s0 with its three budgets has 189 forced outputs on GPU 0: at least 13.5 h, more than the 11.5 h deadline guard. Its first version will stop at the deadline, and a `VERSION = 2` is needed. [Wrong: it finished in one version, 8.98 h. See the N1k-s0 entry above.]
+  - All 16 runs come to at least 68 quota hours (876 forced outputs on the busier GPUs), and more if the smaller budgets' longer continuations (up to 6,141 and 7,165 tokens) also run to the cap. The DEV-based estimate was 34. [Too high: 45–62. See the N1k-s0 entry above.]
   - Row 20's sentence that the follow-up costs "about two thirds" of the cut runs' 49 h no longer holds: it costs more than the cut runs. Row 20 is not changed by this entry.
 - **Next session:** `k1203-bf-n100-d1-v1` (N100-d1), pushed 17:07:21Z with 13.11 h of quota used.
 - **Not in this entry:** no score, no accuracy, no bonus pass. The other 15 derived runs are not generated yet.
