@@ -2,6 +2,29 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-03 · DEV mechanics pilot of the thinking-budget follow-up: session `k1203-bfdev-n1k-s0-v1`; M1–M5 pass at B = 4,096 / 2,048 / 1,024 (Yihan)
+
+Written at 04:58 ET (2026-12-03 09:58Z) by Claude Mythos 5.2 on the Mac. This belongs to the exploratory follow-up of deviation row 20, which is a proposal: Emily has not confirmed it. It is step 3 of `docs/followup-budget-forcing.md` §6, run before her confirmation as row 20's "Changed" paragraph says (`0edab38`). Nothing ran on MATH-500, nothing was scored, and no output text was read.
+
+- **Session:** Kaggle account `justaboringname`, batch, T4 x2, kernel `bc3705-k1203-bfdev-n1k-s0-v1`. Pushed 2026-12-03 07:24:46Z; generation started 07:29:50Z; GPU 1 finished 08:29:31Z and GPU 0 09:55:16Z.
+  - The cell is `eval/kaggle/bf_math500.py` at `903eed9` with one line changed (`DATASET = "dev"`).
+  - Code input: `bc3705-code` at `0edab38` (log: "code input matches 0edab38 on 9 files").
+  - Source rows: N1k-s0 on the 50 DEV problems, session `k1122-row3`. Adapter: `emilylzy/bc3705-adapter-n1k-s0`.
+- **Exit codes:** pip 0, predownload 0, `budget_force` 0 on both GPUs. All nine checklist entries are ok on both GPUs, and none was skipped. DEV has no session anchor.
+- **Forced outputs:** 19 / 25 / 37 at B = 4,096 / 2,048 / 1,024. These are the counts taken from the source token ids before the session. The continuations end with `finish_reason` stop 15 / 21 / 31 and length 4 / 4 / 6.
+- **Compose and check** (Mac, prep env, at `903eed9`): `python eval/budget_force.py compose --source N1k-s0 --budget B --dataset dev --limit 50 --source-root results/raw/row3`, then `check` with the same arguments, for the three budgets. All exit 0. The three records `results/summary/bf/dev/N1k-s0@bf{4096,2048,1024}.check.json` have `all_pass` true:
+  - M1: 0 prefix mismatches in 19 / 25 / 37 forced rows;
+  - M2 (ran): 0 kept rows differ from the source, 0 are missing, and no kept output has a forced row;
+  - M3: every problem the rule forces has a forced row; 0 bad finish reasons; no stop string inside a prefix;
+  - M4: 0 outputs over the cap (largest: 8,192 tokens); every forced row's text contains `</think>`;
+  - M5: the continuation text equals the decoded continuation ids in 19 / 25 / 37 of 19 / 25 / 37 rows.
+- **Quota:** 0.12 h used before the push, 2.63 h after the session: 2.51 quota hours (`record-quota`, in the session record).
+- **Time (measured).** GPU 0 had 47 of the 81 forced outputs and generated for 7,798 s; GPU 1 had 34 and generated for 2,644 s. That is 128.9 GPU-seconds per forced output (127.7 / 118.3 / 136.7 at B = 4,096 / 2,048 / 1,024). The session lasts as long as its slower GPU. vLLM reports a KV cache of 25,840 tokens on a T4 here, about 2.1 sequences of 12,288 tokens.
+- **What this means for the cost estimate of plan §6 (an estimate, not a decision).** At the DEV rate, the 1,525 forced outputs of the 16 derived runs take about 54 GPU-hours: about 27 quota hours of generation if both T4s carry the same load, and about 34 with the 0.7 h that each of the ten sessions spends before its continuations. The plan said 19–22. B = 4,096 alone (751 forced outputs) comes to about 20. One account has 30 quota hours a week. DEV problems are from the training distribution, so the rate on MATH-500 may differ.
+- **Gate state.** The three check records are committed with this entry, so the pilot gate of `generate` is met (`check_dev_pilot` accepts them). MATH-500 generation stays closed: Emily has not confirmed row 20, and there is no predictions file. Before MATH-500, `EVAL_COMMIT` in `bf_math500.py` is set to a commit that holds these records and `bc3705-code` is uploaded again.
+
+**Not in this entry.** Any score. Any reading of output text. Any change to the rule or the budgets.
+
 ## 2026-12-02 · The single scoring pass (§8): B0, B0z and the ten students scored; statistics; the grader-audit sheet drawn (Yihan)
 
 Written at 22:14 ET (2026-12-03 03:14Z) by Claude Mythos 5.2 on the Mac. This is the one blind MATH-500 pass of §8. It ran once, and `results/scores/single_pass.json` now exists, so `score.py` refuses a second one.

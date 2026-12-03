@@ -1,0 +1,57 @@
+{
+  "budget": 2048,
+  "compose_commit": "903eed9dfa124f5802d7fb01da82bbda400b2c2b",
+  "dataset": "dev",
+  "files": {
+    "raw/dev/N1k-s0@bf2048.part-0.jsonl": "85ede772c17d73903b9ee4c6744e2aabefb31026f9d7b937a3ec80397265933e",
+    "raw/dev/N1k-s0@bf2048.part-1.jsonl": "22e51e002693d556a185f7f5a4c490c7b3b351de253a27c3a7ebe971a95dc321"
+  },
+  "forced_classes": {
+    "forced_late_close": 13,
+    "forced_no_close": 12
+  },
+  "forced_finish_reason": {
+    "length": 4,
+    "stop": 21
+  },
+  "forced_n_gen_tokens_max": 8192,
+  "forced_sessions": [
+    "k1203-bfdev-n1k-s0-v1"
+  ],
+  "forced_stop_reason_kind": {
+    "NoneType": 25
+  },
+  "inputs": {
+    "raw/dev/bf/N1k-s0@bf2048.forced.part-0.jsonl": "1591a67718d3c368aac872bcfd0df068a2404a6fbdfde0620a9d166cd5d8d86c",
+    "raw/dev/bf/N1k-s0@bf2048.forced.part-1.jsonl": "5a620eb7e467d0e885f4f97fada2c80eae0bfcef40b4e911ea6707ba66346efa",
+    "raw/dev/bf/N1k-s0@bf2048.side.part-0.jsonl": "773da75a9f6bafce8f5e49eb51b3a264b1bf11a18441092de7912fe99ae08a16",
+    "raw/dev/bf/N1k-s0@bf2048.side.part-1.jsonl": "6b1b53431c2098a7fc65917e02a2b84bb7698322922d94c88e1994d8ce1815e1",
+    "results/raw/row3/raw/dev/N1k-s0.part-0.jsonl": "f1e24e7d9fb25504e5b4cf850ab6d9117d7765babb84b54956f0c3dc43976f14",
+    "results/raw/row3/raw/dev/N1k-s0.part-1.jsonl": "a7c8a588743a2b1e3c6a3f9b66ecee2e0abc465a19a095696598ffed809ffd96"
+  },
+  "limit": 50,
+  "n_forced": 25,
+  "n_kept": 25,
+  "n_rows": 50,
+  "parts": {
+    "0": {
+      "forced": 15,
+      "rows": 25
+    },
+    "1": {
+      "forced": 10,
+      "rows": 25
+    }
+  },
+  "run_id": "N1k-s0@bf2048",
+  "source": "N1k-s0",
+  "source_sessions": [
+    "k1122-row3"
+  ],
+  "timestamp": "2026-12-03T09:56:30Z",
+  "unchanged": [],
+  "written": [
+    "N1k-s0@bf2048.part-0.jsonl",
+    "N1k-s0@bf2048.part-1.jsonl"
+  ]
+}

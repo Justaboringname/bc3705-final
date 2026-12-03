@@ -1,0 +1,51 @@
+{
+  "all_pass": true,
+  "budget": 1024,
+  "check_commit": "903eed9dfa124f5802d7fb01da82bbda400b2c2b",
+  "dataset": "dev",
+  "limit": 50,
+  "n_keys": 50,
+  "run_id": "N1k-s0@bf1024",
+  "source": "N1k-s0",
+  "tests": {
+    "M1": {
+      "n_forced_rows": 37,
+      "pass": true,
+      "prefix_mismatch": 0
+    },
+    "M2": {
+      "composed_rows_checked": true,
+      "forced_rows_of_kept_outputs": 0,
+      "kept_rows_differing": 0,
+      "kept_rows_missing_from_composed": 0,
+      "pass": true,
+      "ran": true
+    },
+    "M3": {
+      "bad_finish_reason": 0,
+      "continuation_starts_with_problem": 0,
+      "empty_continuation_stopped_by_string": 0,
+      "finish_reason": {
+        "length": 6,
+        "stop": 31
+      },
+      "forced_by_rule": 37,
+      "missing_forced_rows": 0,
+      "pass": true,
+      "prefix_holds_stop_string": 0
+    },
+    "M4": {
+      "forced_without_close_text": 0,
+      "max_n_gen_tokens": 8192,
+      "outputs_over_cap": 0,
+      "pass": true
+    },
+    "M5": {
+      "continuation_text_equals_decoded_ids": 37,
+      "of": 37,
+      "pass": true,
+      "text_not_prefix_plus_continuation": 0
+    }
+  },
+  "timestamp": "2026-12-03T09:56:38Z"
+}

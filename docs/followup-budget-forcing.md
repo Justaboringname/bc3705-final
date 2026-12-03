@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-03_
 
-> **Status: DRAFT. Proposed by Yihan on 2026-12-02, drafted with Claude (CLAUDE.md rule 11); deviation row 20 proposes it (2026-12-03). Emily has not agreed. On 2026-12-03 Yihan decided to run the DEV mechanics pilot of §6 before her confirmation (row 20, "Changed"). Nothing on MATH-500 has run.**
+> **Status: DRAFT. Proposed by Yihan on 2026-12-02, drafted with Claude (CLAUDE.md rule 11); deviation row 20 proposes it (2026-12-03). Emily has not agreed. On 2026-12-03 Yihan decided to run the DEV mechanics pilot of §6 before her confirmation (row 20, "Changed"). The pilot ran on 2026-12-03 and passed (decisions.md, 2026-12-03). Nothing on MATH-500 has run.**
 > No MATH-500 generation under this plan may start before (1) Emily agrees, (2) a deviation row for it is in force, (3) a dated predictions file for it is committed (`predictions/<date>-budget-forcing.md`), and (4) the DEV mechanics pilot of §6 has passed.
 
 This plan was written **after** the single scoring pass (decisions.md, 2026-12-02). It cannot change any verdict of P1–P5. Everything it produces is exploratory and is reported next to the pre-registered results, never in their place.
@@ -103,12 +103,15 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
 
 **Cost estimate (not a measurement).** About 1.3 quota hours per student at B = 4,096 (pip, anchor, engine start and the §5.12 cap check are about 0.7 h of that), and about 2 h more for each grid student's two smaller budgets: roughly 19–22 quota hours in all. It is paid from the reserve, after Ref if quota is short.
 
+**Measured on the DEV pilot (2026-12-03).** The session took 2.51 quota hours for 81 forced outputs: 128.9 GPU-seconds per forced output. At that rate the 1,525 forced outputs of the 16 runs need about 27 quota hours of generation on two evenly loaded T4s, about 34 with the 0.7 h per session before the continuations. The estimate above is too low. B = 4,096 alone (751 forced outputs) comes to about 20. Details: decisions.md, 2026-12-03.
+
 ## 7. What exists now (2026-12-03)
 
 - The code of steps 1 and 5 with its tests (fake engine only): `eval/budget_force.py` (`plan`, `generate`, `compose`, `check`), the bf helpers in `eval/common.py`, the Kaggle file `eval/kaggle/bf_math500.py` (its commit and file hashes were filled in on 2026-12-03 for the DEV pilot: code commit `0edab38`), and `analysis/budget_forcing.py`. The choices the code makes where this plan is silent are readings 62–76 of `eval/INTERFACES.md` §17. The full test suite gives 734 passed, 8 skipped. `score.py`, `stats.py` and `generate.py` are unchanged, and `results/summary/stats.json` is reproduced byte for byte apart from its commit field.
-- `generate` refuses MATH-500 today: there is no predictions file and no passed DEV pilot.
+- The DEV pilot passed on 2026-12-03 (session `k1203-bfdev-n1k-s0-v1`); its three check records are in `results/summary/bf/dev/`.
+- `generate` refuses MATH-500 today: there is no predictions file.
 - The cascade is computed: `results/summary/budget_forcing.md`. With B0 as the fallback, the cascade of N300-s0 scores 79.2 and that of N1k-s0 75.2, against B0's 70.0.
-- No forced output exists, on DEV or on MATH-500.
+- Forced outputs exist on DEV only (the pilot: 19 / 25 / 37 at B = 4,096 / 2,048 / 1,024). None exists on MATH-500.
 
 ## 8. Open points for Emily and Yihan
 
