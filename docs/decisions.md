@@ -2,6 +2,76 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-02 · The single scoring pass (§8): B0, B0z and the ten students scored; statistics; the grader-audit sheet drawn (Yihan)
+
+Written at 22:14 ET (2026-12-03 03:14Z) by Claude Mythos 5.2 on the Mac. This is the one blind MATH-500 pass of §8. It ran once, and `results/scores/single_pass.json` now exists, so `score.py` refuses a second one.
+
+- **Command:** `python eval/score.py --dataset math500 --single-pass --k 1 --runs B0 B0z N100-s0 N100-s1 N100-d1 N300-s0 N300-s1 N1k-s0 E1-s0 C1k-s0 N3k-s0 H1k-s0 --workers 6 --local-files-only`, in the prep env (`math-verify==0.9.0`), with a clean tree at `f1fd066` (the `score_commit`). Started 2026-12-03 03:13:02Z, done 03:13:15Z.
+- **Allowed by:** §8. Every core and control run is generated and none is cut (2026-11-30 entry). Row 18's hold ended when N3k-s0 was generated. Deviation row 19 (the §9.4 step-1 cut) was committed at 03:12:21Z and pushed at 03:12:22Z (`cc7f713`), before the pass (L1030).
+- **Declaration** (`single_pass.json`): the 12 runs above, `cut` [], k 1, subset all, the 11 session anchors (found automatically), `rerun` [], `dropped_anchors` [], `h_rule` H1k-s0, pre-registration commit `2a81e0e` (git: checked), eval commit `b88555d`, 11 sessions.
+- **Checked before the pass** (read-only, by four Claude Opus subagents and on the Mac; no output text was read and nothing was scored):
+  - 7,100 raw rows = 12 × 500 + 11 × 100, each run complete, no duplicate, one pre-registration commit and one eval commit on every row;
+  - `eval/score.py`, `eval/common.py`, `eval/extract.py`, `eval/markers.py`, `analysis/stats.py`, `prep/common.py` and the manifests have no diff since `a3f213e`, where B0m was scored;
+  - the unit tests give 613 passed, 8 skipped;
+  - the 48 raw part files have the same sha256 before and after the pass.
+- **Grading environment:** `timeout` 0 in every run and anchor, no worker was killed, and `gold_parse_failures` is [] in all 23 reports. The Mac was idle (load about 1).
+
+**Accuracy** (k = 1, 500 problems; `parse_status` is ok / no_box / unbalanced / parse_fail / timeout).
+
+| Run | Accuracy | Strict | Correct of 500 | parse_status | Fallback-only correct | Hit the cap |
+|---|---|---|---|---|---|---|
+| B0 | 70.00 | 70.00 | 350 | 489 / 11 / 0 / 0 / 0 | 0 | 10 |
+| B0z | 62.20 | 0.00 | 311 | 473 / 26 / 0 / 1 / 0 | 311 | 15 |
+| N100-s0 | 73.00 | 71.40 | 365 | 427 / 72 / 0 / 1 / 0 | 8 | 66 |
+| N100-s1 | 73.60 | 73.00 | 368 | 424 / 75 / 0 / 1 / 0 | 3 | 67 |
+| N100-d1 | 73.20 | 73.00 | 366 | 438 / 62 / 0 / 0 / 0 | 1 | 40 |
+| N300-s0 | 75.40 | 75.40 | 377 | 427 / 73 / 0 / 0 / 0 | 0 | 73 |
+| N300-s1 | 75.20 | 75.20 | 376 | 437 / 61 / 0 / 2 / 0 | 0 | 62 |
+| N1k-s0 | 72.80 | 72.80 | 364 | 434 / 65 / 1 / 0 / 0 | 0 | 62 |
+| E1-s0 | 74.40 | 74.40 | 372 | 438 / 62 / 0 / 0 / 0 | 0 | 63 |
+| C1k-s0 | 46.60 | 46.60 | 233 | 439 / 60 / 0 / 1 / 0 | 0 | 45 |
+| N3k-s0 | 66.40 | 66.40 | 332 | 400 / 98 / 0 / 2 / 0 | 0 | 52 |
+| H1k-s0 | 70.80 | 70.80 | 354 | 416 / 83 / 0 / 1 / 0 | 0 | 71 |
+
+- B0z's strict accuracy is 0.00: only 1 of its 500 outputs contains `</think>`, and that one is wrong (deviation row 3 said its strict accuracy stays degenerate).
+- B0m, scored at gate 1b, is 47.20.
+- **Anchors (§5.9):** all 11 session anchors score 79.00 (79 of 100, strict 79.00), so D against B0's own outputs on the 100 anchor problems ("B0-original", §5.9) is 0.0 for every session, and `stats.py` reports "drift detected: False". This includes `k1125-n300-s0-v1`, whose anchor differs from the others in the token ids of 14 outputs (2026-11-25 entry). No contrast gets the "session-confounded" label.
+
+**Statistics.** `python analysis/stats.py` at `f1fd066`, numpy 2.4.6, right after the pass. Output: `results/summary/stats.json` and `stats.md`. The verdicts are rule outputs of §7.8.
+
+| Prediction | Verdict | D (points) | 95% interval | Sign-flip p | Holm p̃ | Labels |
+|---|---|---|---|---|---|---|
+| P2: D(N1k-s0, B0) > 0 | inconclusive | +2.8 | [−1.2, 6.8] | 0.2015 | 0.6895 | prompt-relative wording, single exemplar set |
+| P1: D(N100-s0, B0) < 0 | inconclusive | +3.0 | [−1.0, 7.0] | 0.1724 | 0.6895 | prompt-relative wording, single exemplar set |
+| P4: D(N1k-s0, E1-s0) > 0 | inconclusive | −1.6 | [−5.2, 2.0] | 0.4299 | 0.8597 | – |
+| P5: N1k ≈ C1k | not read (P2 not supported: "no gain to split") | D(N1k-s0, C1k-s0) = +26.2 | [21.6, 31.0] | p_TOST 1.0000 | 1.0000 | single exemplar set |
+| P3: style first | not read (P2 not supported) | – | – | – | – | single exemplar set |
+
+- Wording (§7.8): P2 "not detected; detectable difference ≈ 5.7 points at n = 500", P1 ≈ 5.8 points, P4 ≈ 5.1 points.
+- P1's replicates have the same sign as s0: D(N100-s1, B0) = +3.6 [−0.2, 7.4] and D(N100-d1, B0) = +3.2 [−0.8, 7.2]. All three are positive, the opposite of the predicted dip, and none is significant.
+- P5 is not read. Its numbers are still in `stats.md`: ū = 25.3 [20.9, 29.7], l̄ = 27.1 [21.8, 32.6]. C1k-s0 scores 46.60, below B0.
+- P3 is not read. `stats.md` also prints "accuracy saturates at the first grid point" (a′(100) = 1.07 with B0 as the anchor, 1.02 with B0z) and, per anchor, "inconclusive (tie on the grid)".
+- Strict extraction: no verdict changes (P1, P2 and P4 inconclusive; P5 and P3 not read). Strict Holm p̃: P1 1.0000, P2 0.8059, P4 1.0000.
+- Seed-inflated check (§7.6): σ̂²_seed = 0 from two pairs, no verdict changes. D(N100-s1, N100-s0) = +0.6 [−3.0, 4.4]; D(N300-s1, N300-s0) = −0.2 [−3.4, 2.8].
+- B0z as the anchor: D(N100-s0, B0z) = +10.8 [6.6, 15.0] and D(N1k-s0, B0z) = +10.6 [6.2, 14.8], both with sign-flip p = 1.0e-04. They differ in significance from the B0 contrasts, which is why P1 and P2 carry "prompt-relative wording" (§7.10).
+- Exploratory, no support for any prediction (§7.9):
+  - D(N300-s0, B0) = +5.4 [1.4, 9.4], unadjusted p 0.0100;
+  - D(N3k-s0, N1k-s0) = −6.4 [−10.6, −2.2], p 0.0044; D(N3k-s0, B0) = −3.6 [−8.2, 1.0];
+  - D(H1k-s0, N1k-s0) = −2.0 [−6.0, 2.0]; D(H1k-s0, B0) = +0.8 [−3.4, 4.8];
+  - D(E1-s0, N300-s0) = −1.0 [−4.4, 2.4];
+  - B0 70.0 and B0m 47.2 next to the Qwen report's 54.1 (not directly comparable, §7.9).
+- Capped outputs are almost never correct: in every run the accuracy of outputs with `finish_reason` length is 0.0, except N100-s0 at 1.5 (`stats.md`, "Accuracy against output length").
+
+**Grader audit (§5.6 step 6).** `python eval/grader_audit.py draw` ran after the pass: 100 outputs, 50 scored correct and 50 scored wrong, from the 12 runs, seed `3705:grader-audit`. The blind sheet is `results/raw/audit/grader_audit_sheet.md` and the key `results/raw/grader_audit_key.json` (both gitignored). The key has not been opened. The draw is seeded (Python 3.11.15 here): the same command on the same raw and score files picks the same items in the same order. The sheet's header holds local paths, so the file is not byte-identical on another machine.
+
+**Still owed.**
+- The audit itself: Emily and Yihan each check all 100 by hand into `results/audit/verdicts_{emily,yihan}.jsonl`, settle disagreements, then `grader_audit.py report`.
+- Emily's confirmation of deviation row 19.
+- Ref and Ref@8k (row 7), and the §5.9 byte-identity re-run. `stats.py` is run again once their score files exist.
+- The quota records of the four sessions of 11/28–11/30 (2026-11-30 entry), and the open question of rows for the start-order observations.
+
+Records: `results/scores/<run>.jsonl` for the 12 runs and 11 anchors, `results/scores/single_pass.json` (sha256 `c2d77ba4…`), `results/summary/scoring/math500/*.json`, `results/summary/stats.json` (sha256 `6786ac5f…`) and `stats.md`. The pass log is `results/raw/tools/preflight-2026-12-02/single-pass.log` (gitignored), next to the audit records.
+
 ## 2026-12-02 · §6.3 teacher reference values (Yihan)
 
 Written at 22:12 ET (2026-12-03 03:12Z) by Claude Mythos 5.2 on the Mac, before the single scoring pass. It uses training and DEV targets only; no MATH-500 output was read and nothing was scored.

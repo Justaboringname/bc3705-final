@@ -36,6 +36,8 @@ Every change after the pre-registration commit `2a81e0e` gets a row here (protoc
 >   - An interactive GPU session of the k1128 notebook was opened on 2026-11-29 only to test whether the account could get a GPU at all. It started at about 23:53Z and was stopped at 00:01Z without running any cell (§5.11). It used 0.12 h of quota.
 >   - If N3k-s0 is queued on more than one account, only the first version to start runs, and the others are cancelled. Two versions started on the same UTC day would both take the session id `k1130-n3k-s0-v1`.
 > - **Row 19 is logged by Yihan, written with Claude, on 2026-12-02 at 22:12 ET (2026-12-03 03:12Z)**, in commit `cc7f713`, before the single scoring pass (§8). At this commit `results/scores/` holds `B0m.jsonl` only and no `single_pass.json`: no output of a trained checkpoint has been scored. The row is Yihan's decision and stands from this commit. Emily confirms or rejects it here. The scoring pass is not held for her answer, so it will come when scores are already known; the row's details say so.
+>   - Commit `f1fd066` (03:12:56Z, also before the pass) corrected this banner's time and the quota-read time (03:06Z), which `cc7f713` had written as 22:25 ET and 03:08Z.
+>   - The single scoring pass ran at 2026-12-03 03:13:02Z (decisions.md, 2026-12-02). After it, one sentence of the row's details was reworded (the S1k training time: §9.1's own guess is 4–7 h; 2.4 h is the recompute). Nothing else in the row changed.
 
 The table gives each row in short form. The full text follows under "Row details", and where the two differ, the details govern. "L" numbers refer to lines of `docs/protocol-distillation.md`; the file is unchanged since `2a81e0e`.
 
@@ -640,7 +642,7 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 **What they would cost.**
 - Measured rates. On MATH-500 at k = 1 a student costs 0.018529 quota h per sample, so 9.26 h per run (N1k-s0, decisions.md 2026-11-24); the last four student versions took 8.72–10.67 h each (decisions.md 2026-11-30). On DEV under row 3 a student costs 0.025172 quota h per sample and B0 0.003090 (row 6).
 - N1k-ep1 and N1k-ep2: 2 × 9.26 h ≈ 18.5 h, one version each.
-- S1k-s0: training first (§9.1: ≈ 6.5M tokens, about 2.4 h at the measured 762 tokens/s), then ≈ 9.3 h of generation.
+- S1k-s0: training first on the lab 3060, which uses no Kaggle quota (§9.1 gives ≈ 6.5M tokens and guesses 4–7 h; at the measured 762 tokens/s it is about 2.4 h), then ≈ 9.3 h of generation.
 - DEV sensitivity runs: 200 × 0.025172 ≈ 5.0 h for each trained core checkpoint (N100-s0, N300-s0, N1k-s0, C1k-s0), plus B0 again under the bias (row 3; ≈ 0.6 h): ≈ 20.8 h.
 - Together about 49 quota h, in eight or more further versions of up to 12 h. This leaves out Q17 and GSM8K, which would first need a pin, two training runs and eval code.
 - Owed first from the same reserve, and not in the cut order: Ref (≈ 33 quota h, row 7) and the §5.9 re-run (≈ 1.9 h and its anchor).

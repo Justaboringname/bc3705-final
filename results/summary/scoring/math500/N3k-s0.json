@@ -1,0 +1,27 @@
+{
+  "accuracy": 66.4,
+  "accuracy_strict": 66.4,
+  "box_fallback": 0,
+  "boxed": 402,
+  "dataset": "math500",
+  "fallback_only_correct": 0,
+  "gold_parse_failures": [],
+  "k": 1,
+  "n_problems": 500,
+  "n_required_problems": 500,
+  "n_rows": 500,
+  "parse_status": {
+    "no_box": 98,
+    "ok": 400,
+    "parse_fail": 2,
+    "timeout": 0,
+    "unbalanced": 0
+  },
+  "run_id": "N3k-s0",
+  "score_commit": "f1fd066f6831ead45dd178c46fcd99b5b5d70860",
+  "score_file": "scores/N3k-s0.jsonl",
+  "score_sha256": "91c0148c1c3daef997cd9a8c5c7ad31f0c3bc29bd0ad3084c5b321b2d97f22bf",
+  "subset": "all",
+  "timestamp": "2026-12-03T03:13:13Z",
+  "worker_kills_this_invocation": {}
+}

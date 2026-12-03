@@ -1,6 +1,6 @@
 # CLAUDE.md — bc3705-final
 
-_Last updated: 2026-11-18_
+_Last updated: 2026-12-02_
 
 Project rules for anyone working in this repo with Claude Code. Read [README.md](README.md) first. Then read [docs/proposal-distillation.md](docs/proposal-distillation.md) (what and why) and [docs/protocol-distillation.md](docs/protocol-distillation.md) (exactly how). If the proposal and the protocol differ, the protocol wins.
 
@@ -11,6 +11,8 @@ Project rules for anyone working in this repo with Claude Code. Read [README.md]
 **2026-11-18 (later):** protocol change 25 adds H1k, a control run on the N3k problems that the base model fails twice. The rule is in protocol §3.2 step 15 and the code is `eval/select_hard.py`. The selection pass has not run. Emily proposed the run; the written rule still needs her agreement.
 
 **2026-11-18:** the evaluation line ([eval/](eval/README.md), `analysis/stats.py`) is on `main`, tested with a fake engine only; nothing has run on Kaggle or on MATH-500 yet. Where the protocol leaves a choice open, the reading the code takes is listed in [eval/INTERFACES.md](eval/INTERFACES.md) §13–15; both of us should read that list before the pre-registration commit.
+
+**2026-12-02:** the status paragraphs above are history. All ten trained runs, B0, B0z and B0m are generated on MATH-500, and the single blind scoring pass (protocol §8) ran on 2026-12-02: scores are in `results/scores/`, the statistics in `results/summary/stats.md`, and the record in [docs/decisions.md](docs/decisions.md) (newest first). `score.py` refuses a second pass. Changes after the pre-registration are rows 1–19 of [docs/deviations.md](docs/deviations.md); row 19 cuts the bonus runs and still needs Emily's confirmation. Still owed: the blinded grader audit (both of us, by hand; do not open `results/raw/grader_audit_key.json`), Ref, the §5.9 re-run, and the report.
 
 ## What the project is
 
