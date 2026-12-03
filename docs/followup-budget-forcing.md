@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-02_
 
-> **Status: DRAFT. Proposed by Yihan on 2026-12-02, drafted with Claude (CLAUDE.md rule 11). Emily has not agreed. Nothing described here has run.**
+> **Status: DRAFT. Proposed by Yihan on 2026-12-02, drafted with Claude (CLAUDE.md rule 11); deviation row 20 proposes it (2026-12-03). Emily has not agreed. Nothing described here has run.**
 > No MATH-500 generation under this plan may start before (1) Emily agrees, (2) a deviation row for it is in force, (3) a dated predictions file for it is committed (`predictions/<date>-budget-forcing.md`), and (4) the DEV mechanics pilot of §6 has passed.
 
 This plan was written **after** the single scoring pass (decisions.md, 2026-12-02). It cannot change any verdict of P1–P5. Everything it produces is exploratory and is reported next to the pre-registered results, never in their place.
@@ -10,7 +10,7 @@ This plan was written **after** the single scoring pass (decisions.md, 2026-12-0
 ## 1. Why
 
 Seen after the pass, on the score rows only:
-- 38–71 of each student's 500 MATH-500 outputs run to the 8,192-token cap without closing the thinking block (no `</think>`). Their accuracy is 0, except one output of N100-s0.
+- 40–73 of each student's 500 MATH-500 outputs run to the 8,192-token cap; 38–71 of them never close the thinking block (no `</think>`). The capped outputs' accuracy is 0, except one output of N100-s0.
 - On the same problems B0 scores 8–19 correct per student.
 - On the problems where a student's output stops by itself, the clean students are ahead of B0 by a net 4.0–9.2 points of 500 (N3k-s0: −0.8; the corrupted C1k-s0: −21.6). This comparison conditions on the student's own behaviour, so it favours the student. It is a lead, not a result.
 
