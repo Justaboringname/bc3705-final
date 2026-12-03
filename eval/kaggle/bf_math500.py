@@ -27,8 +27,9 @@ DATASET = "math500"     # <- "dev" runs the plan's §6 DEV mechanics pilot inste
 
 SOURCES = ("N100-s0", "N100-s1", "N100-d1", "N300-s0", "N300-s1", "N1k-s0", "E1-s0", "C1k-s0", "N3k-s0", "H1k-s0")
 DEV_LIMIT = 50                                               # plan §6: the 50 DEV problems of the row-4 pilot
-# Placeholders: the main session fills EVAL_COMMIT and EXPECT after the code is frozen. Until then the cell refuses.
-EVAL_COMMIT = "<EVAL_COMMIT: 40-hex commit of the frozen bc3705-code upload>"
+# Filled in on 2026-12-03 for the DEV pilot: the git archive of this commit is the bc3705-code upload. For MATH-500,
+# EVAL_COMMIT becomes the later commit that holds the pilot's three passed check records.
+EVAL_COMMIT = "0edab389ead90eec59ebffb76a2f0f424e2bd78e"
 PREREG_COMMIT = "2a81e0e0e9992118a2907569b3cbb4d3c2be5885"   # §8; every MATH-500 row carries it (score.py's bonus pass)
 SHARD = 10                                                   # deviation 8: shards of 10
 DEADLINE_HOURS = 11.5                                        # deviation 8: no shard projected past 11.5 h
@@ -41,15 +42,15 @@ GATE_RECORD = "results/summary/logprobs/parity-n1k-s0.json"  # §5.3 parity summ
 DEV_PILOT_CHECKS = [f"results/summary/bf/dev/N1k-s0@bf{b}.check.json" for b in (4096, 2048, 1024)]
 # The code input must be the git archive of EVAL_COMMIT: these files decide what is generated.
 EXPECT = {
-    "eval/budget_force.py": "<sha256>",
-    "eval/generate.py": "<sha256>",
-    "eval/common.py": "<sha256>",
-    "eval/engines.py": "<sha256>",
-    "eval/prompts.py": "<sha256>",
-    "eval/kaggle/run_session.py": "<sha256>",
-    "training/train_common.py": "<sha256>",
-    "manifests/hashes.json": "<sha256>",
-    "manifests/think_tie.json": "<sha256>",
+    "eval/budget_force.py": "403c23bac9fb5d5e7545b307c10ab35cd558e7cba05cef86e5c3e366fb59fa61",
+    "eval/generate.py": "dd93dd45addfb72cee1d1f7ba5e87800d113751f13692b4ddfec6f028235743f",
+    "eval/common.py": "f754c73ccf8369e4b9b63b53bf77920110a0e503b0a409573cc623c0ea8929e0",
+    "eval/engines.py": "2c6debb6d48c1ae37d8c82ccf5c5701a1c4d03597a78266e082f6266b08a42e6",
+    "eval/prompts.py": "370cbbf4a81df3e0db8120efb4cab546f1b8ae297ddc9972993fb9c7ad422d01",
+    "eval/kaggle/run_session.py": "e5e0a3594d994e90b7afd692927f28d753c3d2772444bccf97684146506dbdd5",
+    "training/train_common.py": "05afe6a66c107cebb6e53504f30bd12d75f7307ae89cc43ae25f4215fe2c92c9",
+    "manifests/hashes.json": "2edef69cbff4f899f7619d4391120348cc459966ccbd055868964b8b4ae16d3f",
+    "manifests/think_tie.json": "7827d36404d63afc3d035e5ab8609276399c1125171dc707762f8cf4cc6a90a1",
 }
 INPUT = os.environ.get("BC3705_INPUT", "/kaggle/input")      # the two overrides and PLAN_ONLY are for the check
 WORK = os.environ.get("BC3705_WORK", "/kaggle/working")      # on the Mac only; Kaggle never sets them

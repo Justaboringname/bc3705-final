@@ -105,7 +105,7 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
 
 ## 7. What exists now (2026-12-03)
 
-- The code of steps 1 and 5 with its tests (fake engine only): `eval/budget_force.py` (`plan`, `generate`, `compose`, `check`), the bf helpers in `eval/common.py`, the Kaggle file `eval/kaggle/bf_math500.py` (its commit and file hashes are placeholders, so it refuses to run), and `analysis/budget_forcing.py`. The choices the code makes where this plan is silent are readings 62–76 of `eval/INTERFACES.md` §17. The full test suite gives 734 passed, 8 skipped. `score.py`, `stats.py` and `generate.py` are unchanged, and `results/summary/stats.json` is reproduced byte for byte apart from its commit field.
+- The code of steps 1 and 5 with its tests (fake engine only): `eval/budget_force.py` (`plan`, `generate`, `compose`, `check`), the bf helpers in `eval/common.py`, the Kaggle file `eval/kaggle/bf_math500.py` (its commit and file hashes were filled in on 2026-12-03 for the DEV pilot: code commit `0edab38`), and `analysis/budget_forcing.py`. The choices the code makes where this plan is silent are readings 62–76 of `eval/INTERFACES.md` §17. The full test suite gives 734 passed, 8 skipped. `score.py`, `stats.py` and `generate.py` are unchanged, and `results/summary/stats.json` is reproduced byte for byte apart from its commit field.
 - `generate` refuses MATH-500 today: there is no predictions file and no passed DEV pilot.
 - The cascade is computed: `results/summary/budget_forcing.md`. With B0 as the fallback, the cascade of N300-s0 scores 79.2 and that of N1k-s0 75.2, against B0's 70.0.
 - No forced output exists, on DEV or on MATH-500.
