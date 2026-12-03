@@ -1,8 +1,8 @@
 # Follow-up: a thinking budget for the students (exploratory)
 
-_Last updated: 2026-12-02_
+_Last updated: 2026-12-03_
 
-> **Status: DRAFT. Proposed by Yihan on 2026-12-02, drafted with Claude (CLAUDE.md rule 11); deviation row 20 proposes it (2026-12-03). Emily has not agreed. Nothing described here has run.**
+> **Status: DRAFT. Proposed by Yihan on 2026-12-02, drafted with Claude (CLAUDE.md rule 11); deviation row 20 proposes it (2026-12-03). Emily has not agreed. On 2026-12-03 Yihan decided to run the DEV mechanics pilot of §6 before her confirmation (row 20, "Changed"). Nothing on MATH-500 has run.**
 > No MATH-500 generation under this plan may start before (1) Emily agrees, (2) a deviation row for it is in force, (3) a dated predictions file for it is committed (`predictions/<date>-budget-forcing.md`), and (4) the DEV mechanics pilot of §6 has passed.
 
 This plan was written **after** the single scoring pass (decisions.md, 2026-12-02). It cannot change any verdict of P1–P5. Everything it produces is exploratory and is reported next to the pre-registered results, never in their place.
@@ -99,6 +99,8 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
 4. **MATH-500 generation** of the 16 derived runs, one student per Kaggle version (all its budgets in one engine load).
 5. **Compose, bonus-pass scoring, statistics**, and a decisions entry.
 
+**Order changed on 2026-12-03 (row 20, "Changed").** Step 3 runs before step 2 is complete: Yihan starts the DEV pilot before Emily's confirmation. Steps 4 and 5 still wait for all of step 2.
+
 **Cost estimate (not a measurement).** About 1.3 quota hours per student at B = 4,096 (pip, anchor, engine start and the §5.12 cap check are about 0.7 h of that), and about 2 h more for each grid student's two smaller budgets: roughly 19–22 quota hours in all. It is paid from the reserve, after Ref if quota is short.
 
 ## 7. What exists now (2026-12-03)
@@ -112,4 +114,4 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
 
 - Whether Ref (≈ 33 quota h, row 7) still runs before this, after it, or is dropped by a deviation row.
 - The hypotheses and expected signs for the predictions file (suggested: D(N1k-s0@bf4096, N1k-s0) > 0 and D(N1k-s0@bf4096, B0) > 0, with the three grid students as replicates).
-- Which Kaggle account runs it (`justaboringname` has 29.88 h until 2026-12-05 00:00Z; its batch GPU sessions failed to start on 11/28–11/30 and have not been retested).
+- Which Kaggle account runs it (`justaboringname` has 29.88 h until 2026-12-05 00:00Z; its batch GPU sessions failed to start on 11/28–11/30, and a GPU probe on 2026-12-03 at 07:18Z started within seconds).

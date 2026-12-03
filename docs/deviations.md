@@ -38,7 +38,8 @@ Every change after the pre-registration commit `2a81e0e` gets a row here (protoc
 > - **Row 19 is logged by Yihan, written with Claude, on 2026-12-02 at 22:12 ET (2026-12-03 03:12Z)**, in commit `cc7f713`, before the single scoring pass (§8). At this commit `results/scores/` holds `B0m.jsonl` only and no `single_pass.json`: no output of a trained checkpoint has been scored. The row is Yihan's decision and stands from this commit. Emily confirms or rejects it here. The scoring pass is not held for her answer, so it will come when scores are already known; the row's details say so.
 >   - Commit `f1fd066` (03:12:56Z, also before the pass) corrected this banner's time and the quota-read time (03:06Z), which `cc7f713` had written as 22:25 ET and 03:08Z.
 >   - The single scoring pass ran at 2026-12-03 03:13:02Z (decisions.md, 2026-12-02). After it, one sentence of the row's details was reworded (the S1k training time: §9.1's own guess is 4–7 h; 2.4 h is the recompute). Nothing else in the row changed.
-> - **Row 20 is a proposal by Yihan, written with Claude, on 2026-12-03 at 00:28 ET (2026-12-03 05:28Z).** It is not in force. It takes effect only when Emily confirms it here, and only if that happens before any forced output is generated, on DEV or on MATH-500. At this commit no forced output exists. The plan is `docs/followup-budget-forcing.md` (a draft, commit `1e03d0e`).
+> - **Row 20 is a proposal by Yihan, written with Claude, on 2026-12-03 at 00:28 ET (2026-12-03 05:28Z).** It is not in force. It takes effect only when Emily confirms it here, and only if that happens before any forced output is generated on MATH-500. The plan is `docs/followup-budget-forcing.md` (a draft, commit `1e03d0e`).
+>   - **Changed by Yihan on 2026-12-03 at 02:23 ET (2026-12-03 07:23Z), before any forced output existed.** As first written (commit `104a486`), the condition was "before any forced output is generated, on DEV or on MATH-500". It now covers MATH-500 only: Yihan runs the DEV mechanics pilot (plan §6, step 3) before Emily's confirmation. The reason and the limits are in the row's details. Emily has not agreed to this change either.
 
 The table gives each row in short form. The full text follows under "Row details", and where the two differ, the details govern. "L" numbers refer to lines of `docs/protocol-distillation.md`; the file is unchanged since `2a81e0e`.
 
@@ -693,7 +694,13 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 3. The DEV mechanics pilot of the plan's §6 passed: N1k-s0 on the 50 DEV problems of session `k1122-row3`, three budgets, tests M1–M5, the three check records committed. The pilot scores nothing and tunes nothing.
 4. The existing guards: real engine only, the pre-registration commit `2a81e0e` on every row, the adopted deviation-3 manifest, the adapter's sha256, the §5.3 parity record, and each session's anchor first (§5.9).
 
-**State at this commit.** The code and its tests are on `main` (`1e03d0e`; 734 passed, 8 skipped; `score.py`, `stats.py` and `generate.py` unchanged). No forced output exists on DEV or on MATH-500. There is no follow-up predictions file. The Kaggle file `eval/kaggle/bf_math500.py` still holds placeholders and refuses to run.
+**Changed by Yihan on 2026-12-03 at 02:23 ET (2026-12-03 07:23Z), before any forced output existed: the DEV pilot runs before Emily's confirmation.**
+- As proposed (commit `104a486`), this row could take effect only if Emily confirmed it before any forced output was generated, on DEV or on MATH-500. The condition now covers MATH-500 only.
+- Why: to learn early whether the mechanics work and whether the account `justaboringname` can run the sessions. Its batch GPU sessions did not start on 11/28–11/30 (row 18). A GPU probe on it started within seconds on 2026-12-03 at 07:18Z.
+- What does not change: the rule and the budgets are those of commit `104a486`. The pilot scores nothing and tunes nothing (gate 3). Gates 1, 2 and 4 still close MATH-500, in the code as well.
+- Emily has not agreed to this change either. If she does not confirm the row, the pilot's outputs are used for nothing.
+
+**State at the proposing commit (`104a486`).** The code and its tests are on `main` (`1e03d0e`; 734 passed, 8 skipped; `score.py`, `stats.py` and `generate.py` unchanged). No forced output exists on DEV or on MATH-500. There is no follow-up predictions file. The Kaggle file `eval/kaggle/bf_math500.py` still holds placeholders and refuses to run.
 
 **Still to decide (the plan's §8).** Whether Ref (row 7, about 33 quota h) runs before this, after it, or is dropped by its own row; the hypotheses of the predictions file; which account runs the sessions.
 
