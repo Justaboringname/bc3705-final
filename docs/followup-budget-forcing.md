@@ -117,9 +117,20 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
 - The predictions file is `predictions/2026-12-03-budget-forcing.md` (Yihan's prediction only). With it and the pilot's records, `generate` accepts MATH-500.
 - The cascade is computed: `results/summary/budget_forcing.md`. With B0 as the fallback, the cascade of N300-s0 scores 79.2 and that of N1k-s0 75.2, against B0's 70.0.
 - Forced outputs exist on DEV only (the pilot: 19 / 25 / 37 at B = 4,096 / 2,048 / 1,024). MATH-500 generation starts after this commit, on the account `justaboringname`.
+- MATH-500 state on 2026-12-03 at 19:06Z: N100-s1@bf4096 is generated and passes `check`. N1k-s0 (three budgets) is running and N100-d1 is queued, both on `justaboringname`.
+- Who runs what (decided by Yihan on 2026-12-03; row 20, "cost and accounts"):
+
+  | Account | Source students | Estimated quota (257 s per forced output on the busier GPU, plus 0.45 h per session) |
+  |---|---|---|
+  | `justaboringname` | N1k-s0 (two versions), N100-s1 (done), N100-d1, C1k-s0, E1-s0 | 3.5 (done) + at least 14.5 + 2.2 + 2.9 + 3.5 |
+  | Emily's side (`emilylzy`, `miumiuxia`, `zoe309`) | N300-s0 (two versions), N100-s0 (two versions), N300-s1, N3k-s0, H1k-s0 | at least 15.3 + at least 14.3 + 4.0 + 4.2 + 4.3 |
+
+  - Every session uses the cell `eval/kaggle/bf_math500.py` from `main` with only `SOURCE` changed, and these inputs: `bc3705-code` (its newest version, commit `dca6d22`), `bc3705-data`, the adapter of `SOURCE`, and `justaboringname/bc3705-out-students` as the one input with the source rows.
+  - A student with three budgets does not fit in one session. Its `VERSION = 1` stops at the 11.5 h deadline guard, and `VERSION = 2` with the first version's output attached finishes it (`eval/kaggle/README.md` §7, "Resume").
+  - One source student runs on one account only, so that no session id is used twice.
 
 ## 8. Open points for Emily and Yihan
 
 - Whether Ref (≈ 33 quota h, row 7) still runs before this, after it, or is dropped by a deviation row.
 - The hypotheses and expected signs for the predictions file (suggested: D(N1k-s0@bf4096, N1k-s0) > 0 and D(N1k-s0@bf4096, B0) > 0, with the three grid students as replicates).
-- Which Kaggle account runs it. On 2026-12-03 Yihan started it on `justaboringname` (27.37 h left until 2026-12-05 00:00Z, about 34 needed). Earlier note: (`justaboringname` has 29.88 h until 2026-12-05 00:00Z; its batch GPU sessions failed to start on 11/28–11/30, and a GPU probe on 2026-12-03 at 07:18Z started within seconds).
+- Which Kaggle account runs it. Settled by Yihan on 2026-12-03 (§7, "Who runs what"); Emily has not written her agreement. Before that: on 2026-12-03 Yihan started it on `justaboringname` (27.37 h left until 2026-12-05 00:00Z, about 34 needed). Earlier note: (`justaboringname` has 29.88 h until 2026-12-05 00:00Z; its batch GPU sessions failed to start on 11/28–11/30, and a GPU probe on 2026-12-03 at 07:18Z started within seconds).

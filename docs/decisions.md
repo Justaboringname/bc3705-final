@@ -2,6 +2,17 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-03 · Thinking-budget follow-up: all 16 runs stay; five source students go to Emily's accounts (Yihan)
+
+Written at 14:06 ET (2026-12-03 19:06Z) by Claude Mythos 5.2 on the Mac. Row 20 is still a proposal: Emily has not confirmed it in `docs/deviations.md`.
+
+- **Trigger:** the measured cost of at least 68 quota hours (entry below), against 14.90 h left on `justaboringname` until 2026-12-05 00:00Z and 30 h in the week after.
+- **Decision (Yihan, in chat):** "没关系，她那边额度够的，她说可以跑". No run is dropped. Claude had proposed dropping B = 2,048 and B = 1,024 for N300-s0 and N100-s0.
+- **Split:** `justaboringname` keeps N1k-s0, N100-d1, C1k-s0 and E1-s0 (N100-s1 is done). Emily's side runs N300-s0, N100-s0, N300-s1, N3k-s0 and H1k-s0. The table is in `docs/followup-budget-forcing.md` §7.
+- **Sharing:** `justaboringname/bc3705-out-students` (private) is shared as Viewer with `emilylzy`, `miumiuxia` and `zoe309` since 19:06Z, read back with `kaggle datasets metadata` (still private). `bc3705-code` and `bc3705-data` were shared with them before.
+- **State at 19:06Z:** `k1203-bf-n1k-s0-v1` is RUNNING since 10:09Z. `k1203-bf-n100-d1-v1` is QUEUED since 17:07Z. Quota on `justaboringname`: 15.10 h used.
+- **Not in this entry:** Emily's own agreement. What she said is known only through Yihan. Nothing is scored.
+
 ## 2026-12-03 · Thinking-budget follow-up on MATH-500: session `k1203-bf-n100-s1-v1` (N100-s1@bf4096) generated; M1–M5 pass; a forced output costs twice the DEV time (Yihan)
 
 Written at 12:08 ET (2026-12-03 17:08Z) by Claude Mythos 5.2 on the Mac. This belongs to the exploratory follow-up of deviation row 20, which is a proposal: Emily has not confirmed it. The MATH-500 generation runs before her confirmation, as row 20's "Changed again" paragraph says (`dca6d22`). Nothing was scored, and no output text was read.
