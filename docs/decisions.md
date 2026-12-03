@@ -2,6 +2,23 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-02 · §6.3 teacher reference values (Yihan)
+
+Written at 22:30 ET (2026-12-03 03:30Z) by Claude Mythos 5.2 on the Mac, before the single scoring pass. It uses training and DEV targets only; no MATH-500 output was read and nothing was scored.
+
+- **Command:** `python eval/markers.py teacher --local-files-only`, in the prep env (transformers 5.23.0, the pinned base tokenizer `Qwen/Qwen3-4B-Base@906bfd4b…`), with a clean tree at `bc6cb85` (the file's `eval_commit`).
+- **Inputs:** `data/train/N1k.jsonl` (1,000 rows, sha256 `a0f09a6f…`) and `data/dev/DEV.jsonl` (200 rows, sha256 `3b6e37a0…`).
+- **Why now:** `analysis/stats.py` refuses to run without this file, and the values depend on no score.
+
+| Set | n | Length (tokens) | Reflection rate (per 1,000 tokens) | 4-gram repetition | Boxed | Think closed |
+|---|---|---|---|---|---|---|
+| N1k targets | 1,000 | 2,214.54 | 1.2864 | 0.2951 | 1.0000 | 1.0000 |
+| DEV teacher solutions | 200 | 2,223.52 | 1.1788 | 0.2924 | 1.0000 | 1.0000 |
+
+- Descriptive, never in P3: reasoning length 1,728.84 (N1k) and 1,709.51 (DEV); Li et al. keyword-bank reflection rate 4.2659 and 4.1066.
+- The DEV values stay in the file, but the DEV crossing points they were meant for are cut (deviation row 19).
+- Record: `results/summary/teacher_markers.json` (sha256 `666087f7…`).
+
 ## 2026-11-30 · MATH-500 sessions `k1128-n300-s1-v1`, `k1129-h1k-s0-v1`, `k1129-n100-d1-v1` and `k1130-n3k-s0-v1`: N300-s1, H1k-s0, N100-d1 and N3k-s0 generated; all ten students are complete (Yihan)
 
 Written at 16:20 ET (2026-11-30 21:20Z) by Claude Opus 5.5 on the Mac, from the versions' outputs. Emily shared each output as a private dataset under `emilylzy` (`bc3705-out-<session id>`, uploaded 2026-11-29 17:34Z, 2026-11-30 04:21Z, 03:31Z and 15:32Z). Nothing was scored, and no output text was read. No rule gives an output in this entry; it records the sessions and what is still owed.

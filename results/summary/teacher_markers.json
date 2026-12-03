@@ -1,0 +1,59 @@
+{
+  "N1k": {
+    "boxed": 1.0,
+    "length": 2214.541,
+    "n": 1000,
+    "reflection_rate": 1.2863986052365235,
+    "rep4": 0.2951095724363814,
+    "think_closed": 1.0
+  },
+  "descriptive": {
+    "N1k": {
+      "reasoning_length": 1728.841,
+      "reflection_rate_li": 4.265894298869877
+    },
+    "dev": {
+      "reasoning_length": 1709.51,
+      "reflection_rate_li": 4.106629037115336
+    },
+    "li_keywords": [
+      "Alternatively",
+      "Wait",
+      "Just to be thorough",
+      "Just to make sure",
+      "Let me just double-check",
+      "Let me try another",
+      "Let me verify",
+      "Let me check",
+      "Hmm",
+      "But",
+      "Maybe I should consider",
+      "Maybe I can consider"
+    ],
+    "li_pattern": "\\b(?:let\\ me\\ just\\ double\\-check|maybe\\ i\\ should\\ consider|maybe\\ i\\ can\\ consider|just\\ to\\ be\\ thorough|let\\ me\\ try\\ another|just\\ to\\ make\\ sure|alternatively|let\\ me\\ verify|let\\ me\\ check|wait|hmm|but)\\b",
+    "r1_pattern": "\\b(?:wait|hmm+|let me check|alternatively|verify)\\b"
+  },
+  "dev": {
+    "boxed": 1.0,
+    "length": 2223.52,
+    "n": 200,
+    "reflection_rate": 1.1788008083410857,
+    "rep4": 0.2924078689243103,
+    "think_closed": 1.0
+  },
+  "eval_commit": "bc6cb85f9a2d7fabfbfc0ba41b0814f76f2018ee",
+  "sources": {
+    "N1k": {
+      "path": "data/train/N1k.jsonl",
+      "rows": 1000,
+      "sha256": "a0f09a6f80abda37972a101d80737e81323c2dfe8dec2f68376359097d5bddf4"
+    },
+    "dev": {
+      "path": "data/dev/DEV.jsonl",
+      "rows": 200,
+      "sha256": "3b6e37a0174403234f881f729bf798a580a00fb6b9de8eef6c886baac06a1ebb"
+    }
+  },
+  "tokenizer": "Qwen/Qwen3-4B-Base@906bfd4b4dc7f14ee4320094d8b41684abff8539",
+  "transformers": "5.23.0"
+}
