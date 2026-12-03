@@ -108,6 +108,8 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
 
 **Measured on the DEV pilot (2026-12-03).** The session took 2.51 quota hours for 81 forced outputs: 128.9 GPU-seconds per forced output. At that rate the 1,525 forced outputs of the 16 runs need about 27 quota hours of generation on two evenly loaded T4s, about 34 with the 0.7 h per session before the continuations. The estimate above is too low. B = 4,096 alone (751 forced outputs) comes to about 20. Details: decisions.md, 2026-12-03.
 
+**Measured on MATH-500 (2026-12-03, session `k1203-bf-n100-s1-v1`).** A forced output took 257 s, twice the DEV time: 49 of the 75 continuations ran to the 8,192-token cap. At that rate the 16 runs need at least 68 quota hours, not 34, and N1k-s0's three budgets do not fit in one 12 h session. This is more than the cut runs' 49 h. Details: decisions.md, 2026-12-03 (the MATH-500 entry).
+
 ## 7. What exists now (2026-12-03)
 
 - The code of steps 1 and 5 with its tests (fake engine only): `eval/budget_force.py` (`plan`, `generate`, `compose`, `check`), the bf helpers in `eval/common.py`, the Kaggle file `eval/kaggle/bf_math500.py` (its commit and file hashes were filled in on 2026-12-03 for the DEV pilot: code commit `0edab38`), and `analysis/budget_forcing.py`. The choices the code makes where this plan is silent are readings 62–76 of `eval/INTERFACES.md` §17. The full test suite gives 734 passed, 8 skipped. `score.py`, `stats.py` and `generate.py` are unchanged, and `results/summary/stats.json` is reproduced byte for byte apart from its commit field.

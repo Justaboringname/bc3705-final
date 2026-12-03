@@ -2,6 +2,33 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-03 · Thinking-budget follow-up on MATH-500: session `k1203-bf-n100-s1-v1` (N100-s1@bf4096) generated; M1–M5 pass; a forced output costs twice the DEV time (Yihan)
+
+Written at 12:08 ET (2026-12-03 17:08Z) by Claude Mythos 5.2 on the Mac. This belongs to the exploratory follow-up of deviation row 20, which is a proposal: Emily has not confirmed it. The MATH-500 generation runs before her confirmation, as row 20's "Changed again" paragraph says (`dca6d22`). Nothing was scored, and no output text was read.
+
+- **Session:** Kaggle account `justaboringname`, batch, T4 x2, kernel `bc3705-k1203-bf-n100-s1-v1`. Pushed 2026-12-03 10:08:49Z. It was QUEUED until about 13:34Z (status polls every 3 minutes: RUNNING first seen at 13:34:10Z) and COMPLETE by 17:04:56Z.
+  - The cell is `eval/kaggle/bf_math500.py` at `2053c12` with one line changed (`SOURCE = "N100-s1"`).
+  - Code input: `bc3705-code` at `dca6d22` (log: "code input matches dca6d22 on 9 files"). Adapter: `emilylzy/bc3705-adapter-n100-s1`.
+  - Source rows: the private dataset `justaboringname/bc3705-out-students`, built on the Mac on 2026-12-03 from `results/raw/<R>.part-{0,1}.jsonl` of the ten students. `eval/kaggle/README.md` §7 names the source session's own output dataset instead; the rows are copies of the same files. On Kaggle `budget_force.py` checks each source row's adapter sha256 and prompt sha256, and M1 and M2 below compare the forced rows with the repo's own single-pass rows.
+  - Exit codes: pip 0, anchor 0, budget_force-0 0, budget_force-1 0. No part stopped at the deadline.
+- **Anchor** `B0-anchor-k1203-bf-n100-s1-v1`: 100 rows (45 + 55), 13:38:20Z to 13:57:40Z (695.4 s and 1,159.9 s per part).
+- **Continuations:** 75 forced outputs at B = 4,096, as the plan table says (43 on GPU 0, 32 on GPU 1). Started 13:57:50Z; GPU 1 finished 16:15:50Z (8,280.1 s) and GPU 0 17:01:38Z (11,028.7 s).
+- **Compose and check** on the Mac at 17:06Z (`budget_force.py compose`, then `check`, `--source N100-s1 --budget 4096 --dataset math500`, at `2053c12`): all mechanics tests pass.
+  - M1: 0 prefix mismatches in 75 forced rows.
+  - M2: ran; 0 kept rows differ from the single-pass rows.
+  - M3: finish reasons `stop` 26, `length` 49.
+  - M4: largest output 8,192 tokens; 0 over the cap.
+  - M5: continuation text equals the decoded ids in 75 of 75.
+- **Quota:** 2.63 h used at 10:08Z before the pushes, 13.08 h at 17:05:14Z. The difference (10.45 h) covers two overlapping sessions: `k1203-bf-n1k-s0-v1` (RUNNING since 10:09Z, still running) and this one. This session's share is about 3.5 h (the kernel log ends 12,617 s after its start).
+- **Measured time on MATH-500:** 256.5 s (GPU 0) and 258.8 s (GPU 1) per forced output, against 128.9 s on the DEV pilot. The likely reason is in M3: 49 of 75 continuations ran to the 8,192-token cap (on DEV at this budget, 4 of 19), so most of them generate the full 4,093 tokens.
+- **Consequence for cost (an estimate, not a measurement).** A session costs about 0.45 h before the continuations, plus 257 s per forced output on its busier GPU.
+  - The six remaining students with B = 4,096 only come to about 21 quota hours (N100-d1 2.2, C1k-s0 2.9, E1-s0 3.5, N300-s1 4.0, N3k-s0 4.2, H1k-s0 4.3).
+  - N1k-s0 with its three budgets has 189 forced outputs on GPU 0: at least 13.5 h, more than the 11.5 h deadline guard. Its first version will stop at the deadline, and a `VERSION = 2` is needed.
+  - All 16 runs come to at least 68 quota hours (876 forced outputs on the busier GPUs), and more if the smaller budgets' longer continuations (up to 6,141 and 7,165 tokens) also run to the cap. The DEV-based estimate was 34.
+  - Row 20's sentence that the follow-up costs "about two thirds" of the cut runs' 49 h no longer holds: it costs more than the cut runs. Row 20 is not changed by this entry.
+- **Next session:** `k1203-bf-n100-d1-v1` (N100-d1), pushed 17:07:21Z with 13.11 h of quota used.
+- **Not in this entry:** no score, no accuracy, no bonus pass. The other 15 derived runs are not generated yet.
+
 ## 2026-12-03 · DEV mechanics pilot of the thinking-budget follow-up: session `k1203-bfdev-n1k-s0-v1`; M1–M5 pass at B = 4,096 / 2,048 / 1,024 (Yihan)
 
 Written at 04:58 ET (2026-12-03 09:58Z) by Claude Mythos 5.2 on the Mac. This belongs to the exploratory follow-up of deviation row 20, which is a proposal: Emily has not confirmed it. It is step 3 of `docs/followup-budget-forcing.md` §6, run before her confirmation as row 20's "Changed" paragraph says (`0edab38`). Nothing ran on MATH-500, nothing was scored, and no output text was read.
