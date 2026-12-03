@@ -2,6 +2,21 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-03 · Thinking-budget follow-up on MATH-500: session `k1203-bf-c1k-s0-v1` (C1k-s0@bf4096) generated; M1–M5 pass (Yihan)
+
+Written at 16:20 ET (2026-12-03 21:20Z) by Claude Mythos 5.2 on the Mac. Row 20 is still a proposal: Emily has not confirmed it. Nothing was scored, and no output text was read.
+
+- **Session:** Kaggle account `justaboringname`, batch, T4 x2, kernel `bc3705-k1203-bf-c1k-s0-v1`. Pushed 2026-12-03 19:08:56Z, session start 19:13:20Z, COMPLETE by 21:19:23Z.
+  - The cell is `eval/kaggle/bf_math500.py` at `25d4e6c` (the file of `2053c12`) with one line changed (`SOURCE = "C1k-s0"`).
+  - Code input: `bc3705-code` at `dca6d22` (log: "code input matches dca6d22 on 9 files"). Adapter: `emilylzy/bc3705-adapter-c1k-s0`. Source rows: `justaboringname/bc3705-out-students`.
+  - Exit codes: pip 0, anchor 0, budget_force-0 0, budget_force-1 0. No part stopped at the deadline.
+- **Anchor** `B0-anchor-k1203-bf-c1k-s0-v1`: 100 rows (45 + 55), 19:14:04Z to 19:33:42Z (664.0 s and 1,177.8 s per part).
+- **Continuations:** 63 forced outputs at B = 4,096, as the plan table says (34 on GPU 0, 29 on GPU 1). Started 19:34:04Z; GPU 1 finished 20:59:33Z (5,128.5 s) and GPU 0 21:17:22Z (6,197.5 s): 182.3 s and 176.8 s per forced output.
+- **Compose and check** on the Mac at 21:19Z (`--source C1k-s0 --budget 4096 --dataset math500`): all mechanics tests pass. M1: 0 prefix mismatches in 63 forced rows. M2: ran; 0 kept rows differ. M3: finish reasons `stop` 46, `length` 17. M4: largest output 8,192 tokens; 0 over the cap. M5: text equals the decoded ids in 63 of 63.
+- **Quota:** 15.12 h used before the push, 18.85 h at 21:19:27Z. The difference (3.73 h) is this session (2.14 h; the kernel log ends 7,716 s after its start) plus `k1203-bf-n100-d1-v1` (QUEUED from 17:07Z to about 19:44Z, still RUNNING).
+- **Next session:** `k1203-bf-e1-s0-v1` (E1-s0), pushed 21:19:39Z with 18.85 h of quota used.
+- **Not in this entry:** no score, no accuracy, no bonus pass. Generated so far: 5 of the 16 runs.
+
 ## 2026-12-03 · Thinking-budget follow-up: `justaboringname` runs as much as its quota allows first; the remainder goes to Emily afterwards (Yihan)
 
 Written at 14:25 ET (2026-12-03 19:25Z) by Claude Mythos 5.2 on the Mac. It changes the split of the 19:06Z entry below.
