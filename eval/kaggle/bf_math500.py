@@ -27,9 +27,9 @@ DATASET = "math500"     # <- "dev" runs the plan's §6 DEV mechanics pilot inste
 
 SOURCES = ("N100-s0", "N100-s1", "N100-d1", "N300-s0", "N300-s1", "N1k-s0", "E1-s0", "C1k-s0", "N3k-s0", "H1k-s0")
 DEV_LIMIT = 50                                               # plan §6: the 50 DEV problems of the row-4 pilot
-# Filled in on 2026-12-03 for the DEV pilot: the git archive of this commit is the bc3705-code upload. For MATH-500,
-# EVAL_COMMIT becomes the later commit that holds the pilot's three passed check records.
-EVAL_COMMIT = "0edab389ead90eec59ebffb76a2f0f424e2bd78e"
+# Set on 2026-12-03 for MATH-500: this commit holds the DEV pilot's three passed check records and the follow-up's
+# predictions file, and its git archive is the bc3705-code upload. (The DEV pilot ran with 0edab38.)
+EVAL_COMMIT = "dca6d220dd1c244aa946494ef165539181b19111"
 PREREG_COMMIT = "2a81e0e0e9992118a2907569b3cbb4d3c2be5885"   # §8; every MATH-500 row carries it (score.py's bonus pass)
 SHARD = 10                                                   # deviation 8: shards of 10
 DEADLINE_HOURS = 11.5                                        # deviation 8: no shard projected past 11.5 h
