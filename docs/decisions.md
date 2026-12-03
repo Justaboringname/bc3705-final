@@ -2,6 +2,21 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-03 · Thinking-budget follow-up on MATH-500: session `k1203-bf-n100-d1-v1` (N100-d1@bf4096) generated; M1–M5 pass (Yihan)
+
+Written at 16:54 ET (2026-12-03 21:54Z) by Claude Mythos 5.2 on the Mac. Row 20 is still a proposal: Emily has not confirmed it. Nothing was scored, and no output text was read.
+
+- **Session:** Kaggle account `justaboringname`, batch, T4 x2, kernel `bc3705-k1203-bf-n100-d1-v1`. Pushed 2026-12-03 17:07:21Z, QUEUED until about 19:44Z, session start 19:51:26Z, COMPLETE by 21:53:00Z.
+  - The cell is `eval/kaggle/bf_math500.py` at `4db930f` (the file of `2053c12`) with one line changed (`SOURCE = "N100-d1"`).
+  - Code input: `bc3705-code` at `dca6d22` (log: "code input matches dca6d22 on 9 files"). Adapter: `emilylzy/bc3705-adapter-n100-d1`. Source rows: `justaboringname/bc3705-out-students`.
+  - Exit codes: pip 0, anchor 0, budget_force-0 0, budget_force-1 0. No part stopped at the deadline.
+- **Anchor** `B0-anchor-k1203-bf-n100-d1-v1`: 100 rows (45 + 55), 19:52:12Z to 20:11:23Z (657.3 s and 1,150.7 s per part).
+- **Continuations:** 47 forced outputs at B = 4,096, as the plan table says (25 on GPU 0, 22 on GPU 1). Started 20:11:42Z; GPU 1 finished 21:33:05Z (4,883.0 s) and GPU 0 21:52:02Z (6,020.0 s): 240.8 s and 222.0 s per forced output.
+- **Compose and check** on the Mac at 21:53Z (`--source N100-d1 --budget 4096 --dataset math500`): all mechanics tests pass. M1: 0 prefix mismatches in 47 forced rows. M2: ran; 0 kept rows differ. M3: finish reasons `stop` 26, `length` 21. M4: largest output 8,192 tokens; 0 over the cap. M5: text equals the decoded ids in 47 of 47.
+- **Quota:** 13.11 h used before the push, 19.95 h at 21:53:06Z. The difference (6.84 h) covers four sessions; this session's share is 2.13 h (the kernel log ends 7,682 s after its start). The others: the end of `k1203-bf-n1k-s0-v1`, `k1203-bf-c1k-s0-v1` and the start of `k1203-bf-e1-s0-v1` (RUNNING since about 21:20Z).
+- **Next session:** `k1203-bf-n300-s1-v1` (N300-s1), pushed 21:53:19Z with 19.96 h of quota used.
+- **Not in this entry:** no score, no accuracy, no bonus pass. Generated so far: 6 of the 16 runs.
+
 ## 2026-12-03 · Thinking-budget follow-up on MATH-500: session `k1203-bf-c1k-s0-v1` (C1k-s0@bf4096) generated; M1–M5 pass (Yihan)
 
 Written at 16:20 ET (2026-12-03 21:20Z) by Claude Mythos 5.2 on the Mac. Row 20 is still a proposal: Emily has not confirmed it. Nothing was scored, and no output text was read.
