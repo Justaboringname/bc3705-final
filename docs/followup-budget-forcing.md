@@ -1,0 +1,115 @@
+# Follow-up: a thinking budget for the students (exploratory)
+
+_Last updated: 2026-12-02_
+
+> **Status: DRAFT. Proposed by Yihan on 2026-12-02, drafted with Claude (CLAUDE.md rule 11). Emily has not agreed. Nothing described here has run.**
+> No MATH-500 generation under this plan may start before (1) Emily agrees, (2) a deviation row for it is in force, (3) a dated predictions file for it is committed (`predictions/<date>-budget-forcing.md`), and (4) the DEV mechanics pilot of §6 has passed.
+
+This plan was written **after** the single scoring pass (decisions.md, 2026-12-02). It cannot change any verdict of P1–P5. Everything it produces is exploratory and is reported next to the pre-registered results, never in their place.
+
+## 1. Why
+
+Seen after the pass, on the score rows only:
+- 38–71 of each student's 500 MATH-500 outputs run to the 8,192-token cap without closing the thinking block (no `</think>`). Their accuracy is 0, except one output of N100-s0.
+- On the same problems B0 scores 8–19 correct per student.
+- On the problems where a student's output stops by itself, the clean students are ahead of B0 by a net 4.0–9.2 points of 500 (N3k-s0: −0.8; the corrupted C1k-s0: −21.6). This comparison conditions on the student's own behaviour, so it favours the student. It is a lead, not a result.
+
+Question of the follow-up: **how much of the missing gain is lost to outputs that never leave the thinking block?**
+
+## 2. Method: a maximum thinking budget (after s1)
+
+s1 (Muennighoff et al., EMNLP 2025, §3.1) enforces a maximum number of thinking tokens at decoding time by appending the end-of-thinking delimiter, so the model moves on to its answer. We use the maximum budget only.
+- We do not append "Final Answer:". s1's released evaluation code appends it; the paper (v3) calls it optional. Our training template has no such string: the answer follows `\n</think>\n\n` directly.
+- We do not use s1's "Wait" extension (suppress the delimiter so the model thinks longer). Our students think too long, not too little, and s1 reports no MATH500 gain from it (92.6 without, 92.8 / 93.0 / 92.2 with 1× / 2× / 4×).
+- "Test-time scaling" here means the curve of accuracy against the budget B.
+
+**The rule.** For a student run R, a budget B and a problem i, take R's existing single-pass output (sample 0), with output token ids `t[0..n)`.
+1. **Forced** if `n > B` and token 151668 (`</think>`) is not among `t[0..B)`. Otherwise the output is **kept** unchanged.
+   - This is what forcing at B during generation would do: an output that closes thinking later than B is cut too, even if it finished by itself.
+   - An output that ends before B without closing (the model emitted EOS) is kept. It is not a budget event.
+2. For a forced output, the new prompt is: the original prompt ids + `t[0..B)` + the close sequence `[198, 151668, 271]` (the template string `\n</think>\n\n` tokenized alone, protocol L222).
+3. The same model and adapter generate the rest with R's settings (§5.3: temperature 0.6, top-p 0.95, top-k 20, seed 0, the stop string and stop token of the student group, the deviation-3 logit bias). `max_tokens` of the request is `8,192 − B − 3`, so the whole output still fits R's 8,192 cap.
+4. The forced output is `t[0..B)` + close + continuation. Its `finish_reason` and `stop_reason` are the continuation's.
+
+**Budgets (fixed before any forced output exists).**
+- **B = 4,096 for all ten students.** 4,096 tokens is the length cap of the training examples (prompt and target together), so thinking beyond it is outside anything the student saw. This is the primary budget.
+- **B = 2,048 and B = 1,024 for N100-s0, N300-s0 and N1k-s0** (the P3 grid), for the curve. With the unforced run as the end point, the curve has four points per student.
+- B0, B0z and B0m are not changed. B0 writes no thinking block; 10 of its outputs hit the cap, so the most it could gain from any rescue is 2.0 points. The report states this asymmetry.
+
+**Run ids.** `<R>@bf<B>`, e.g. `N1k-s0@bf4096`. 10 + 6 = 16 derived runs.
+
+**Number of forced outputs** under the rule (counted from the raw token ids without reading any text):
+
+| Student | B = 1,024 | B = 2,048 | B = 4,096 |
+|---|---|---|---|
+| N100-s0 | 137 | 94 | 76 |
+| N100-s1 | – | – | 75 |
+| N100-d1 | – | – | 47 |
+| N300-s0 | 151 | 111 | 81 |
+| N300-s1 | – | – | 76 |
+| N1k-s0 | 166 | 115 | 84 |
+| E1-s0 | – | – | 73 |
+| C1k-s0 | – | – | 63 |
+| N3k-s0 | – | – | 86 |
+| H1k-s0 | – | – | 90 |
+
+The three N100 runs also have 1–9 outputs per budget that end without `</think>` before reaching B. The rule keeps them.
+
+## 3. What differs from the single-pass runs (limits to state in the report)
+
+- **Post hoc.** The idea, the rule and the budgets were chosen after seeing MATH-500 scores. B = 4,096 has a reason that does not depend on the scores, but the decision to look for a fix does.
+- **The cut is mid-thought.** In the training targets the token before `</think>` always ends a line (".\n" in about 76% of N1k). After a cut at token B it is whatever token B − 1 was, followed by a bare newline.
+- **A fresh random stream.** The continuation is a new request with seed 0, not the continuation of the original sampling stream. s1 (App. B) and vLLM issue 11783 note that continuing a generation can differ from generating in one go.
+- **Kept outputs are copies.** A derived run's kept rows are R's rows with the run id replaced. They are graded again under the new id and must get the same score; the analysis checks this and stops if they differ.
+- **Strict extraction means something else.** Every forced output contains `</think>`, so "strict" no longer says the model closed thinking by itself. Think-closure rate is not reported for derived runs.
+- **Style markers.** Forced outputs whose continuation stops now count among the "stopped" outputs. Length and reflection rate of a derived run are not comparable with R's and are not used for P3.
+- **Mixed sessions.** A derived run's kept rows carry R's session, its forced rows a new one. Each new session generates its B0 anchor first (§5.9); the anchor is scored in the bonus pass.
+
+## 4. Files and records
+
+- Kaggle writes only the forced rows: `results/raw/bf/<R>@bf<B>.forced.part-<gpu>.jsonl`, in the §11 raw schema (no new field), plus a side record `results/raw/bf/<R>@bf<B>.side.part-<gpu>.jsonl` with, per forced problem: B, the position of the first `</think>` in the source (or null), the source session, the sha256 of the continuation prompt ids, the continuation's token count and finish reason.
+- On the Mac, `python eval/budget_force.py compose` merges R's raw rows and the forced rows into `results/raw/<R>@bf<B>.part-<gpu>.jsonl` (500 rows) after checking the derivation: kept rows equal R's on every field but `run_id`; forced rows start with R's first B tokens followed by the close sequence; exactly the rule's problems are forced.
+- Scoring: `python eval/score.py --dataset math500 --bonus-pass --run <R>@bf<B> ...` (the existing bonus pass; `score.py` is not changed). The session anchors are named in the same call.
+- Statistics: `python analysis/budget_forcing.py` writes `results/summary/budget_forcing.json` and `.md`. `analysis/stats.py` and `results/summary/stats.*` are not touched.
+
+## 5. What is reported (all exploratory, unadjusted)
+
+For each derived run:
+- accuracy, with the count of forced outputs and how their scores moved (wrong → correct, correct → wrong, unchanged);
+- D(R@bfB, R) and D(R@bfB, B0) with the bootstrap interval and sign-flip p of §7.2–7.3 (same pinned matrices);
+- the share of forced outputs whose continuation stops by itself, has a `\boxed{}`, or hits the cap again.
+
+Per student of the grid: accuracy at B = 1,024 / 2,048 / 4,096 / none.
+
+**The cascade (no new generation).** A second, simpler reference computed from the single-pass scores alone: use the student's score when its output has `finish_reason` stop, else B0's score on the same problem. It is reported as D(cascade, R) and D(cascade, B0), and once more with B0z as the fallback. It is a combination of two models, so it says how much the unfinished outputs cost, not that the student is better.
+
+No verdict of P1–P5 changes. If the predictions file names hypotheses for this follow-up, they are decided by the rules written there and labelled "exploratory, post hoc".
+
+## 6. Order of work and gates
+
+1. **Code and tests** with the fake engine only (no model, no MATH-500 generation).
+2. **Agreement:** Emily reads this file; the deviation row is proposed and confirmed by both; the predictions file is written by Emily and Yihan and committed.
+3. **DEV mechanics pilot** (one short Kaggle session, N1k-s0 on the 50 DEV problems of the row-4 pilot, all three budgets). It passes only if:
+   - M1: every forced row's first B ids equal the source's and the next three are the close sequence;
+   - M2: no kept row differs from the source;
+   - M3: vLLM accepts the prefixed prompts (no out-of-vocabulary error, no stop-string hit inside the prefix) and every forced row has `finish_reason` stop or length;
+   - M4: no output exceeds 8,192 tokens, and `"</think>"` is in the text of every forced row;
+   - M5: the scored region (text after the last `</think>`) is vLLM's own continuation text.
+   The pilot tests mechanics only: its outputs are not scored and nothing is tuned on it. If a mechanics test fails, only the defect it shows is fixed. The code refuses MATH-500 generation until the pilot's three check records, all passed, are committed.
+4. **MATH-500 generation** of the 16 derived runs, one student per Kaggle version (all its budgets in one engine load).
+5. **Compose, bonus-pass scoring, statistics**, and a decisions entry.
+
+**Cost estimate (not a measurement).** About 1.3 quota hours per student at B = 4,096 (pip, anchor, engine start and the §5.12 cap check are about 0.7 h of that), and about 2 h more for each grid student's two smaller budgets: roughly 19–22 quota hours in all. It is paid from the reserve, after Ref if quota is short.
+
+## 7. What exists now (2026-12-03)
+
+- The code of steps 1 and 5 with its tests (fake engine only): `eval/budget_force.py` (`plan`, `generate`, `compose`, `check`), the bf helpers in `eval/common.py`, the Kaggle file `eval/kaggle/bf_math500.py` (its commit and file hashes are placeholders, so it refuses to run), and `analysis/budget_forcing.py`. The choices the code makes where this plan is silent are readings 62–76 of `eval/INTERFACES.md` §17. The full test suite gives 734 passed, 8 skipped. `score.py`, `stats.py` and `generate.py` are unchanged, and `results/summary/stats.json` is reproduced byte for byte apart from its commit field.
+- `generate` refuses MATH-500 today: there is no predictions file and no passed DEV pilot.
+- The cascade is computed: `results/summary/budget_forcing.md`. With B0 as the fallback, the cascade of N300-s0 scores 79.2 and that of N1k-s0 75.2, against B0's 70.0.
+- No forced output exists, on DEV or on MATH-500.
+
+## 8. Open points for Emily and Yihan
+
+- Whether Ref (≈ 33 quota h, row 7) still runs before this, after it, or is dropped by a deviation row.
+- The hypotheses and expected signs for the predictions file (suggested: D(N1k-s0@bf4096, N1k-s0) > 0 and D(N1k-s0@bf4096, B0) > 0, with the three grid students as replicates).
+- Which Kaggle account runs it (`justaboringname` has 29.88 h until 2026-12-05 00:00Z; its batch GPU sessions failed to start on 11/28–11/30 and have not been retested).

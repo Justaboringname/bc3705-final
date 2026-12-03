@@ -121,6 +121,27 @@ It runs once: it refuses if `results/scores/single_pass.json` exists. Before it 
 
 **DEV score rows** are written to `results/raw/scores-dev/<run_id>.jsonl`, under the gitignored `results/raw/`: they carry `gold_answer`, the DEV `expected_answer`, which is dataset text (§3.6). Their per-run reports in `results/summary/scoring/dev/` hold counts and accuracies only.
 
+**9. The thinking-budget follow-up (exploratory, after the single pass; [docs/followup-budget-forcing.md](../docs/followup-budget-forcing.md)).** It changes no P1–P5 verdict. Its gates are in plan §6: agreement, a deviation row, a committed `predictions/<date>-budget-forcing.md`, and the DEV pilot.
+```bash
+python eval/budget_force.py plan --source N1k-s0 --dataset math500          # forced counts from token ids; writes nothing
+# DEV pilot on Kaggle: eval/kaggle/bf_math500.py with DATASET = "dev" (kaggle/README.md section 7). Then on the Mac,
+# for each B in 4096 2048 1024 (compose first: check needs the composed run for M2):
+python eval/budget_force.py compose --source N1k-s0 --budget B --dataset dev --limit 50 --source-root results/raw/row3
+python eval/budget_force.py check   --source N1k-s0 --budget B --dataset dev --limit 50 --source-root results/raw/row3
+# commit results/summary/bf/dev/N1k-s0@bf{4096,2048,1024}.check.json once all three pass (the MATH-500 gate reads them)
+# after the pilot passes: one Kaggle version per student (bf_math500.py), then for each derived run:
+python eval/budget_force.py compose --source N1k-s0 --budget 4096 --dataset math500
+python eval/budget_force.py check   --source N1k-s0 --budget 4096 --dataset math500   # must pass before scoring
+python eval/score.py --dataset math500 --bonus-pass --run N1k-s0@bf4096 --run B0-anchor-<session>
+python analysis/budget_forcing.py                                          # results/summary/budget_forcing.{json,md}
+```
+- `generate` refuses MATH-500 until the follow-up's predictions file is committed and the DEV pilot has passed: the three check records above must be in the checkout (and in the eval commit), each with `all_pass` true and M2 run on the composed rows. It also needs guard (i) with the §8 commit, this session's anchor, the N1k-s0 parity record and the source's GPU layout.
+- `compose` checks the derivation before it writes anything, and never overwrites a composed file with other content. It loads the pinned tokenizer (add `--local-files-only` to use the cache). Every forced row's text must start with the decoded prefix, and a "length" stop must have exactly 8,192 ids. On MATH-500 every source row must equal R's committed score row on the fields score rows copy, and a forced row may carry no session of `single_pass.json`.
+- `check --dataset math500` runs on every derived run before its bonus pass and must pass (exit 0). It prints counts only.
+- `analysis/budget_forcing.py` computes the cascade section from the single-pass scores today. Its budget-forcing section fills in as derived runs are scored.
+- **`stats.*` after the bonus pass.** Once a budget-forcing session's anchor (`B0-anchor-<session>`) is scored, a fresh `analysis/stats.py` run differs from the committed `results/summary/stats.json` in `meta.run_ids` and `meta.score_commits`, and gains `sessions.post_pass_sessions` (absent today); `meta.stats_commit` changes too. Every verdict stays equal. Regenerate `stats.*` then and commit it with a `docs/decisions.md` entry.
+- The readings the code takes are INTERFACES.md section 17.
+
 ## The three guard rails
 
 Each one is a hard stop, never a warning (`common.py`).

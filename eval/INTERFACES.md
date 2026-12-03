@@ -661,3 +661,115 @@ Readings the code takes:
 59. **When no k fits:** k = 1, then `C.CUT_ORDER` is walked with H(1) recomputed after each cut, then MATH-250 (250 problems). With no H run, its place drops out. `recompute_measured` is the L656 recompute: over the remaining runs and the subset, k is only ever lowered.
 60. **Deadline guard.** `--deadline-epoch` and `--ref-seconds-per-output` are optional, and the defaults are unchanged (shards of 50, no deadline). A shard starts only if now + 1.25 × max(longest shard so far, reference seconds × outputs) is no later than the deadline. If the first shard does not fit, the engine is not loaded and the record's status is `deadline`. `run_session.py` records `shard_size` and `deadline_epoch` in the session-start record, and notes it when a MATH-500 session runs without them.
 61. **T_C** is |C| × p(151668) at the gold close position, from a teacher-forced logprob file of exactly the 50 DEV targets. On the lab 3060 it comes from `logprob_vllm.py --gpu-memory-utilization 0.88 --enforce-eager` (reading 47) and then `close_probe.py tc`.
+
+## 17. The thinking-budget follow-up (docs/followup-budget-forcing.md, exploratory)
+
+_Added 2026-12-02. The plan is a draft and nothing under it has run. It was written after the single scoring pass and changes no P1–P5 verdict._
+
+```
+python eval/budget_force.py plan     --source R --dataset {math500,dev} [--budgets B ...] [--source-root DIR] [--limit N]
+python eval/budget_force.py generate --source R --dataset {math500,dev} --gpu G --session-id ID [--budgets B ...]
+                                     [--prereg-commit SHA40] [--eval-commit SHA40] --adapter-dir DIR [--gate-record F]
+                                     [--backend {vllm,fake,hf-debug}] [--source-root DIR] [--limit N] [--shard-size S]
+                                     [--deadline-epoch T --ref-seconds-per-output S]
+python eval/budget_force.py compose  --source R --budget B --dataset {math500,dev} [--source-root DIR] [--limit N]
+                                     [--local-files-only]
+python eval/budget_force.py check    --source R --budget B --dataset {math500,dev} [--source-root DIR] [--limit N]
+                                     [--local-files-only]
+python analysis/budget_forcing.py    [--results-root results] [--out-dir results/summary]
+```
+
+**Run ids.** `C.bf_run_ids()` gives the 16 derived runs in a fixed order: the ten `<R>@bf4096` in `C.BF_SOURCES` order, then `<R>@bf2048` and `<R>@bf1024` for N100-s0, N300-s0 and N1k-s0. `C.bf_parse(id)` returns `(R, B)` for these 16 and `None` for anything else.
+
+**Files.**
+- Forced rows: `results/raw/bf/<R>@bf<B>.forced.part-<gpu>.jsonl`. Side records: `results/raw/bf/<R>@bf<B>.side.part-<gpu>.jsonl`. On DEV both go to `results/raw/dev/bf/`. All of these are gitignored.
+- The composed run is `results/raw/<R>@bf<B>.part-<gpu>.jsonl` (DEV: `results/raw/dev/`). `score.py` reads it like any other run.
+- Count-only reports: `results/summary/bf/<R>@bf<B>.compose.json` and `.check.json` (DEV: `results/summary/bf/dev/`).
+- The DEV pilot's three check records, `results/summary/bf/dev/N1k-s0@bf{4096,2048,1024}.check.json` (`budget_force.DEV_PILOT_CHECKS`), are committed. MATH-500 generation reads them (reading 70).
+- Statistics: `results/summary/budget_forcing.json` and `.md`.
+
+Readings the code takes where the plan leaves a choice open:
+
+62. **Derived runs are resolved on the fly.** `C.get_run` builds the Run of a derived id, as it does for anchors. It is not added to `REGISTRY`, `SINGLE_PASS_RUNS` or `CUT_ORDER`. The Run is group `student`, priority `bonus`, `score_pass` `bonus` and `generated=False`, so `generate.py` refuses it. It copies the source's config, training data and seed, so `C.expected_adapter_sha256` gives the source's adapter. The bonus pass accepts it as the code stands. An id that contains `@bf` but is not one of the 16 gets the usual "unknown run id" error.
+63. **The rule is the text of plan §2 item 1.** It is `C.bf_is_forced(ids, B)`: forced iff `len(ids) > B` and 151668 is not among `ids[:B]`. It applies to sample 0 only. Source rows of another sample are refused.
+    - The plan's table of forced counts does not follow this rule for three students. Counted from the raw ids with the rule, N100-s0 is 137 / 94 / 76 (the table says 139 / 101 / 85), N100-s1 is 75 (78) and N100-d1 is 47 (48).
+    - In each case the difference is exactly the outputs that ended by EOS within B ids without closing. The rule keeps them. The table appears to count every output with no close among its first B ids.
+    - The other seven students match the table exactly.
+64. **The cut is literal.** It is at `t[0..B)`, even when B splits a multi-byte character. The decoded prefix then ends in U+FFFD, inside the thinking region, which is not scored.
+    - The review (2026-12-02) counted with the pinned tokenizer 13 forced prefixes that end in U+FFFD, over all ten students at all three budgets: N100-s0@4096; N100-s1@1024 and @2048; N100-d1@2048 and @4096; N300-s1@1024 (two) and @2048; N1k-s0@1024 and @4096; C1k-s0@1024 and @4096; H1k-s0@4096.
+    - N100-s1, N100-d1, N300-s1, C1k-s0 and H1k-s0 run at B = 4,096 only, so 6 of the 13 are in the 16 planned runs: N100-s0@4096, N100-d1@4096, N1k-s0@1024, N1k-s0@4096, C1k-s0@4096 and H1k-s0@4096. The other 7 are at budgets the plan does not run.
+    - The DEV pilot holds one such case (B = 1,024). Every forced prefix still decodes to exactly one `</think>` and ends in `\n</think>\n\n`.
+    - The forced row's text is `decode(t[0..B) + close)` with the pinned base tokenizer (`skip_special_tokens=True`), followed by the engine's own continuation text.
+    - Like Ref@8k (section 7.2), this text is not byte-identical to what one uninterrupted generation would have produced.
+65. **The continuation request.**
+    - The A.1 prompt ids are rebuilt with `PR.build_prompt`. Their sha256 and length must equal the source row's `prompt_sha256` and `n_prompt_tokens`.
+    - Sampling is `C.sampling_kwargs("student", 0)` with only `max_tokens` changed, to `C.bf_continuation_max_tokens(B)` = 8,192 − B − 3.
+    - The LoRA name is the source run id, for every budget.
+    - `max_model_len` is 12,288, from `C.max_model_len` over the dataset's A.1 prompts, as for the source run. A request is refused if prompt + B + 3 + `max_tokens` > `max_model_len`. On MATH-500 the longest case is 813 + 8,192 = 9,005, so this never happens there.
+66. **Forced-row fields.** `generate.make_row` builds the row from `generate.settings`:
+    - These fields are this process's: `run_id`, `session_id`, `eval_commit`, `prereg_commit`, `engine`, `dtype`, `gpu`, `part`, `max_model_len`, `logit_bias_sha256` and `timestamp`.
+    - The `FROM_SOURCE` fields are the source row's, and the code checks them equal. They include `adapter_path`, `prompt_sha256`, `n_prompt_tokens`, `sample_seed` (0) and `max_tokens`. `max_tokens` is the run's total cap of 8,192, not the request's; the request's value is in the side record.
+    - `part` is this process's GPU index, and compose requires it to equal the source row's part.
+    - The adapter directory actually loaded is in the session record (`adapter_dir`), not in the row.
+67. **The final stop token.** Only the continuation's final EOS or stop-token id is stripped (`strip_final_stop`); stop-string tokens stay. `n_continuation_tokens` counts the stored continuation ids.
+68. **Side records.**
+    - There is one per forced row, with the fields `budget_force.SIDE_FIELDS`, written after the shard's rows.
+    - `max_tokens_request` is the `max_tokens` of the request actually sent. Compose requires it to equal 8,192 − B − 3.
+    - On resume, a row without a side record (a process killed between the two appends) gets one derived from the row. A side record without a row stops the run.
+    - This repair needs no engine. It also runs when a part has nothing left to generate, so a later version still writes the side records a killed process lost; the session record lists them under `side_repair`. Without it, compose would refuse the run and no later version could complete it.
+    - Compose checks every side field except `continuation_prompt_sha256`. That one needs the A.1 prompt ids, so only its form is checked.
+69. **Order and shards.**
+    - One process runs every budget of its source in one engine load, largest first, so a deadline stop leaves the smaller budgets for the next version.
+    - A shard is `--shard-size` forced outputs of one budget, cut from that budget's items in dataset order.
+    - A part with nothing left to generate does not load the engine.
+70. **Guards on MATH-500.**
+    - The follow-up's own predictions file (`budget_force.FOLLOWUP_PREDICTIONS_RE`, `predictions/<YYYY-MM-DD>-budget-forcing.md`) must be in the checkout. Where git is available, it must also be in the eval commit's tree. It is not committed today, so MATH-500 generation is refused by construction.
+    - The DEV pilot must have passed (plan §6, `budget_force.check_dev_pilot`). The checkout must hold the three records `budget_force.DEV_PILOT_CHECKS`. Each must be the check record of its run on DEV, with `all_pass` true, every test M1–M5 passed, and M2 run on the composed rows. Where git is available, each must also be in the eval commit with the same bytes. The predictions file is committed before the pilot (plan §6 steps 2–3), so the predictions guard alone does not show that the pilot passed. `bf_math500.py` checks the same three records before pip and the anchor, so a closed gate costs no quota.
+    - The GPU layout must be the source's. The source rows' parts must be exactly 0 … n-gpus − 1, and every problem of this process's share must be in source part `--gpu`. Any other layout would write rows that compose refuses on `part`.
+    - `--prereg-commit` stays the §8 commit (`2a81e0e…`). The bonus pass requires one pre-registration commit over every row of the call, and the kept rows carry that one.
+    - The session must be fresh: not one of the source's sessions. The analysis tells forced rows from kept rows by their session.
+    - The source rows must carry the manifest's logit bias and R's adapter sha256 and settings.
+    - The anchor rule is the one `generate.prepare` applies.
+71. **The §5.12 checklist** uses `generate.py`'s functions for items 1–8.
+    - Item 2, the 4,096-token cap check, runs as for every run (about 10 minutes per process with LoRA).
+    - Item 4 runs twice: on the canonical kwargs (`4_sampling`) and on the requests actually sent (`4_continuation_requests`).
+    - The session record keeps `checklist_ran`.
+72. **Compose is all-or-nothing.** It refuses an existing composed file with other bytes, and a composed part file that the source does not have.
+    - Beyond the checks the task lists, it also requires the forced rows' settings (`C.RERUN_FIELDS`), part and pre-registration commit to equal the source's, a forced session that is not a source session, a complete source with one bias, and a valid raw row everywhere.
+    - It loads the pinned base tokenizer (`--local-files-only` reads it from the Hugging Face cache). Every forced row's text must start with `decode(the source's first B ids + the close ids, skip_special_tokens=True)`, the call `generate` uses. A text that only contains `"</think>"` somewhere is refused.
+    - A forced row has `finish_reason` "length" exactly when it has 8,192 ids. The continuation's `max_tokens` is 8,192 − B − 3, so a length stop fills the cap. A stop-string stop that completes exactly at the 8,192nd id would also be refused (fail closed). In the ten sources' 5,000 rows (counted 2026-12-02), every "length" row has 8,192 ids, every row of 8,192 ids is "length", and no row stopped on a stop string.
+    - On MATH-500 every source row (kept or forced) must be the row the single pass scored. It is checked against R's committed `results/scores/<R>.jsonl`: one score row per source row, equal on every field a score row copies from the raw row (`budget_force.RAW_COPIED`, equal to `score.py`'s `RAW_COPIED`), and `think_closed` equal to "151668 is in the source's ids". Score rows hold neither `output_text` nor `output_token_ids`, so a change to a source row's text alone, with ids and fields unchanged, is not visible to this check. A missing score file is a hard stop. On DEV this check is skipped.
+    - On MATH-500 a forced row's session must also be none of the sessions in `results/scores/single_pass.json` (e.g. B0's), not only none of the source's. A missing `single_pass.json` is a hard stop.
+    - Kept lines are byte-identical to the source lines except `run_id`.
+    - `--limit N` (DEV) composes the first N DEV problems only.
+73. **The mechanics tests (`check`).** `check` runs after compose: on DEV for the pilot, and on MATH-500 on every derived run before the bonus pass. It prints and writes counts only.
+    - M2 compares every kept row of the composed run with its source row, and checks that no kept output has a forced row. Without a composed file, or with a composed file that lacks a kept row, M2 is "not run" (`ran` false, `pass` false). `all_pass` is then false and `check` exits 1. There is no flag for a check before compose: a record that opens the MATH-500 gate must show M2 run.
+    - In M3, "a stop-string hit inside the prefix" means either a decoded prefix that contains a stop string, or a continuation stopped by a stop string with empty text.
+    - M3 also reports, as a count and not a pass condition, how many continuations start with "Problem:". vLLM matches the stop string `"\n\nProblem:"` in generated text only, and the continuation prompt ends in `\n\n`. One uninterrupted generation would have stopped there.
+    - M5 means the text starts with `decode(first B + 3 ids)`. The number of continuation texts equal to `decode(continuation ids)` is reported but is not a pass condition, because stop-string stops and incremental detokenization legitimately differ from it.
+74. **The analysis.**
+    - Every run is read at sample 0.
+    - The cascade is computed with fallback B0 and again with B0z. It reports D(cascade, R) and D(cascade, fallback) with the pinned matrices of `analysis/stats.py`.
+    - Forced rows are the rows whose session is none of R's. Every kept row must have R's `correct` and `correct_strict`, or the script stops.
+    - The "none" point of the grid is R's own accuracy. Students the single pass cut are left out.
+    - There is no Holm family: every p-value is unadjusted.
+75. **The Kaggle kernel** (`eval/kaggle/bf_math500.py`).
+    - It runs the session anchor through `run_session.py run --runs B0-anchor-<session>`, which `run_session.py` supports as it stands.
+    - It copies earlier versions' `raw/bf/` files, anchors and session files itself, because `--resume-from` does not look in `raw/bf/`. It never attaches the source run's output as `--resume-from`.
+    - It passes no `--budgets`, so `budget_force.py` takes the budgets from `C.bf_budgets_for`.
+    - For deviation 8 it uses the students' 242 s per output. A continuation is at most 4,093 tokens, so this value is conservative.
+    - The DEV pilot fetches the base weights once before the two processes start.
+    - On MATH-500 it refuses to start, before pip and the anchor, unless the code input holds the three DEV-pilot records with `all_pass` true and M2 run (reading 70). The pilot itself (`DATASET = "dev"`) needs none.
+    - The DEV pilot's source input is the k1122-row3 output (`raw/dev/N1k-s0.part-*.jsonl`, sample 0). The k1122-row3b output also holds `raw/dev/N1k-s0.part-*.jsonl`, but with samples 0–3; `check_source` refuses it, and attaching both is refused by the cell (`one()`).
+76. **`stats.*` after the bonus pass.** Each budget-forcing session generates its own B0 anchor (`B0-anchor-<session>`), which is scored in the bonus pass with the derived run. `analysis/stats.py` reads every scored `B0-anchor-*` file as a post-pass session.
+    - After such an anchor is scored, a fresh `analysis/stats.py` run differs from the committed `results/summary/stats.json` in `meta.run_ids` and `meta.score_commits`, and gains `sessions.post_pass_sessions` (written only when a post-pass anchor exists, so absent today); `meta.stats_commit` changes too. Every verdict stays equal. The derived runs themselves never enter `stats.py`.
+    - `stats.*` is then regenerated and committed, with a `docs/decisions.md` entry that says why it changed and that no verdict changed.
+
+Not verified without the DEV pilot (vLLM 0.33.0; the pilot's M1–M5 test them):
+- vLLM accepts a token prompt that ends in [198, 151668, 271] and applies the LoRA to its prefill as for any prompt.
+- Stop strings are matched on generated text only, never across the prompt (M3).
+- `CompletionOutput.text` is the continuation only, detokenized cleanly after the prompt's last ids (M5).
+- On an EOS stop the EOS id is in `token_ids`, as for every other run.
+- `max_tokens` counts new tokens only, and a request whose prompt + `max_tokens` fits `max_model_len` gets all of them.
+- The deviation-3 bias applies from the continuation's first token, so a continuation may write another `</think>`. The scored region is after the last one.
+- Seed 0 with the new prompt is a fresh random stream, not the continuation of the source's stream (plan §3).
