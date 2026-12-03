@@ -4,7 +4,7 @@ Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by
 
 ## 2026-12-02 · §6.3 teacher reference values (Yihan)
 
-Written at 22:30 ET (2026-12-03 03:30Z) by Claude Mythos 5.2 on the Mac, before the single scoring pass. It uses training and DEV targets only; no MATH-500 output was read and nothing was scored.
+Written at 22:12 ET (2026-12-03 03:12Z) by Claude Mythos 5.2 on the Mac, before the single scoring pass. It uses training and DEV targets only; no MATH-500 output was read and nothing was scored.
 
 - **Command:** `python eval/markers.py teacher --local-files-only`, in the prep env (transformers 5.23.0, the pinned base tokenizer `Qwen/Qwen3-4B-Base@906bfd4b…`), with a clean tree at `bc6cb85` (the file's `eval_commit`).
 - **Inputs:** `data/train/N1k.jsonl` (1,000 rows, sha256 `a0f09a6f…`) and `data/dev/DEV.jsonl` (200 rows, sha256 `3b6e37a0…`).
