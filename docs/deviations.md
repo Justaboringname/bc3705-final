@@ -35,6 +35,7 @@ Every change after the pre-registration commit `2a81e0e` gets a row here (protoc
 >   - N3k-s0 on `justaboringname`: two batch versions were pushed and neither started, so no rows exist. `justaboringname/bc3705-k1128-n3k-s0-v1` (pushed 2026-11-28 03:45:00Z) showed QUEUED in the API but was missing from Active Events. It was cancelled on 2026-11-29 at about 22:30Z. `justaboringname/bc3705-k1130-n3k-s0-v1` (pushed 2026-11-30 00:01:28Z) was cancelled at 04:29Z, so that N3k-s0 is not generated twice.
 >   - An interactive GPU session of the k1128 notebook was opened on 2026-11-29 only to test whether the account could get a GPU at all. It started at about 23:53Z and was stopped at 00:01Z without running any cell (§5.11). It used 0.12 h of quota.
 >   - If N3k-s0 is queued on more than one account, only the first version to start runs, and the others are cancelled. Two versions started on the same UTC day would both take the session id `k1130-n3k-s0-v1`.
+> - **Row 19 is logged by Yihan, written with Claude, on 2026-12-02 at 22:25 ET (2026-12-03 03:25Z)**, in the commit that adds this line, before the single scoring pass (§8). At this commit `results/scores/` holds `B0m.jsonl` only and no `single_pass.json`: no output of a trained checkpoint has been scored. The row is Yihan's decision and stands from this commit. Emily confirms or rejects it here. The scoring pass is not held for her answer, so it will come when scores are already known; the row's details say so.
 
 The table gives each row in short form. The full text follows under "Row details", and where the two differ, the details govern. "L" numbers refer to lines of `docs/protocol-distillation.md`; the file is unchanged since `2a81e0e`.
 
@@ -58,6 +59,7 @@ The table gives each row in short form. The full text follows under "Row details
 | 16 | 2026-11-27 | row 14 "Order" (as kept by row 15) | **Record, confirmed by both (Yihan on 2026-11-30).** N300-s1 (run 9 of §9.5) started on `emilylzy` at 2026-11-28 02:58:54Z after H1k-s0 (run 7) had started on `miumiuxia` (owner's report), but before N3k-s0 (run 8) was confirmed started. | Emily chose to start it right after the quota refresh. H(1) = 95.99 h against 144 h (L656 recompute, decisions.md 2026-11-24), so no further §9.4 cut is possible and the order rule protects no cut decision. | compute | N300-s1 (order only) | No | Emily, Yihan |
 | 17 | 2026-11-29 | row 15 account split | **Record, confirmed by both (Yihan on 2026-11-30).** H1k-s0 and N100-d1 move from `miumiuxia` and `zoe309` to `emilylzy`. Both were pushed by CLI at 2026-11-29 17:37:38Z and 17:37:40Z (kernels `emilylzy/bc3705-h1k-s0-v1`, `emilylzy/bc3705-n100-d1-v1`), with the unchanged `student_math500.py` of `db3a63c` and only `RUN` set. | The owners' first versions (`miumiuxia/notebook9cc18cfaf0`, `zoe309/notebookaabcb9a737`, 2026-11-28 ~03:00Z) stopped at once with a Python syntax error from a bad paste (extra text in the cell), wrote no rows and were not re-run; on gate-3 day, running both on one account by CLI was the fastest safe option. `emilylzy` had 20.23 h left (9.77 h used by N300-s1). | compute | H1k-s0, N100-d1 (account only) | No | Emily, Yihan |
 | 18 | 2026-11-29 | row 15 account split; §9.3 gate 3 (L1022–1024); §9.4 step 4 | **Confirmed by both (Yihan on 2026-11-30).** N3k-s0 moves from `justaboringname` to `zoe309` (notebook `zoe309/notebookaabcb9a737`, run by its owner; queued 2026-11-30 ~04:25Z, quota 29h59m available before). The single scoring pass (§8) waits until N3k-s0 is generated, instead of cutting it at gate 3. | Yihan's account could not start sessions. Gate 3's criteria (the never-cut runs, N300-s1 and E1-s0 generated) are met; only the descriptive N3k-s0 is late. Its expected end is about 15:00Z on 11/30. No student output has been scored. | compute | N3k-s0 (account and timing); the date of the single scoring pass | No | Emily, Yihan |
+| 19 | 2026-12-02 | §9.4 step 1 (L1030, L1033); §6.3 (L755); §7.9 (L882, L888, L892) | **Logged by Yihan before the single scoring pass; Emily's confirmation is open.** Every step-1 run is cut: N1k-ep1, N1k-ep2, S1k-s0, Q17-N300, Q17-N1k, the GSM8K runs and the §6.3 DEV marker-sensitivity runs. None has been generated. Ref and the §5.9 re-run are not in the cut order and stay owed. | L1030 wants a cut logged before any trained checkpoint is scored, and rows 9–13 left step 1 undecided. The runs that could still be made cost about 49 quota h in eight or more versions, after Ref (≈ 33 h) and the re-run (≈ 1.9 h), before the 12/9 draft. Q17 and GSM8K are also not implemented. No cut run is in a contrast. | compute and calendar (rates of row 6 and decisions.md 2026-11-24; quota read 2026-12-03 03:08Z) | N1k-ep1, N1k-ep2, S1k-s0, Q17-N300, Q17-N1k, GSM8K-*, the DEV sensitivity runs; the report's §7.9 and §10 statements about them | No | Yihan (Emily open) |
 
 ## Row details
 
@@ -623,3 +625,43 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 **Why this is safe.** No student output has been scored (only B0m, at gate 1b). N3k-s0 is descriptive: no prediction, not in the Holm family, not on the P3 grid. Gate 3's criteria for the confirmatory runs are met.
 
 **Runs affected:** N3k-s0; the date of the single scoring pass. **Re-run?** No.
+
+### Row 19 · §9.4 step 1: the bonus runs and the §6.3 DEV sensitivity runs are cut (logged by Yihan before the single scoring pass; Emily's confirmation is open)
+
+**What the rule says.** L1030: a cut is "logged in `docs/deviations.md` with those numbers and a timestamp before any trained checkpoint is scored". Step 1 of the cut order (L1033) is "the bonus runs: the 1.7B runs, S1k, N1k-ep1 and -ep2, GSM8K, and the DEV marker-sensitivity runs (§6.3)". Rows 9–13 applied steps 2–5 and said of step 1: "These rows do not decide them." Rows 14 and 15 withdrew rows 9–13 and did not mention step 1. So step 1 was still open, and the single scoring pass is the next step.
+
+**State at this commit.** No step-1 run has been generated, on MATH-500 or on DEV, and none is scored.
+- N1k-ep1, N1k-ep2: the two checkpoints exist (`epoch_sha256` in `configs/runs/N1k-s0.yaml`). They were never generated.
+- S1k-s0: its config exists, but it was never trained (no `results/runs/S1k-s0.json`).
+- Q17-N300, Q17-N1k: Qwen3-1.7B-Base was never pinned (§3.1 L209; §12 L1198), no run was trained, and the eval code does not support the runs (INTERFACES reading 19).
+- GSM8K-*: not supported by the eval code (INTERFACES reading 19: it needs a third dataset).
+- DEV sensitivity runs (§6.3 L755, "every core checkpoint is therefore also generated on DEV at k = 1"): none was generated. The DEV outputs that exist come from the week-1 checks (`results/raw/dev/`) and the row-4 pilot (`results/raw/row3/`, `results/raw/row3b/`).
+
+**What they would cost.**
+- Measured rates. On MATH-500 at k = 1 a student costs 0.018529 quota h per sample, so 9.26 h per run (N1k-s0, decisions.md 2026-11-24); the last four student versions took 8.72–10.67 h each (decisions.md 2026-11-30). On DEV under row 3 a student costs 0.025172 quota h per sample and B0 0.003090 (row 6).
+- N1k-ep1 and N1k-ep2: 2 × 9.26 h ≈ 18.5 h, one version each.
+- S1k-s0: training first (§9.1: ≈ 6.5M tokens, about 2.4 h at the measured 762 tokens/s), then ≈ 9.3 h of generation.
+- DEV sensitivity runs: 200 × 0.025172 ≈ 5.0 h for each trained core checkpoint (N100-s0, N300-s0, N1k-s0, C1k-s0), plus B0 again under the bias (row 3; ≈ 0.6 h): ≈ 20.8 h.
+- Together about 49 quota h, in eight or more further versions of up to 12 h. This leaves out Q17 and GSM8K, which would first need a pin, two training runs and eval code.
+- Owed first from the same reserve, and not in the cut order: Ref (≈ 33 quota h, row 7) and the §5.9 re-run (≈ 1.9 h and its anchor).
+- Quota on 2026-12-03 at 03:08Z; the next refresh is 2026-12-05 00:00Z.
+  - `justaboringname`: 29.88 h left (`kaggle quota`). Its batch GPU versions did not start on 11/28–11/30 (row 18); this has not been tested again.
+  - `emilylzy`: about 0.8 h left. `zoe309`: about 20.1 h left. Both are inferred from the version logs and rows 17–18; there is no meter reading.
+  - `miumiuxia`: about 30 h, no reading.
+- Calendar: the draft is due 12/9 (row 7) and the report 12/14. Before the refresh the three accounts that can start batch versions hold about 51 h, and Ref and the re-run take about 35 h of that. After the refresh the quota would be there, but the step-1 runs would be eight or more versions, started and recorded by hand after Ref, in the four days before the draft.
+
+**Decision.** All of step 1 is cut. It is decided on the numbers and the calendar above, and before any output of a trained checkpoint was scored: only B0m has been scored (gate 1b). The score-free health numbers that §8 allows (lengths, hit-limit rates, quota hours) had been looked at for all ten students; they are in decisions.md.
+
+**Consequences for the report.**
+- No training-dynamics points (§7.9 L882). §10's mitigation for "too few steps at small N" ("The N1k-ep1/ep2 points give dynamics", L1076) is not available.
+- No structure control. If C1k ≈ B0, it is read as "content or coherence matters" (L1082), and S1k cannot separate the two.
+- One student size and one benchmark: no 1.7B runs (L1084 stays a limitation) and no GSM8K.
+- No DEV crossing points (§6.3 L755; §7.9 L892). The P3 markers are rescaled against teacher levels from the N1k training targets only. The report states §6.3's caveat: the students' markers come from MATH-500, a different distribution, so a student that copies the teacher exactly can still land at m′ ≠ 1. Row 3's item on regenerating B0 on DEV for these runs (L201 of this file) no longer applies.
+- P1–P5, the Holm family and the P3 grid are unchanged: no cut run is in a contrast (§7.9; the registry lists them as bonus, and §6.3 reports the DEV crossings "next to" the MATH-500 ones).
+- Not cut and still owed: Ref and Ref@8k (row 7) and the §5.9 byte-identity re-run. The bonus pass (§8) still scores a re-run and session anchors generated after the single pass.
+
+**Why now.** Row 18's hold ended when N3k-s0 was generated (decisions.md 2026-11-30), so the single scoring pass comes next. Logged after it, this cut could not meet L1030.
+
+**Emily.** Not confirmed yet. The scoring pass is not held for her answer, so she will confirm or reject with scores already known. If she wants one of these runs kept, that is a new row.
+
+**Runs affected:** N1k-ep1, N1k-ep2, S1k-s0, Q17-N300, Q17-N1k, GSM8K-*, the §6.3 DEV sensitivity runs. **Re-run?** No.
