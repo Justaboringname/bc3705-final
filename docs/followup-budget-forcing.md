@@ -128,6 +128,7 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
   - Every session uses the cell `eval/kaggle/bf_math500.py` from `main` with only `SOURCE` changed, and these inputs: `bc3705-code` (its newest version, commit `dca6d22`), `bc3705-data`, the adapter of `SOURCE`, and `justaboringname/bc3705-out-students` as the one input with the source rows.
   - A student with three budgets may not fit in one session (N1k-s0 did, in 8.98 h). If its `VERSION = 1` stops at the 11.5 h deadline guard, a part's log says so, and `VERSION = 2` with the first version's output attached finishes it (`eval/kaggle/README.md` §7, "Resume").
   - One source student runs on one account only, so that no session id is used twice.
+  - Changed by Yihan on 2026-12-03 at 19:25Z: `justaboringname` first runs as many students as its quota allows before the reset (after E1-s0: N300-s1, N3k-s0, H1k-s0), at most two sessions at a time (Kaggle refuses a third: "Maximum batch GPU session count of 2 reached"). Emily's side gets the remainder afterwards; the table's second row is the upper limit of that remainder. Nothing has started on Emily's side.
 
 ## 8. Open points for Emily and Yihan
 

@@ -2,6 +2,15 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-03 · Thinking-budget follow-up: `justaboringname` runs as much as its quota allows first; the remainder goes to Emily afterwards (Yihan)
+
+Written at 14:25 ET (2026-12-03 19:25Z) by Claude Mythos 5.2 on the Mac. It changes the split of the 19:06Z entry below.
+
+- **Decision (Yihan, in chat):** "你先把我能跑的都跑完，然后再发给她". The list has not been sent to Emily, and nothing has started on her side.
+- **Order on `justaboringname`:** N100-d1 (QUEUED since 17:07Z), C1k-s0 (RUNNING, pushed 19:08:56Z), then E1-s0, N300-s1, N3k-s0, H1k-s0. A session is pushed only if its upper estimate (257 s per forced output on its busier GPU, plus 0.45 h) and 1.5 h of margin fit in the quota that is left after the upper estimates of the sessions already pushed.
+- **Quota at 19:25Z:** 15.39 h used, 14.61 h left until 2026-12-05 00:00Z.
+- **Two at a time:** a third push (E1-s0, 19:25Z) was refused by Kaggle with "Maximum batch GPU session count of 2 reached". Nothing was created by it.
+
 ## 2026-12-03 · Thinking-budget follow-up on MATH-500: session `k1203-bf-n1k-s0-v1` (N1k-s0 at B = 4,096 / 2,048 / 1,024) generated in one version; M1–M5 pass; the cost estimate of 68 h was too high (Yihan)
 
 Written at 14:10 ET (2026-12-03 19:10Z) by Claude Mythos 5.2 on the Mac. Row 20 is still a proposal: Emily has not confirmed it. Nothing was scored, and no output text was read.
