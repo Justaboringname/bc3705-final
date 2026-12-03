@@ -1,0 +1,1825 @@
+{
+  "budget_forcing": {
+    "grid_accuracy": {
+      "N100-s0": {
+        "1024": null,
+        "2048": null,
+        "4096": null,
+        "none": 0.73
+      },
+      "N1k-s0": {
+        "1024": null,
+        "2048": null,
+        "4096": null,
+        "none": 0.728
+      },
+      "N300-s0": {
+        "1024": null,
+        "2048": null,
+        "4096": null,
+        "none": 0.754
+      }
+    },
+    "label": "exploratory, post hoc",
+    "not_scored": [
+      "N100-s0@bf4096",
+      "N100-s1@bf4096",
+      "N100-d1@bf4096",
+      "N300-s0@bf4096",
+      "N300-s1@bf4096",
+      "N1k-s0@bf4096",
+      "E1-s0@bf4096",
+      "C1k-s0@bf4096",
+      "N3k-s0@bf4096",
+      "H1k-s0@bf4096",
+      "N100-s0@bf2048",
+      "N100-s0@bf1024",
+      "N300-s0@bf2048",
+      "N300-s0@bf1024",
+      "N1k-s0@bf2048",
+      "N1k-s0@bf1024"
+    ],
+    "runs": {},
+    "scored": []
+  },
+  "cascade": {
+    "by_fallback": {
+      "B0": {
+        "C1k-s0": {
+          "D_cascade_fallback": {
+            "D": -0.216,
+            "acc_a": 0.484,
+            "acc_b": 0.7,
+            "boot_ge_0": 0,
+            "boot_le_0": 10000,
+            "ci90": [
+              -0.256,
+              -0.176
+            ],
+            "ci95": [
+              -0.264,
+              -0.17
+            ],
+            "ci95_above_0": false,
+            "ci95_below_0": true,
+            "contrast": "D(cascade(C1k-s0, B0), B0)",
+            "corr": 0.3633006269166087,
+            "mcnemar_sample0": {
+              "n01": 139,
+              "n10": 31,
+              "p": 1.5706537886231795e-17
+            },
+            "mdd": 0.0679269585435691,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(C1k-s0, B0)",
+              "B0"
+            ],
+            "se_boot": 0.02411613160397733,
+            "se_clt": 0.024245901250621923,
+            "sign": -1,
+            "signflip_count": 0
+          },
+          "D_cascade_student": {
+            "D": 0.018,
+            "acc_a": 0.484,
+            "acc_b": 0.466,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.008,
+              0.028
+            ],
+            "ci95": [
+              0.008,
+              0.03
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(C1k-s0, B0), C1k-s0)",
+            "corr": 0.9645494546565377,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 9,
+              "p": 0.00390625
+            },
+            "mdd": 0.01667422129156468,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.0030996900309969004,
+            "runs": [
+              "cascade(C1k-s0, B0)",
+              "C1k-s0"
+            ],
+            "se_boot": 0.005963750748673122,
+            "se_clt": 0.005951709476392708,
+            "sign": 1,
+            "signflip_count": 30
+          },
+          "acc": {
+            "cascade": 0.484,
+            "fallback": 0.7,
+            "student": 0.466
+          },
+          "fallback": "B0",
+          "fallback_correct_on_them": 9,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 45,
+          "student": "C1k-s0",
+          "student_correct_on_them": 0
+        },
+        "E1-s0": {
+          "D_cascade_fallback": {
+            "D": 0.072,
+            "acc_a": 0.772,
+            "acc_b": 0.7,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.044,
+              0.098
+            ],
+            "ci95": [
+              0.04,
+              0.104
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(E1-s0, B0), B0)",
+            "corr": 0.6532868530004339,
+            "mcnemar_sample0": {
+              "n01": 17,
+              "n10": 53,
+              "p": 1.919969240032143e-05
+            },
+            "mdd": 0.0460494325808043,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(E1-s0, B0)",
+              "B0"
+            ],
+            "se_boot": 0.016451140386064433,
+            "se_clt": 0.016436920170438827,
+            "sign": 1,
+            "signflip_count": 0
+          },
+          "D_cascade_student": {
+            "D": 0.028,
+            "acc_a": 0.772,
+            "acc_b": 0.744,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.016,
+              0.04
+            ],
+            "ci95": [
+              0.014,
+              0.042
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(E1-s0, B0), E1-s0)",
+            "corr": 0.9264569816565166,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 14,
+              "p": 0.0001220703125
+            },
+            "mdd": 0.020690248777843815,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.00029997000299970003,
+            "runs": [
+              "cascade(E1-s0, B0)",
+              "E1-s0"
+            ],
+            "se_boot": 0.007301752797746028,
+            "se_clt": 0.007385193441226076,
+            "sign": 1,
+            "signflip_count": 2
+          },
+          "acc": {
+            "cascade": 0.772,
+            "fallback": 0.7,
+            "student": 0.744
+          },
+          "fallback": "B0",
+          "fallback_correct_on_them": 14,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 63,
+          "student": "E1-s0",
+          "student_correct_on_them": 0
+        },
+        "H1k-s0": {
+          "D_cascade_fallback": {
+            "D": 0.04,
+            "acc_a": 0.74,
+            "acc_b": 0.7,
+            "boot_ge_0": 9828,
+            "boot_le_0": 221,
+            "ci90": [
+              0.008,
+              0.072
+            ],
+            "ci95": [
+              0.002,
+              0.076
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(H1k-s0, B0), B0)",
+            "corr": 0.5372934846843843,
+            "mcnemar_sample0": {
+              "n01": 37,
+              "n10": 57,
+              "p": 0.04945006525317994
+            },
+            "mdd": 0.054147264172810614,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.05169483051694831,
+            "runs": [
+              "cascade(H1k-s0, B0)",
+              "B0"
+            ],
+            "se_boot": 0.019094946450252063,
+            "se_clt": 0.019327366457652134,
+            "sign": 1,
+            "signflip_count": 516
+          },
+          "D_cascade_student": {
+            "D": 0.032,
+            "acc_a": 0.74,
+            "acc_b": 0.708,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.02,
+              0.046
+            ],
+            "ci95": [
+              0.018,
+              0.048
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(H1k-s0, B0), H1k-s0)",
+            "corr": 0.9229879204094544,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 16,
+              "p": 3.0517578125e-05
+            },
+            "mdd": 0.022073247468599053,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.00019998000199980003,
+            "runs": [
+              "cascade(H1k-s0, B0)",
+              "H1k-s0"
+            ],
+            "se_boot": 0.007940637400878674,
+            "se_clt": 0.007878842066230875,
+            "sign": 1,
+            "signflip_count": 1
+          },
+          "acc": {
+            "cascade": 0.74,
+            "fallback": 0.7,
+            "student": 0.708
+          },
+          "fallback": "B0",
+          "fallback_correct_on_them": 16,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 71,
+          "student": "H1k-s0",
+          "student_correct_on_them": 0
+        },
+        "N100-d1": {
+          "D_cascade_fallback": {
+            "D": 0.048,
+            "acc_a": 0.748,
+            "acc_b": 0.7,
+            "boot_ge_0": 9955,
+            "boot_le_0": 63,
+            "ci90": [
+              0.016,
+              0.08
+            ],
+            "ci95": [
+              0.01,
+              0.086
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N100-d1, B0), B0)",
+            "corr": 0.5347870858329488,
+            "mcnemar_sample0": {
+              "n01": 35,
+              "n10": 59,
+              "p": 0.01720959558593046
+            },
+            "mdd": 0.05404491509841945,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.018198180181981802,
+            "runs": [
+              "cascade(N100-d1, B0)",
+              "B0"
+            ],
+            "se_boot": 0.019152363046397856,
+            "se_clt": 0.019290833899681222,
+            "sign": 1,
+            "signflip_count": 181
+          },
+          "D_cascade_student": {
+            "D": 0.016,
+            "acc_a": 0.748,
+            "acc_b": 0.732,
+            "boot_ge_0": 10000,
+            "boot_le_0": 3,
+            "ci90": [
+              0.008,
+              0.026
+            ],
+            "ci95": [
+              0.006,
+              0.028
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N100-d1, B0), N100-d1)",
+            "corr": 0.9592628265520671,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 8,
+              "p": 0.0078125
+            },
+            "mdd": 0.01573660721656867,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.008399160083991601,
+            "runs": [
+              "cascade(N100-d1, B0)",
+              "N100-d1"
+            ],
+            "se_boot": 0.005547156905566444,
+            "se_clt": 0.005617036781471955,
+            "sign": 1,
+            "signflip_count": 83
+          },
+          "acc": {
+            "cascade": 0.748,
+            "fallback": 0.7,
+            "student": 0.732
+          },
+          "fallback": "B0",
+          "fallback_correct_on_them": 8,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 40,
+          "student": "N100-d1",
+          "student_correct_on_them": 0
+        },
+        "N100-s0": {
+          "D_cascade_fallback": {
+            "D": 0.056,
+            "acc_a": 0.756,
+            "acc_b": 0.7,
+            "boot_ge_0": 9991,
+            "boot_le_0": 20,
+            "ci90": [
+              0.024,
+              0.086
+            ],
+            "ci95": [
+              0.018,
+              0.094
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N100-s0, B0), B0)",
+            "corr": 0.5426324911441781,
+            "mcnemar_sample0": {
+              "n01": 32,
+              "n10": 60,
+              "p": 0.004609105461459266
+            },
+            "mdd": 0.05333712841052458,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.0040995900409959,
+            "runs": [
+              "cascade(N100-s0, B0)",
+              "B0"
+            ],
+            "se_boot": 0.01884288283101443,
+            "se_clt": 0.019038195970512102,
+            "sign": 1,
+            "signflip_count": 40
+          },
+          "D_cascade_student": {
+            "D": 0.026,
+            "acc_a": 0.756,
+            "acc_b": 0.73,
+            "boot_ge_0": 10000,
+            "boot_le_0": 1,
+            "ci90": [
+              0.014,
+              0.04
+            ],
+            "ci95": [
+              0.012,
+              0.042
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N100-s0, B0), N100-s0)",
+            "corr": 0.9236545069984933,
+            "mcnemar_sample0": {
+              "n01": 1,
+              "n10": 14,
+              "p": 0.0009765625
+            },
+            "mdd": 0.021476582266081554,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.0013998600139986002,
+            "runs": [
+              "cascade(N100-s0, B0)",
+              "N100-s0"
+            ],
+            "se_boot": 0.007677826798152863,
+            "se_clt": 0.007665867926211894,
+            "sign": 1,
+            "signflip_count": 13
+          },
+          "acc": {
+            "cascade": 0.756,
+            "fallback": 0.7,
+            "student": 0.73
+          },
+          "fallback": "B0",
+          "fallback_correct_on_them": 14,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 66,
+          "student": "N100-s0",
+          "student_correct_on_them": 1
+        },
+        "N100-s1": {
+          "D_cascade_fallback": {
+            "D": 0.068,
+            "acc_a": 0.768,
+            "acc_b": 0.7,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.038,
+              0.098
+            ],
+            "ci95": [
+              0.032,
+              0.102
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N100-s1, B0), B0)",
+            "corr": 0.5914142364910125,
+            "mcnemar_sample0": {
+              "n01": 24,
+              "n10": 58,
+              "p": 0.0002219640349933781
+            },
+            "mdd": 0.050068551334632574,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.00029997000299970003,
+            "runs": [
+              "cascade(N100-s1, B0)",
+              "B0"
+            ],
+            "se_boot": 0.017751716355985367,
+            "se_clt": 0.01787150753470804,
+            "sign": 1,
+            "signflip_count": 2
+          },
+          "D_cascade_student": {
+            "D": 0.032,
+            "acc_a": 0.768,
+            "acc_b": 0.736,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.02,
+              0.046
+            ],
+            "ci95": [
+              0.018,
+              0.048
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N100-s1, B0), N100-s1)",
+            "corr": 0.9176991430592691,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 16,
+              "p": 3.0517578125e-05
+            },
+            "mdd": 0.022073247468599053,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(N100-s1, B0)",
+              "N100-s1"
+            ],
+            "se_boot": 0.00782774859105736,
+            "se_clt": 0.007878842066230875,
+            "sign": 1,
+            "signflip_count": 0
+          },
+          "acc": {
+            "cascade": 0.768,
+            "fallback": 0.7,
+            "student": 0.736
+          },
+          "fallback": "B0",
+          "fallback_correct_on_them": 16,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 67,
+          "student": "N100-s1",
+          "student_correct_on_them": 0
+        },
+        "N1k-s0": {
+          "D_cascade_fallback": {
+            "D": 0.052,
+            "acc_a": 0.752,
+            "acc_b": 0.7,
+            "boot_ge_0": 9974,
+            "boot_le_0": 36,
+            "ci90": [
+              0.02,
+              0.082
+            ],
+            "ci95": [
+              0.016,
+              0.09
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N1k-s0, B0), B0)",
+            "corr": 0.553816825715329,
+            "mcnemar_sample0": {
+              "n01": 32,
+              "n10": 58,
+              "p": 0.008045928133225098
+            },
+            "mdd": 0.05280840290708957,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.008799120087991202,
+            "runs": [
+              "cascade(N1k-s0, B0)",
+              "B0"
+            ],
+            "se_boot": 0.018775062218169335,
+            "se_clt": 0.018849472279361585,
+            "sign": 1,
+            "signflip_count": 87
+          },
+          "D_cascade_student": {
+            "D": 0.024,
+            "acc_a": 0.752,
+            "acc_b": 0.728,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.014,
+              0.036
+            ],
+            "ci95": [
+              0.012,
+              0.038
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N1k-s0, B0), N1k-s0)",
+            "corr": 0.9395029708789443,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 12,
+              "p": 0.00048828125
+            },
+            "mdd": 0.019194822223588745,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.00039996000399960006,
+            "runs": [
+              "cascade(N1k-s0, B0)",
+              "N1k-s0"
+            ],
+            "se_boot": 0.006840670268107629,
+            "se_clt": 0.0068514147274511905,
+            "sign": 1,
+            "signflip_count": 3
+          },
+          "acc": {
+            "cascade": 0.752,
+            "fallback": 0.7,
+            "student": 0.728
+          },
+          "fallback": "B0",
+          "fallback_correct_on_them": 12,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 62,
+          "student": "N1k-s0",
+          "student_correct_on_them": 0
+        },
+        "N300-s0": {
+          "D_cascade_fallback": {
+            "D": 0.092,
+            "acc_a": 0.792,
+            "acc_b": 0.7,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.064,
+              0.12
+            ],
+            "ci95": [
+              0.058,
+              0.126
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N300-s0, B0), B0)",
+            "corr": 0.6000124873825419,
+            "mcnemar_sample0": {
+              "n01": 17,
+              "n10": 63,
+              "p": 2.2661405044675457e-07
+            },
+            "mdd": 0.04882153996319044,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(N300-s0, B0)",
+              "B0"
+            ],
+            "se_boot": 0.01737739042577455,
+            "se_clt": 0.017426398328898456,
+            "sign": 1,
+            "signflip_count": 0
+          },
+          "D_cascade_student": {
+            "D": 0.038,
+            "acc_a": 0.792,
+            "acc_b": 0.754,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.024,
+              0.052
+            ],
+            "ci95": [
+              0.022,
+              0.056
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N300-s0, B0), N300-s0)",
+            "corr": 0.8971957260340849,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 19,
+              "p": 3.814697265625e-06
+            },
+            "mdd": 0.02397910110319327,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(N300-s0, B0)",
+              "N300-s0"
+            ],
+            "se_boot": 0.008424639565891323,
+            "se_clt": 0.008559118940292168,
+            "sign": 1,
+            "signflip_count": 0
+          },
+          "acc": {
+            "cascade": 0.792,
+            "fallback": 0.7,
+            "student": 0.754
+          },
+          "fallback": "B0",
+          "fallback_correct_on_them": 19,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 73,
+          "student": "N300-s0",
+          "student_correct_on_them": 0
+        },
+        "N300-s1": {
+          "D_cascade_fallback": {
+            "D": 0.078,
+            "acc_a": 0.778,
+            "acc_b": 0.7,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.05,
+              0.106
+            ],
+            "ci95": [
+              0.044,
+              0.112
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N300-s1, B0), B0)",
+            "corr": 0.5954387872871243,
+            "mcnemar_sample0": {
+              "n01": 21,
+              "n10": 60,
+              "p": 1.6935831215860105e-05
+            },
+            "mdd": 0.049522083344697265,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(N300-s1, B0)",
+              "B0"
+            ],
+            "se_boot": 0.017439151270623923,
+            "se_clt": 0.01767645082666923,
+            "sign": 1,
+            "signflip_count": 0
+          },
+          "D_cascade_student": {
+            "D": 0.026,
+            "acc_a": 0.778,
+            "acc_b": 0.752,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.014,
+              0.038
+            ],
+            "ci95": [
+              0.014,
+              0.04
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N300-s1, B0), N300-s1)",
+            "corr": 0.9301859354186225,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 13,
+              "p": 0.000244140625
+            },
+            "mdd": 0.019958124015391324,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.00039996000399960006,
+            "runs": [
+              "cascade(N300-s1, B0)",
+              "N300-s1"
+            ],
+            "se_boot": 0.007111129081635459,
+            "se_clt": 0.007123868260853508,
+            "sign": 1,
+            "signflip_count": 3
+          },
+          "acc": {
+            "cascade": 0.778,
+            "fallback": 0.7,
+            "student": 0.752
+          },
+          "fallback": "B0",
+          "fallback_correct_on_them": 13,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 62,
+          "student": "N300-s1",
+          "student_correct_on_them": 0
+        },
+        "N3k-s0": {
+          "D_cascade_fallback": {
+            "D": -0.008,
+            "acc_a": 0.692,
+            "acc_b": 0.7,
+            "boot_ge_0": 3753,
+            "boot_le_0": 6582,
+            "ci90": [
+              -0.044,
+              0.028
+            ],
+            "ci95": [
+              -0.05,
+              0.034
+            ],
+            "ci95_above_0": false,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N3k-s0, B0), B0)",
+            "corr": 0.42351613129839555,
+            "mcnemar_sample0": {
+              "n01": 63,
+              "n10": 59,
+              "p": 0.7860578568938605
+            },
+            "mdd": 0.061942897080729656,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.781021897810219,
+            "runs": [
+              "cascade(N3k-s0, B0)",
+              "B0"
+            ],
+            "se_boot": 0.021975836081868413,
+            "se_clt": 0.02210994571225352,
+            "sign": -1,
+            "signflip_count": 7810
+          },
+          "D_cascade_student": {
+            "D": 0.028,
+            "acc_a": 0.692,
+            "acc_b": 0.664,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.016,
+              0.04
+            ],
+            "ci95": [
+              0.014,
+              0.044
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N3k-s0, B0), N3k-s0)",
+            "corr": 0.937857189501583,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 14,
+              "p": 0.0001220703125
+            },
+            "mdd": 0.020690248777843815,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.00019998000199980003,
+            "runs": [
+              "cascade(N3k-s0, B0)",
+              "N3k-s0"
+            ],
+            "se_boot": 0.007393501534894996,
+            "se_clt": 0.007385193441226076,
+            "sign": 1,
+            "signflip_count": 1
+          },
+          "acc": {
+            "cascade": 0.692,
+            "fallback": 0.7,
+            "student": 0.664
+          },
+          "fallback": "B0",
+          "fallback_correct_on_them": 14,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 52,
+          "student": "N3k-s0",
+          "student_correct_on_them": 0
+        }
+      },
+      "B0z": {
+        "C1k-s0": {
+          "D_cascade_fallback": {
+            "D": -0.142,
+            "acc_a": 0.48,
+            "acc_b": 0.622,
+            "boot_ge_0": 0,
+            "boot_le_0": 10000,
+            "ci90": [
+              -0.182,
+              -0.102
+            ],
+            "ci95": [
+              -0.19,
+              -0.094
+            ],
+            "ci95_above_0": false,
+            "ci95_below_0": true,
+            "contrast": "D(cascade(C1k-s0, B0z), B0z)",
+            "corr": 0.377461650531537,
+            "mcnemar_sample0": {
+              "n01": 116,
+              "n10": 45,
+              "p": 2.0563993571295432e-08
+            },
+            "mdd": 0.0689031509832811,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(C1k-s0, B0z)",
+              "B0z"
+            ],
+            "se_boot": 0.0244479087249626,
+            "se_clt": 0.024594344136956655,
+            "sign": -1,
+            "signflip_count": 0
+          },
+          "D_cascade_student": {
+            "D": 0.014,
+            "acc_a": 0.48,
+            "acc_b": 0.466,
+            "boot_ge_0": 10000,
+            "boot_le_0": 12,
+            "ci90": [
+              0.006,
+              0.024
+            ],
+            "ci95": [
+              0.004,
+              0.026
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(C1k-s0, B0z), C1k-s0)",
+            "corr": 0.9723069340658121,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 7,
+              "p": 0.015625
+            },
+            "mdd": 0.014735200166737376,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.0164983501649835,
+            "runs": [
+              "cascade(C1k-s0, B0z)",
+              "C1k-s0"
+            ],
+            "se_boot": 0.0052064711402420565,
+            "se_clt": 0.005259593772650756,
+            "sign": 1,
+            "signflip_count": 164
+          },
+          "acc": {
+            "cascade": 0.48,
+            "fallback": 0.622,
+            "student": 0.466
+          },
+          "fallback": "B0z",
+          "fallback_correct_on_them": 7,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 45,
+          "student": "C1k-s0",
+          "student_correct_on_them": 0
+        },
+        "E1-s0": {
+          "D_cascade_fallback": {
+            "D": 0.146,
+            "acc_a": 0.768,
+            "acc_b": 0.622,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.112,
+              0.18
+            ],
+            "ci95": [
+              0.104,
+              0.186
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(E1-s0, B0z), B0z)",
+            "corr": 0.46074901924087686,
+            "mcnemar_sample0": {
+              "n01": 25,
+              "n10": 98,
+              "p": 2.078916997942999e-11
+            },
+            "mdd": 0.059448327105615775,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(E1-s0, B0z)",
+              "B0z"
+            ],
+            "se_boot": 0.02102331694156568,
+            "se_clt": 0.02121953197113801,
+            "sign": 1,
+            "signflip_count": 0
+          },
+          "D_cascade_student": {
+            "D": 0.024,
+            "acc_a": 0.768,
+            "acc_b": 0.744,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.014,
+              0.036
+            ],
+            "ci95": [
+              0.012,
+              0.038
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(E1-s0, B0z), E1-s0)",
+            "corr": 0.9369790219103092,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 12,
+              "p": 0.00048828125
+            },
+            "mdd": 0.019194822223588745,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.00039996000399960006,
+            "runs": [
+              "cascade(E1-s0, B0z)",
+              "E1-s0"
+            ],
+            "se_boot": 0.006801167969442811,
+            "se_clt": 0.0068514147274511905,
+            "sign": 1,
+            "signflip_count": 3
+          },
+          "acc": {
+            "cascade": 0.768,
+            "fallback": 0.622,
+            "student": 0.744
+          },
+          "fallback": "B0z",
+          "fallback_correct_on_them": 12,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 63,
+          "student": "E1-s0",
+          "student_correct_on_them": 0
+        },
+        "H1k-s0": {
+          "D_cascade_fallback": {
+            "D": 0.108,
+            "acc_a": 0.73,
+            "acc_b": 0.622,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.074,
+              0.142
+            ],
+            "ci95": [
+              0.068,
+              0.148
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(H1k-s0, B0z), B0z)",
+            "corr": 0.5014157936872863,
+            "mcnemar_sample0": {
+              "n01": 30,
+              "n10": 84,
+              "p": 4.253744081497795e-07
+            },
+            "mdd": 0.058333490248651046,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(H1k-s0, B0z)",
+              "B0z"
+            ],
+            "se_boot": 0.020660595838020695,
+            "se_clt": 0.020821601239009276,
+            "sign": 1,
+            "signflip_count": 0
+          },
+          "D_cascade_student": {
+            "D": 0.022,
+            "acc_a": 0.73,
+            "acc_b": 0.708,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.012,
+              0.034
+            ],
+            "ci95": [
+              0.01,
+              0.036
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(H1k-s0, B0z), H1k-s0)",
+            "corr": 0.9469905716550342,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 11,
+              "p": 0.0009765625
+            },
+            "mdd": 0.018396463041394036,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.0010998900109989002,
+            "runs": [
+              "cascade(H1k-s0, B0z)",
+              "H1k-s0"
+            ],
+            "se_boot": 0.006606876920471898,
+            "se_clt": 0.006566447781940088,
+            "sign": 1,
+            "signflip_count": 10
+          },
+          "acc": {
+            "cascade": 0.73,
+            "fallback": 0.622,
+            "student": 0.708
+          },
+          "fallback": "B0z",
+          "fallback_correct_on_them": 11,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 71,
+          "student": "H1k-s0",
+          "student_correct_on_them": 0
+        },
+        "N100-d1": {
+          "D_cascade_fallback": {
+            "D": 0.126,
+            "acc_a": 0.748,
+            "acc_b": 0.622,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.09,
+              0.162
+            ],
+            "ci95": [
+              0.084,
+              0.168
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N100-d1, B0z), B0z)",
+            "corr": 0.4405484334498517,
+            "mcnemar_sample0": {
+              "n01": 32,
+              "n10": 95,
+              "p": 1.935609019546314e-08
+            },
+            "mdd": 0.06120052519621763,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(N100-d1, B0z)",
+              "B0z"
+            ],
+            "se_boot": 0.021510298255791465,
+            "se_clt": 0.021844962916187777,
+            "sign": 1,
+            "signflip_count": 0
+          },
+          "D_cascade_student": {
+            "D": 0.016,
+            "acc_a": 0.748,
+            "acc_b": 0.732,
+            "boot_ge_0": 10000,
+            "boot_le_0": 4,
+            "ci90": [
+              0.008,
+              0.026
+            ],
+            "ci95": [
+              0.006,
+              0.028
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N100-d1, B0z), N100-d1)",
+            "corr": 0.9592628265520671,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 8,
+              "p": 0.0078125
+            },
+            "mdd": 0.015736607216568672,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.007799220077992201,
+            "runs": [
+              "cascade(N100-d1, B0z)",
+              "N100-d1"
+            ],
+            "se_boot": 0.00558287926200141,
+            "se_clt": 0.0056170367814719555,
+            "sign": 1,
+            "signflip_count": 77
+          },
+          "acc": {
+            "cascade": 0.748,
+            "fallback": 0.622,
+            "student": 0.732
+          },
+          "fallback": "B0z",
+          "fallback_correct_on_them": 8,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 40,
+          "student": "N100-d1",
+          "student_correct_on_them": 0
+        },
+        "N100-s0": {
+          "D_cascade_fallback": {
+            "D": 0.122,
+            "acc_a": 0.744,
+            "acc_b": 0.622,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.088,
+              0.156
+            ],
+            "ci95": [
+              0.082,
+              0.162
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N100-s0, B0z), B0z)",
+            "corr": 0.4972791859276122,
+            "mcnemar_sample0": {
+              "n01": 27,
+              "n10": 88,
+              "p": 9.925611878636328e-09
+            },
+            "mdd": 0.058168775461977594,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(N100-s0, B0z)",
+              "B0z"
+            ],
+            "se_boot": 0.020670160244963154,
+            "se_clt": 0.02076280781534023,
+            "sign": 1,
+            "signflip_count": 0
+          },
+          "D_cascade_student": {
+            "D": 0.014,
+            "acc_a": 0.744,
+            "acc_b": 0.73,
+            "boot_ge_0": 10000,
+            "boot_le_0": 13,
+            "ci90": [
+              0.006,
+              0.024
+            ],
+            "ci95": [
+              0.004,
+              0.026
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N100-s0, B0z), N100-s0)",
+            "corr": 0.9645240539959373,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 7,
+              "p": 0.015625
+            },
+            "mdd": 0.014735200166737376,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.013998600139986002,
+            "runs": [
+              "cascade(N100-s0, B0z)",
+              "N100-s0"
+            ],
+            "se_boot": 0.005293274037399112,
+            "se_clt": 0.005259593772650756,
+            "sign": 1,
+            "signflip_count": 139
+          },
+          "acc": {
+            "cascade": 0.744,
+            "fallback": 0.622,
+            "student": 0.73
+          },
+          "fallback": "B0z",
+          "fallback_correct_on_them": 8,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 66,
+          "student": "N100-s0",
+          "student_correct_on_them": 1
+        },
+        "N100-s1": {
+          "D_cascade_fallback": {
+            "D": 0.14,
+            "acc_a": 0.762,
+            "acc_b": 0.622,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.108,
+              0.172
+            ],
+            "ci95": [
+              0.102,
+              0.178
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N100-s1, B0z), B0z)",
+            "corr": 0.5231924156835132,
+            "mcnemar_sample0": {
+              "n01": 20,
+              "n10": 90,
+              "p": 8.637551655996454e-12
+            },
+            "mdd": 0.05614388005885628,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(N100-s1, B0z)",
+              "B0z"
+            ],
+            "se_boot": 0.019693838206056448,
+            "se_clt": 0.02004004008012024,
+            "sign": 1,
+            "signflip_count": 0
+          },
+          "D_cascade_student": {
+            "D": 0.026,
+            "acc_a": 0.762,
+            "acc_b": 0.736,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.014,
+              0.038
+            ],
+            "ci95": [
+              0.014,
+              0.04
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N100-s1, B0z), N100-s1)",
+            "corr": 0.9331424285791718,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 13,
+              "p": 0.000244140625
+            },
+            "mdd": 0.019958124015391324,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.0004999500049995,
+            "runs": [
+              "cascade(N100-s1, B0z)",
+              "N100-s1"
+            ],
+            "se_boot": 0.007143955378489214,
+            "se_clt": 0.007123868260853508,
+            "sign": 1,
+            "signflip_count": 4
+          },
+          "acc": {
+            "cascade": 0.762,
+            "fallback": 0.622,
+            "student": 0.736
+          },
+          "fallback": "B0z",
+          "fallback_correct_on_them": 13,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 67,
+          "student": "N100-s1",
+          "student_correct_on_them": 0
+        },
+        "N1k-s0": {
+          "D_cascade_fallback": {
+            "D": 0.122,
+            "acc_a": 0.744,
+            "acc_b": 0.622,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.086,
+              0.156
+            ],
+            "ci95": [
+              0.08,
+              0.162
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N1k-s0, B0z), B0z)",
+            "corr": 0.46892587975111005,
+            "mcnemar_sample0": {
+              "n01": 30,
+              "n10": 91,
+              "p": 2.495730943402904e-08
+            },
+            "mdd": 0.05976919820108058,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(N1k-s0, B0z)",
+              "B0z"
+            ],
+            "se_boot": 0.021062256309903896,
+            "se_clt": 0.021334063948744934,
+            "sign": 1,
+            "signflip_count": 0
+          },
+          "D_cascade_student": {
+            "D": 0.016,
+            "acc_a": 0.744,
+            "acc_b": 0.728,
+            "boot_ge_0": 10000,
+            "boot_le_0": 5,
+            "ci90": [
+              0.008,
+              0.026
+            ],
+            "ci95": [
+              0.006,
+              0.028
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N1k-s0, B0z), N1k-s0)",
+            "corr": 0.9596541649896781,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 8,
+              "p": 0.0078125
+            },
+            "mdd": 0.01573660721656867,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.008399160083991601,
+            "runs": [
+              "cascade(N1k-s0, B0z)",
+              "N1k-s0"
+            ],
+            "se_boot": 0.0056730311411301824,
+            "se_clt": 0.005617036781471955,
+            "sign": 1,
+            "signflip_count": 83
+          },
+          "acc": {
+            "cascade": 0.744,
+            "fallback": 0.622,
+            "student": 0.728
+          },
+          "fallback": "B0z",
+          "fallback_correct_on_them": 8,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 62,
+          "student": "N1k-s0",
+          "student_correct_on_them": 0
+        },
+        "N300-s0": {
+          "D_cascade_fallback": {
+            "D": 0.166,
+            "acc_a": 0.788,
+            "acc_b": 0.622,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.134,
+              0.198
+            ],
+            "ci95": [
+              0.128,
+              0.204
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N300-s0, B0z), B0z)",
+            "corr": 0.5341659096803778,
+            "mcnemar_sample0": {
+              "n01": 13,
+              "n10": 96,
+              "p": 8.303445016382139e-17
+            },
+            "mdd": 0.05473148248134676,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(N300-s0, B0z)",
+              "B0z"
+            ],
+            "se_boot": 0.01929781456343418,
+            "se_clt": 0.019535897793682543,
+            "sign": 1,
+            "signflip_count": 0
+          },
+          "D_cascade_student": {
+            "D": 0.034,
+            "acc_a": 0.788,
+            "acc_b": 0.754,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.022,
+              0.048
+            ],
+            "ci95": [
+              0.02,
+              0.05
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N300-s0, B0z), N300-s0)",
+            "corr": 0.9080775545256153,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 17,
+              "p": 1.52587890625e-05
+            },
+            "mdd": 0.02272906581572666,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(N300-s0, B0z)",
+              "N300-s0"
+            ],
+            "se_boot": 0.008088482930414798,
+            "se_clt": 0.008112930375552174,
+            "sign": 1,
+            "signflip_count": 0
+          },
+          "acc": {
+            "cascade": 0.788,
+            "fallback": 0.622,
+            "student": 0.754
+          },
+          "fallback": "B0z",
+          "fallback_correct_on_them": 17,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 73,
+          "student": "N300-s0",
+          "student_correct_on_them": 0
+        },
+        "N300-s1": {
+          "D_cascade_fallback": {
+            "D": 0.158,
+            "acc_a": 0.78,
+            "acc_b": 0.622,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.126,
+              0.19
+            ],
+            "ci95": [
+              0.118,
+              0.196
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N300-s1, B0z), B0z)",
+            "corr": 0.5020339681734183,
+            "mcnemar_sample0": {
+              "n01": 18,
+              "n10": 97,
+              "p": 2.792528455178106e-14
+            },
+            "mdd": 0.05678957582398847,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 9.999000099990002e-05,
+            "runs": [
+              "cascade(N300-s1, B0z)",
+              "B0z"
+            ],
+            "se_boot": 0.01996833240082624,
+            "se_clt": 0.020270515227175413,
+            "sign": 1,
+            "signflip_count": 0
+          },
+          "D_cascade_student": {
+            "D": 0.028,
+            "acc_a": 0.78,
+            "acc_b": 0.752,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.016,
+              0.04
+            ],
+            "ci95": [
+              0.014,
+              0.044
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N300-s1, B0z), N300-s1)",
+            "corr": 0.9247985048685541,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 14,
+              "p": 0.0001220703125
+            },
+            "mdd": 0.02069024877784382,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.00019998000199980003,
+            "runs": [
+              "cascade(N300-s1, B0z)",
+              "N300-s1"
+            ],
+            "se_boot": 0.007414675360463875,
+            "se_clt": 0.0073851934412260765,
+            "sign": 1,
+            "signflip_count": 1
+          },
+          "acc": {
+            "cascade": 0.78,
+            "fallback": 0.622,
+            "student": 0.752
+          },
+          "fallback": "B0z",
+          "fallback_correct_on_them": 14,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 62,
+          "student": "N300-s1",
+          "student_correct_on_them": 0
+        },
+        "N3k-s0": {
+          "D_cascade_fallback": {
+            "D": 0.064,
+            "acc_a": 0.686,
+            "acc_b": 0.622,
+            "boot_ge_0": 9969,
+            "boot_le_0": 46,
+            "ci90": [
+              0.024,
+              0.104
+            ],
+            "ci95": [
+              0.016,
+              0.11
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N3k-s0, B0z), B0z)",
+            "corr": 0.3612977893966661,
+            "mcnemar_sample0": {
+              "n01": 57,
+              "n10": 89,
+              "p": 0.010056475566925294
+            },
+            "mdd": 0.06729416580639987,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.009299070092990702,
+            "runs": [
+              "cascade(N3k-s0, B0z)",
+              "B0z"
+            ],
+            "se_boot": 0.02392262380745438,
+            "se_clt": 0.02402003172037238,
+            "sign": 1,
+            "signflip_count": 92
+          },
+          "D_cascade_student": {
+            "D": 0.022,
+            "acc_a": 0.686,
+            "acc_b": 0.664,
+            "boot_ge_0": 10000,
+            "boot_le_0": 0,
+            "ci90": [
+              0.012,
+              0.034
+            ],
+            "ci95": [
+              0.01,
+              0.036
+            ],
+            "ci95_above_0": true,
+            "ci95_below_0": false,
+            "contrast": "D(cascade(N3k-s0, B0z), N3k-s0)",
+            "corr": 0.9510802585470758,
+            "mcnemar_sample0": {
+              "n01": 0,
+              "n10": 11,
+              "p": 0.0009765625
+            },
+            "mdd": 0.018396463041394036,
+            "n": 500,
+            "n_boot": 10000,
+            "p_signflip": 0.0007999200079992001,
+            "runs": [
+              "cascade(N3k-s0, B0z)",
+              "N3k-s0"
+            ],
+            "se_boot": 0.006613719102595513,
+            "se_clt": 0.006566447781940088,
+            "sign": 1,
+            "signflip_count": 7
+          },
+          "acc": {
+            "cascade": 0.686,
+            "fallback": 0.622,
+            "student": 0.664
+          },
+          "fallback": "B0z",
+          "fallback_correct_on_them": 11,
+          "label": "exploratory, post hoc; a combination of two models",
+          "n_fell_back": 52,
+          "student": "N3k-s0",
+          "student_correct_on_them": 0
+        }
+      }
+    },
+    "label": "exploratory, post hoc; a combination of two models",
+    "rule": "per problem, sample 0: the student's correct if its finish_reason is stop, else the fallback's"
+  },
+  "k": 1,
+  "label": "exploratory, post hoc, unadjusted; nothing here changes a P1-P5 verdict",
+  "meta": {
+    "analysis_commit": "1e03d0ea67aeea8b6353b5741b4c69df01bb0d9a",
+    "bootstrap": "numpy.random.default_rng(3705).integers(0, n, size=(10000, n))",
+    "cut": [],
+    "matrix_sha256": {
+      "bootstrap": "b93f9fd51a1fca7ba06aac63c5185a876ac0f717d2a0220733f603eac63db117",
+      "signflip": "e619f0c19d4e737e781e84a1b31fdfc180949885e598ddf3c2f70d308bb7a662"
+    },
+    "numpy": "2.4.6",
+    "prereg_commit": "2a81e0e0e9992118a2907569b3cbb4d3c2be5885",
+    "run_ids": [
+      "B0",
+      "B0z",
+      "C1k-s0",
+      "E1-s0",
+      "H1k-s0",
+      "N100-d1",
+      "N100-s0",
+      "N100-s1",
+      "N1k-s0",
+      "N300-s0",
+      "N300-s1",
+      "N3k-s0"
+    ],
+    "score_commits": {
+      "B0": [
+        "f1fd066f6831ead45dd178c46fcd99b5b5d70860"
+      ],
+      "B0z": [
+        "f1fd066f6831ead45dd178c46fcd99b5b5d70860"
+      ],
+      "C1k-s0": [
+        "f1fd066f6831ead45dd178c46fcd99b5b5d70860"
+      ],
+      "E1-s0": [
+        "f1fd066f6831ead45dd178c46fcd99b5b5d70860"
+      ],
+      "H1k-s0": [
+        "f1fd066f6831ead45dd178c46fcd99b5b5d70860"
+      ],
+      "N100-d1": [
+        "f1fd066f6831ead45dd178c46fcd99b5b5d70860"
+      ],
+      "N100-s0": [
+        "f1fd066f6831ead45dd178c46fcd99b5b5d70860"
+      ],
+      "N100-s1": [
+        "f1fd066f6831ead45dd178c46fcd99b5b5d70860"
+      ],
+      "N1k-s0": [
+        "f1fd066f6831ead45dd178c46fcd99b5b5d70860"
+      ],
+      "N300-s0": [
+        "f1fd066f6831ead45dd178c46fcd99b5b5d70860"
+      ],
+      "N300-s1": [
+        "f1fd066f6831ead45dd178c46fcd99b5b5d70860"
+      ],
+      "N3k-s0": [
+        "f1fd066f6831ead45dd178c46fcd99b5b5d70860"
+      ]
+    },
+    "signflip": "numpy.random.default_rng(3706).integers(0, 2, size=(10000, n)) * 2 - 1",
+    "single_pass_k": 1,
+    "single_pass_score_commit": "f1fd066f6831ead45dd178c46fcd99b5b5d70860"
+  },
+  "n": 500,
+  "plan": "docs/followup-budget-forcing.md"
+}
