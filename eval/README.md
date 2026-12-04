@@ -134,11 +134,19 @@ python eval/budget_force.py compose --source N1k-s0 --budget 4096 --dataset math
 python eval/budget_force.py check   --source N1k-s0 --budget 4096 --dataset math500   # must pass before scoring
 python eval/score.py --dataset math500 --bonus-pass --run N1k-s0@bf4096 --run B0-anchor-<session>
 python analysis/budget_forcing.py                                          # results/summary/budget_forcing.{json,md}
+# the two replicates (N300-s1@bf4096, N3k-s0@bf4096; deviation row 20) live in a results root of their own:
+mkdir -p results-bfrep/scores
+cp -n results/scores/single_pass.json results/scores/N300-s1.jsonl results/scores/N3k-s0.jsonl results-bfrep/scores/
+python eval/budget_force.py compose --source N300-s1 --budget 4096 --dataset math500 --results-root results-bfrep --source-root results
+python eval/budget_force.py check   --source N300-s1 --budget 4096 --dataset math500 --results-root results-bfrep --source-root results
+python eval/score.py --dataset math500 --bonus-pass --results-root results-bfrep --run N300-s1@bf4096 --run B0-anchor-<its session>
+python analysis/budget_forcing.py                                          # now with the "Replicates" table
 ```
 - `generate` refuses MATH-500 until the follow-up's predictions file is committed and the DEV pilot has passed: the three check records above must be in the checkout (and in the eval commit), each with `all_pass` true and M2 run on the composed rows. It also needs guard (i) with the §8 commit, this session's anchor, the N1k-s0 parity record and the source's GPU layout.
 - `compose` checks the derivation before it writes anything, and never overwrites a composed file with other content. It loads the pinned tokenizer (add `--local-files-only` to use the cache). Every forced row's text must start with the decoded prefix, and a "length" stop must have exactly 8,192 ids. On MATH-500 every source row must equal R's committed score row on the fields score rows copy, and a forced row may carry no session of `single_pass.json`.
 - `check --dataset math500` runs on every derived run before its bonus pass and must pass (exit 0). It prints counts only.
 - `analysis/budget_forcing.py` computes the cascade section from the single-pass scores today. Its budget-forcing section fills in as derived runs are scored.
+- **Replicates** (_added 2026-12-04_; plan §5, deviation row 20, INTERFACES reading 77). The second copy of N300-s1@bf4096 and of N3k-s0@bf4096 goes into `results-bfrep/` (its `raw/` is gitignored), never into `results/`: both N300-s1 sessions are `k1203-bf-n300-s1-v1`, so the files have the same names. The Kaggle output's `results/raw/bf/`, anchor parts, `results/raw/logs/` and `results/sessions/` go to the same places under `results-bfrep/`. `compose` and the bonus pass read `scores/single_pass.json` and `scores/<R>.jsonl` in their results root, hence the two `cp -n` copies; the analysis stops if a copy differs from the original. `budget_force.py` and `score.py` are unchanged. The analysis reads `results-bfrep/scores/` by itself (`--replicate-root` names another folder) and shows the two copies side by side; the replicate enters no other number. Both copies were requested with seed 0, so the replicate is not an independent sample.
 - **`stats.*` after the bonus pass.** Once a budget-forcing session's anchor (`B0-anchor-<session>`) is scored, a fresh `analysis/stats.py` run differs from the committed `results/summary/stats.json` in `meta.run_ids` and `meta.score_commits`, and gains `sessions.post_pass_sessions` (absent today); `meta.stats_commit` changes too. Every verdict stays equal. Regenerate `stats.*` then and commit it with a `docs/decisions.md` entry.
 - The readings the code takes are INTERFACES.md section 17.
 

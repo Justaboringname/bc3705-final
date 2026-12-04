@@ -952,6 +952,42 @@ def test_check_on_math500_after_compose(m500_done, capsys):
         assert rep["all_pass"] is True and rep["tests"]["M2"]["ran"] and rep["n_keys"] == 500
     assert "output_text" not in capsys.readouterr().out
 
+def test_a_replicate_in_a_results_root_of_its_own(m500_done, monkeypatch):
+    """Deviation row 20: a second copy of a derived run lives in a results root of its own (results-bfrep), here with
+    the session id of the first copy, as happened for N300-s1. With byte copies of the source's score file and of
+    single_pass.json there, compose and check run with --results-root <replicate root> --source-root <the source
+    rows>, score.py's checks before grading accept the composed copy, and nothing under the first root changes."""
+    w, b = m500_done, 4096
+    assert BF.main(compose_argv(w, b), problems=w.problems, base_tok=TOK) == 0
+    before = {q: q.read_bytes() for q in sorted(w.res.rglob("*")) if q.is_file()}
+    rep = SimpleNamespace(**{**vars(w), "res": w.tmp / "results-bfrep"})
+    for g in (0, 1):                                                       # the second session, same id: its anchor
+        C.append_jsonl(C.raw_path(C.anchor_run_id(rep.session), g, "math500", rep.res),
+                       [{"unique_id": q.unique_id, "sample_idx": 0} for q in G.anchor_share(w.problems, g, 2)])
+        monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+        assert run_gen(rep, m_argv(rep, g), factory=lambda cfg: StandInVllm(cfg, TOK)) == 0
+    assert [q.name for q in BF.part_files(rid(b), "forced", "math500", rep.res)] == \
+        [q.name for q in BF.part_files(rid(b), "forced", "math500", w.res)]         # same names: never one folder
+    with pytest.raises(SystemExit, match="N1k-s0.jsonl not found"):        # compose reads the score files there
+        BF.main(compose_argv(rep, b), problems=w.problems, base_tok=TOK)
+    for src_file in (C.score_path(SRC, "math500", w.res), C.single_pass_marker(w.res)):
+        dst = rep.res / src_file.relative_to(w.res)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(src_file.read_bytes())
+    assert BF.main(compose_argv(rep, b), problems=w.problems, base_tok=TOK) == 0
+    argv = ["check", "--source", SRC, "--budget", str(b), "--dataset", "math500", "--results-root", str(rep.res),
+            "--source-root", str(w.src)]
+    assert BF.main(argv, problems=w.problems, base_tok=TOK) == 0
+    chk = json.loads(BF.report_path(rid(b), "math500", "check", rep.res).read_text())
+    assert chk["all_pass"] is True and chk["tests"]["M2"]["ran"]
+    comp = C.read_raw(rid(b), "math500", rep.res)
+    assert len(comp) == 500 and {r["session_id"] for r in comp} == {SRC_SESSION, w.session}
+    assert SC.check_raw_rows(comp, rid(b), "math500", {q.unique_id: q for q in w.problems}) == []
+    sp = json.loads(C.single_pass_marker(rep.res).read_text())
+    C.check_score_allowed("math500", [rid(b), C.anchor_run_id(rep.session)], "bonus", single_pass_done=True,
+                          single_pass=sp)
+    assert {q: q.read_bytes() for q in sorted(w.res.rglob("*")) if q.is_file()} == before
+
 # ---------------------------------------------------------------- compose
 
 

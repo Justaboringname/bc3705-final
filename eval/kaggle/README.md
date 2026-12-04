@@ -170,4 +170,6 @@ _Added 2026-12-02._ The plan is [docs/followup-budget-forcing.md](../../docs/fol
 2. Put the output's `results/raw/bf/` (DEV: `results/raw/dev/bf/`) and its anchor parts into the repo's `results/raw/`, and commit `results/sessions/`.
 3. Do not open the output files. On the Mac, run `budget_force.py compose`, then `check`. On DEV, commit the three check records once all pass. On MATH-500, run the bonus pass of `score.py` with this session's anchor only after `check` passes. The commands are in `eval/README.md` step 9.
 
+4. _Added 2026-12-04._ The output of a replicate session (the second copy of N300-s1 or N3k-s0; deviation row 20) goes to the same places under `results-bfrep/`, never under `results/`. The commands are in `eval/README.md` step 9.
+
 Nothing in the cell prints output text, and nothing is scored on Kaggle.

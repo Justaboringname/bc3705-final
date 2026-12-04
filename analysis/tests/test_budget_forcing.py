@@ -172,3 +172,188 @@ def test_a_cut_student_is_left_out(tmp_path):
     res = run(tmp_path, write_world(tmp_path, cut=("N100-d1",)))
     assert "N100-d1" not in res["cascade"]["by_fallback"]["B0"] and len(res["cascade"]["by_fallback"]["B0"]) == 9
     assert res["meta"]["cut"] == ["N100-d1"]
+
+
+# ---------------------------------------------------------------- replicates (plan section 5, deviation row 20)
+
+REP_RUN = "N300-s1@bf4096"
+REP_SESSION = "k1203-bf-n300-s1-v1"       # as in the real case, both copies of N300-s1 carry the same session id
+T_DERIVED, T_REPLICATE = "2026-12-03T22:30:00Z", "2026-12-03T21:00:00Z"
+
+
+def copy_rows(rid, forced_correct, *, timestamp, session=REP_SESSION, tokens=None):
+    """One copy of <R>@bf<B>: R's outputs with i % 5 == 0 forced in `session` at `timestamp`, correct iff
+    forced_correct(i), stopped iff i % 10 == 0, n_gen_tokens tokens(i) where that is given; every other row a copy
+    of R's with run_id replaced."""
+    source, _ = C.bf_parse(rid)
+    out = []
+    for i, r in enumerate(student_rows(source)):
+        if i % 5 == 0:
+            over = {"timestamp": timestamp}
+            if tokens is not None and tokens(i) is not None:
+                over["n_gen_tokens"] = tokens(i)
+            out.append(score_row(rid, i, int(forced_correct(i)), finish="stop" if i % 10 == 0 else "length",
+                                 session=session, **over))
+        else:
+            out.append({**r, "run_id": rid})
+    return out
+
+
+def derived_copy(rid=REP_RUN):
+    return copy_rows(rid, lambda i: i % 20 == 0, timestamp=T_DERIVED)
+
+
+def replicate_copy(rid=REP_RUN):
+    return copy_rows(rid, lambda i: i % 25 == 0, timestamp=T_REPLICATE,
+                     tokens=lambda i: 1234 if i % 50 == 5 else None)
+
+
+def write_replicates(root: Path, reps: dict, *, marker=True, sources=True) -> Path:
+    """The replicate root next to `root`: the replicate score files, and byte copies of single_pass.json and of each
+    source's score file (what compose and the bonus pass read there)."""
+    rep = root.parent / BFA.REPLICATE_DIR
+    for rid, rows in reps.items():
+        C.write_jsonl(C.score_path(rid, "math500", rep), rows)
+        src = C.bf_parse(rid)[0]
+        if sources:
+            C.score_path(src, "math500", rep).write_bytes(C.score_path(src, "math500", root).read_bytes())
+    if marker:
+        C.single_pass_marker(rep).parent.mkdir(parents=True, exist_ok=True)
+        C.single_pass_marker(rep).write_bytes(C.single_pass_marker(root).read_bytes())
+    return rep
+
+
+def test_no_replicate_root_gives_an_empty_section(tmp_path):
+    res = run(tmp_path, write_world(tmp_path, derived={REP_RUN: derived_copy()}))
+    rp = res["replicates"]
+    assert rp["runs"] == {} and rp["no_replicate_score_file"] == list(BFA.REPLICATE_RUNS)
+    assert rp["planned"] == ["N300-s1@bf4096", "N3k-s0@bf4096"] and res["meta"]["replicate_run_ids"] == []
+    assert Path(rp["replicate_root"]) == tmp_path / "results-bfrep"
+    md = (tmp_path / "out" / "budget_forcing.md").read_text()
+    assert "### Replicates (two runs were generated twice)" in md
+    assert "No replicate score file yet for N300-s1@bf4096, N3k-s0@bf4096 (`results-bfrep/scores/<run>.jsonl`)." in md
+    md0 = BFA.render_markdown(run(tmp_path / "b", write_world(tmp_path / "b")))     # no derived run scored either
+    assert "No derived run <R>@bf<B> has a score file yet" in md0 and "No replicate score file yet" in md0
+
+
+def test_replicates_against_a_hand_computation(tmp_path):
+    root = write_world(tmp_path, derived={REP_RUN: derived_copy()})
+    alone = run(tmp_path, root)
+    write_replicates(root, {REP_RUN: replicate_copy()})
+    res = run(tmp_path, root)
+    d = res["replicates"]["runs"][REP_RUN]
+    # kept rows (i % 5 != 0): 200 correct in both copies. Forced (100): derived correct on the 25 multiples of 20,
+    # replicate on the 20 multiples of 25; both on the 5 multiples of 100.
+    assert d["compared"] is True and (d["source"], d["budget"]) == ("N300-s1", 4096)
+    assert d["acc"] == {"derived": 225 / 500, "replicate": 220 / 500}
+    assert d["difference_replicate_minus_derived"] == pytest.approx(-5 / 500)
+    assert (d["n_forced"], d["forced_correct"]) == (100, {"derived": 25, "replicate": 20})
+    assert (d["n_forced_scores_differ"], d["derived_correct_replicate_wrong"],
+            d["derived_wrong_replicate_correct"]) == (35, 20, 15)
+    # of the 65 forced problems with the same score, the 10 with i % 50 == 5 differ in n_gen_tokens
+    assert d["n_forced_same_output_fields"] == 55
+    assert d["forced_sessions"] == {"derived": [REP_SESSION], "replicate": [REP_SESSION]}      # the same id is fine
+    assert d["forced_timestamps"] == {"derived": [T_DERIVED, T_DERIVED], "replicate": [T_REPLICATE, T_REPLICATE]}
+    assert d["score_commits"] == {"derived": ["c" * 40], "replicate": ["c" * 40]}
+    assert d["label"].startswith("exploratory, post hoc; a second copy with the same seed, not an independent draw")
+    assert res["replicates"]["no_replicate_score_file"] == ["N3k-s0@bf4096"]
+    assert res["meta"]["replicate_run_ids"] == [REP_RUN]
+    # the replicate enters nothing else: the derived run's own numbers and the cascade are what they were without it
+    assert res["budget_forcing"] == alone["budget_forcing"] and res["cascade"] == alone["cascade"]
+    assert res["budget_forcing"]["runs"][REP_RUN]["acc"] == 225 / 500
+    assert res["meta"]["run_ids"] == alone["meta"]["run_ids"]
+    md = (tmp_path / "out" / "budget_forcing.md").read_text()
+    assert "| N300-s1@bf4096 | 45.0 | 44.0 | -1.0 | 100 | 25 | 20 | 35 | 20 | 15 | 55 |" in md
+    assert f"- N300-s1@bf4096: forced rows of the derived run from {T_DERIVED} to {T_DERIVED}" in md
+    assert "No replicate score file yet for N3k-s0@bf4096" in md
+    saved = json.loads((tmp_path / "out" / "budget_forcing.json").read_text())
+    assert saved["replicates"]["runs"][REP_RUN]["n_forced_scores_differ"] == 35
+    assert "n_gen_tokens" in saved["replicates"]["output_fields"]
+    assert "session_id" not in saved["replicates"]["output_fields"]
+
+
+def test_a_replicate_root_elsewhere_and_identical_outputs(tmp_path):
+    """--replicate-root names another folder; a replicate whose forced rows equal the derived run's on every output
+    field (the same generation in another session: other timestamps) is compared, with 100 same and 0 differing."""
+    root = write_world(tmp_path, derived={REP_RUN: derived_copy()})
+    rep = write_replicates(root, {REP_RUN: copy_rows(REP_RUN, lambda i: i % 20 == 0, timestamp=T_REPLICATE)})
+    other = tmp_path / "elsewhere" / "rep"
+    other.parent.mkdir()
+    rep.rename(other)
+    res = BFA.run(root, None, None, out_dir=tmp_path / "out", ids=IDS, replicate_root=other)
+    d = res["replicates"]["runs"][REP_RUN]
+    assert (d["n_forced_scores_differ"], d["n_forced_same_output_fields"]) == (0, 100)
+    assert d["difference_replicate_minus_derived"] == 0 and res["replicates"]["replicate_root"] == str(other)
+    assert run(tmp_path, root)["replicates"]["runs"] == {}                    # nothing next to the results root now
+
+
+def test_a_replicate_without_its_scored_derived_run_is_not_compared(tmp_path):
+    root = write_world(tmp_path)
+    write_replicates(root, {"N3k-s0@bf4096": replicate_copy("N3k-s0@bf4096")})
+    res = run(tmp_path, root)
+    d = res["replicates"]["runs"]["N3k-s0@bf4096"]
+    assert d["compared"] is False and "acc" not in d and "no score file under the results root yet" in d["why_not"]
+    assert res["budget_forcing"]["runs"] == {} and "N3k-s0@bf4096" in res["budget_forcing"]["not_scored"]
+    md = (tmp_path / "out" / "budget_forcing.md").read_text()
+    assert "- N3k-s0@bf4096: not compared." in md and "| N3k-s0@bf4096 |" not in md
+
+
+@pytest.mark.parametrize("how,match", [
+    ("own_rows", "same timestamp in both copies"),
+    ("kept_differs", r"N300-s1@bf4096 \(replicate copy\): 1 kept rows score differently from N300-s1"),
+    ("other_forced_set", "the two copies force different problems"),
+    ("incomplete", "missing"),
+    ("unlisted_run", r"only N300-s1@bf4096, N3k-s0@bf4096 have a replicate"),
+    ("no_marker_copy", "single_pass.json not found"),
+    ("marker_differs", "single_pass.json is not a byte copy"),
+    ("no_source_copy", "N300-s1.jsonl not found"),
+    ("source_differs", "N300-s1.jsonl is not a byte copy"),
+    ("prereg", "pre-registration commit"),
+    ("bias", "logit_bias"),
+    ("same_root", "is the results root"),
+])
+def test_replicate_guards(tmp_path, how, match):
+    root = write_world(tmp_path, derived={REP_RUN: derived_copy()})
+    rows = replicate_copy()
+    kept = next(n for n, r in enumerate(rows) if r["session_id"] != REP_SESSION)
+    kw = {}
+    extra = {}
+    if how == "own_rows":
+        rows = derived_copy()
+    elif how == "kept_differs":
+        rows[kept] = {**rows[kept], "correct": 1 - rows[kept]["correct"], "correct_strict": 1 - rows[kept]["correct"]}
+    elif how == "other_forced_set":
+        rows[kept] = {**rows[kept], "session_id": REP_SESSION}
+    elif how == "incomplete":
+        rows = rows[:kept] + rows[kept + 1:]
+    elif how == "unlisted_run":
+        extra = {"N1k-s0@bf4096": derived_rows("N1k-s0@bf4096", lambda i: False)}
+    elif how == "prereg":
+        rows = [{**r, "prereg_commit": "d" * 40} for r in rows]
+    elif how == "bias":
+        rows = [{**r, "logit_bias_sha256": "e" * 64} for r in rows]
+    rep = write_replicates(root, {REP_RUN: rows, **extra}, marker=how != "no_marker_copy",
+                           sources=how != "no_source_copy")
+    if how == "marker_differs":
+        C.write_json(C.single_pass_marker(rep), {"prereg_commit": PRE, "sessions": []})
+    elif how == "source_differs":
+        C.write_jsonl(C.score_path("N300-s1", "math500", rep), student_rows("N300-s1")[:-1])
+    elif how == "same_root":
+        kw = {"replicate_root": root}
+    with pytest.raises(ValueError, match=match):
+        BFA.run(root, None, None, out_dir=tmp_path / "out", ids=IDS, **kw)
+
+
+def test_cli_prints_counts_and_takes_the_replicate_root(tmp_path, capsys, monkeypatch):
+    root = write_world(tmp_path, derived={REP_RUN: derived_copy()})
+    rep = write_replicates(root, {REP_RUN: replicate_copy()})
+    rep = rep.rename(tmp_path / "rep-elsewhere")
+    real, seen = BFA.run, {}
+
+    def with_toy_ids(results_root, data_root, hashes, **kw):                 # the CLI's own call, on the toy ids
+        seen.update(root=results_root, **kw)
+        return real(results_root, data_root, hashes, ids=IDS, **kw)
+    monkeypatch.setattr(BFA, "run", with_toy_ids)
+    BFA.main(["--results-root", str(root), "--replicate-root", str(rep), "--out-dir", str(tmp_path / "out")])
+    assert seen["root"] == root and seen["replicate_root"] == rep and seen["out_dir"] == tmp_path / "out"
+    assert "budget forcing: 1 derived runs scored; replicates compared: 1" in capsys.readouterr().out

@@ -2,6 +2,28 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-04 · Thinking-budget follow-up: the replicate comparison is written; both copies have seed 0, so a replicate is not an independent sample (Yihan)
+
+Written at 01:23 ET (2026-12-04 06:23Z) by Claude Mythos 5.2 on the Mac. Row 20 is still a proposal: Emily has not confirmed it or its addition of 2026-12-04 01:21Z. Nothing was scored, and no output text was read.
+
+- **Request (Yihan, in chat):** "把对比两份的分析代码写了然后现在还有什么是我可以做的事情吗？比如说开始跑测试什么的。"
+- **The code.** `analysis/budget_forcing.py` has a third section, "replicates" (plan §5, row 20; `eval/INTERFACES.md` reading 77).
+  - The second copy of N300-s1@bf4096 and of N3k-s0@bf4096 lives in a results root of its own, `results-bfrep/`. It is composed, checked and scored there with the existing tools (`--results-root results-bfrep`, and `--source-root results` for `compose` and `check`). `budget_force.py` and `score.py` are unchanged. The commands are in `eval/README.md` step 9.
+  - The replicate root needs byte copies of `results/scores/single_pass.json` and `results/scores/<R>.jsonl`, because `compose` and the bonus pass read them in their results root. The analysis stops if a copy differs from the original.
+  - Reported per replicate, next to its derived run: the accuracy of each copy, replicate − derived, the forced rows correct in each copy, and the forced problems whose `correct` differs, with the direction. No interval, no test, no average. The replicate enters no other number.
+- **Choices Claude made where plan §5 is silent** (reading 77; say so if one should change):
+  - One number more: the forced problems whose two score rows agree on every output field (token counts, finish reason, extracted answer, parse status, scores, markers).
+  - Only the two ids of row 20 may have a replicate score file.
+  - The analysis stops if every forced row has the same timestamp in both copies (the replicate root would hold the derived run's own rows). Session ids cannot show this: both N300-s1 sessions are `k1203-bf-n300-s1-v1`.
+  - A replicate whose derived run is not scored yet is listed as "not compared", with no number.
+  - The replicate session's anchor is scored in the replicate root and read by no analysis. Whether it should be reported is open.
+- **A correction of Claude's wording.** The entry of 2026-12-04 01:21Z, plan §5 and row 20 call Emily's copy "a second draw" and say the copies "differ only by sampling". That is imprecise. Both copies were requested with seed 0 (`C.sampling_kwargs("student", 0)`), like every sample-0 request of the project. So the replicate is not an independent sample. The copies differ only where the two sessions' arithmetic differed (protocol §5.9: engine non-determinism). The comparison shows how reproducible a derived run is from one session to another, not how far two independent samples lie apart. How many forced outputs are in fact the same in both copies is not known: the replicate outputs are not in this repo.
+  - Plan §5 and the entry of 01:21Z now carry a note. Row 20 of `docs/deviations.md` is not changed: Yihan has not been asked yet.
+- **What was run.**
+  - `python -m pytest -q eval/tests analysis/tests`: 679 passed, 8 skipped (18 of them new: 17 in `analysis/tests/test_budget_forcing.py`, 1 in `eval/tests/test_budget_force.py`). All on toy rows.
+  - `python analysis/budget_forcing.py --out-dir <a scratch folder>` once, on the committed single-pass scores. Its cascade and budget-forcing sections equal the committed `results/summary/budget_forcing.json`; only the empty "replicates" section and the commit field are new. The committed summary was not regenerated. No derived run and no replicate has a score file.
+- **Not done:** `results-bfrep/` does not exist yet (the replicate outputs have not reached the repo), so the path is tested with toy rows only. Nothing is scored.
+
 ## 2026-12-03 · Thinking-budget follow-up on MATH-500: session `k1204-bf-n3k-s0-v1` (N3k-s0@bf4096) generated; M1–M5 pass; rule 3 of the replicate decision does not apply (Yihan)
 
 Written at 22:16 ET (2026-12-04 03:16Z) by Claude Mythos 5.2 on the Mac. Row 20 is still a proposal: Emily has not confirmed it or its addition of 01:21Z. Nothing was scored, and no output text was read.
@@ -36,7 +58,7 @@ Written at 20:21 ET (2026-12-04 01:21Z) by Claude Mythos 5.2 on the Mac. The ful
   1. The derived runs N300-s1@bf4096 and N3k-s0@bf4096 are the `justaboringname` copies, one draw each like the other 14.
   2. Emily's copies are replicates. They go into a separate results root (`results-bfrep/`, raw files ignored by git), are composed, checked and later scored there, and are reported next to the derived run (accuracy of each copy, the difference, the forced problems on which the scores differ). They are not averaged into the derived run.
   3. If the `justaboringname` copy of N3k-s0 does not finish or fails `check`, Emily's copy is the derived run and N3k-s0 has no replicate.
-- **Why now.** The copies differ only by sampling. The choice is fixed before any derived run is scored, so that it cannot depend on a score.
+- **Why now.** The copies differ only by sampling. The choice is fixed before any derived run is scored, so that it cannot depend on a score. ["Differ only by sampling" is imprecise: both copies have seed 0 and differ only through the two sessions' arithmetic; entry of 2026-12-04 06:23Z.]
 - **State of Emily's side by the same report:** N300-s0 and H1k-s0 are running on `miumiuxia`, and N100-s0 on `zoe309`. So all 16 runs are generated or running, and no list has to be sent to her.
 - **Owed:** Emily's outputs of the two replicate sessions, shared with `justaboringname` and unopened; her agreement to rows 19 and 20, written by her; the replicate comparison in the analysis code (none yet).
 
