@@ -2,6 +2,56 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-04 · Thinking-budget follow-up: the bonus pass ran; 16 derived runs, 2 replicates and 13 session anchors scored; statistics (Yihan)
+
+Written at 16:44 ET (2026-12-04 21:44Z) by Claude Mythos 5.2 on the Mac. Yihan in chat: "现在打分" (score now). Everything here is exploratory, post hoc and unadjusted (row 20). No P1–P5 verdict changes. No output text was read.
+
+- **State at the pass.** Row 20 is confirmed by both (19:57Z). All 18 check records have `all_pass` true (entries below). The predictions file `predictions/2026-12-03-budget-forcing.md` holds Yihan's prediction only; plan §6 step 2 names one by both, and Emily confirmed row 20 without adding hers.
+- **Commands**, score commit `3c6188a`, with `--local-files-only`. Logs: `results/raw/tools/bonus-pass-2026-12-04/` (gitignored).
+  - `python eval/score.py --dataset math500 --bonus-pass --run <the 16 derived runs> <the 11 anchors B0-anchor-k120{3,4}-bf-*>`: 21:42:38Z to 21:42:56Z, exit 0.
+  - `python eval/score.py --dataset math500 --bonus-pass --results-root results-bfrep --run N300-s1@bf4096 N3k-s0@bf4096 B0-anchor-k1203-bf-n300-s1-v1 B0-anchor-k1203-bf-n3k-s0-v1`: ended 21:43:08Z, exit 0.
+  - `python analysis/budget_forcing.py` ("budget forcing: 16 derived runs scored; replicates compared: 2") and `python analysis/stats.py`.
+- **Grading environment.** `timeout` is 0 in all 31 reports, no worker was killed, and `gold_parse_failures` is empty in all. The Mac's load was about 3 (another session was computing).
+- **Results** (`results/summary/budget_forcing.md` has every column; points, k = 1, n = 500; B0 scores 70.0).
+
+  | Run | Accuracy | Source run | Forced outputs | wrong → correct | correct → wrong | D(run, source) [95% CI] | p (sign-flip) |
+  |---|---|---|---|---|---|---|---|
+  | N100-s0@bf4096 | 73.8 | 73.0 | 76 | 6 | 2 | 0.8 [−0.2, 2.0] | 0.288 |
+  | N100-s1@bf4096 | 75.4 | 73.6 | 75 | 9 | 0 | 1.8 [0.8, 3.0] | 0.0038 |
+  | N100-d1@bf4096 | 74.4 | 73.2 | 47 | 7 | 1 | 1.2 [0.2, 2.4] | 0.070 |
+  | N300-s0@bf4096 | 76.4 | 75.4 | 81 | 6 | 1 | 1.0 [0.0, 2.2] | 0.133 |
+  | N300-s1@bf4096 | 76.2 | 75.2 | 76 | 7 | 2 | 1.0 [−0.2, 2.2] | 0.183 |
+  | N1k-s0@bf4096 | 75.0 | 72.8 | 84 | 12 | 1 | 2.2 [0.8, 3.6] | 0.0037 |
+  | E1-s0@bf4096 | 76.2 | 74.4 | 73 | 9 | 0 | 1.8 [0.8, 3.0] | 0.0030 |
+  | C1k-s0@bf4096 | 47.8 | 46.6 | 63 | 6 | 0 | 1.2 [0.4, 2.2] | 0.031 |
+  | N3k-s0@bf4096 | 67.6 | 66.4 | 86 | 7 | 1 | 1.2 [0.2, 2.4] | 0.071 |
+  | H1k-s0@bf4096 | 73.4 | 70.8 | 90 | 13 | 0 | 2.6 [1.4, 4.0] | 0.0006 |
+  | N100-s0@bf2048 | 74.2 | 73.0 | 94 | 9 | 3 | 1.2 [−0.2, 2.6] | 0.147 |
+  | N100-s0@bf1024 | 73.4 | 73.0 | 137 | 9 | 7 | 0.4 [−1.2, 2.0] | 0.801 |
+  | N300-s0@bf2048 | 76.2 | 75.4 | 111 | 9 | 5 | 0.8 [−0.6, 2.2] | 0.423 |
+  | N300-s0@bf1024 | 75.8 | 75.4 | 151 | 15 | 13 | 0.4 [−1.6, 2.6] | 0.845 |
+  | N1k-s0@bf2048 | 74.0 | 72.8 | 115 | 11 | 5 | 1.2 [−0.4, 2.8] | 0.212 |
+  | N1k-s0@bf1024 | 74.8 | 72.8 | 166 | 23 | 13 | 2.0 [−0.4, 4.4] | 0.135 |
+
+  - D(run, source) is positive for all 16 runs, between 0.4 and 2.6 points. Its 95% interval lies above 0 for 7 of the 16, and the unadjusted p is below 0.05 for 5 (N100-s1, N1k-s0, E1-s0, C1k-s0 and H1k-s0, all at B = 4,096). Nothing is adjusted for the 16 comparisons.
+  - Most forced outputs stay wrong: at B = 4,096, between 37 and 72 of a run's forced outputs are wrong before and after. Between 27% and 65% of the forced continuations reach the 8,192-token cap again.
+  - The grid (accuracy at B = 1,024 / 2,048 / 4,096 / none): N100-s0 73.4 / 74.2 / 73.8 / 73.0; N300-s0 75.8 / 76.2 / 76.4 / 75.4; N1k-s0 74.8 / 74.0 / 75.0 / 72.8. A smaller budget forces more outputs and also turns more correct ones wrong.
+  - For comparison, the cascade of the same file (the student's score where its output stopped, else B0's) gives D(cascade, student) between 1.6 and 3.8.
+- **The prediction.** Yihan's words were that budget forcing is "useful" (the predictions file). The file names no decision rule, and the reading D(R@bfB, R) > 0 is Claude's note there, not confirmed by Yihan. So this entry gives the numbers and no verdict.
+- **Checked by a recount.** Counting `correct` in each of the 18 new score files (sample 0) gives the accuracies of the tables, e.g. N1k-s0@bf4096 375 of 500 and H1k-s0@bf4096 367 of 500.
+- **Replicates** (same seed, a second session; never averaged).
+
+  | Run | Derived | Replicate | Forced | Forced problems scored differently | Forced problems with equal output fields |
+  |---|---|---|---|---|---|
+  | N300-s1@bf4096 | 76.2 (381) | 76.2 (381) | 76 | 2 (one each way) | 32 |
+  | N3k-s0@bf4096 | 67.6 (338) | 67.8 (339) | 86 | 1 (replicate correct) | 47 |
+
+  This was the first run of the bonus pass and of the analysis's replicate section on real replicate files.
+- **Session anchors (§5.9).** The 11 sessions in `results/` each give D = 0.0 against B0's original outputs on the 100 anchor problems (`sessions.post_pass_sessions` in `stats.json`), and no interval excludes 0. The two replicate sessions' anchors score 79.0 each, like B0 on the anchor; they are in `results-bfrep/summary/scoring/math500/` and read by no analysis.
+- **`stats.*` regenerated** (`eval/README.md` step 9). Against the committed file only `meta.run_ids`, `meta.score_commits`, `meta.stats_commit` and the new `sessions.post_pass_sessions` differ. Every verdict is equal.
+- **Records in this commit:** `results/scores/` (16 derived runs, 11 anchors), `results/summary/scoring/math500/` (27 reports), `results/summary/budget_forcing.{json,md}`, `results/summary/stats.{json,md}`, `results-bfrep/scores/` (2 replicates, 2 anchors) and `results-bfrep/summary/scoring/math500/` (4 reports).
+- **Not done:** Ref, the §5.9 re-run, the figures, the report.
+
 ## 2026-12-04 · Thinking-budget follow-up: N100-s0 (three budgets) and the N300-s1 replicate are on the Mac; all 16 derived runs and both replicates pass M1–M5 (Yihan)
 
 Written at 16:39 ET (2026-12-04 21:39Z) by Claude Mythos 5.2 on the Mac. Yihan in chat gave the dataset: "emilylzy/bc3705-out-bf-zoe309". Nothing was scored, and no output text was read: only file names, sizes, line counts and the tools' own records.

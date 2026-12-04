@@ -1,0 +1,27 @@
+{
+  "accuracy": 79.0,
+  "accuracy_strict": 79.0,
+  "box_fallback": 0,
+  "boxed": 99,
+  "dataset": "math500",
+  "fallback_only_correct": 0,
+  "gold_parse_failures": [],
+  "k": null,
+  "n_problems": 100,
+  "n_required_problems": 100,
+  "n_rows": 100,
+  "parse_status": {
+    "no_box": 1,
+    "ok": 99,
+    "parse_fail": 0,
+    "timeout": 0,
+    "unbalanced": 0
+  },
+  "run_id": "B0-anchor-k1204-bf-n3k-s0-v1",
+  "score_commit": "3c6188a976cbe2d755006bcc38c1d6437a83f1a1",
+  "score_file": "scores/B0-anchor-k1204-bf-n3k-s0-v1.jsonl",
+  "score_sha256": "e71f454e0310332065b70f2ad74c0c54a1a506a6eefcd6cc967f104382eea29d",
+  "subset": "all",
+  "timestamp": "2026-12-04T21:42:56Z",
+  "worker_kills_this_invocation": {}
+}
