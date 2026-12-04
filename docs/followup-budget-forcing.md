@@ -117,7 +117,7 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
 - The predictions file is `predictions/2026-12-03-budget-forcing.md` (Yihan's prediction only). With it and the pilot's records, `generate` accepts MATH-500.
 - The cascade is computed: `results/summary/budget_forcing.md`. With B0 as the fallback, the cascade of N300-s0 scores 79.2 and that of N1k-s0 75.2, against B0's 70.0.
 - Forced outputs exist on DEV only (the pilot: 19 / 25 / 37 at B = 4,096 / 2,048 / 1,024). MATH-500 generation starts after this commit, on the account `justaboringname`.
-- MATH-500 state on 2026-12-03 at 19:10Z: N100-s1@bf4096 and N1k-s0 at its three budgets are generated and pass `check` (4 of the 16 runs). N100-d1 and C1k-s0 are queued on `justaboringname`.
+- MATH-500 state on 2026-12-04 at 00:38Z: N100-s1, C1k-s0, N100-d1 and E1-s0 at B = 4,096 and N1k-s0 at its three budgets are generated and pass `check` (7 of the 16 runs). N300-s1 and N3k-s0 are running on `justaboringname` (N3k-s0 may run past the weekly quota; `docs/decisions.md`, 2026-12-04 00:38Z). H1k-s0, N300-s0 and N100-s0 have not started.
 - Who runs what (decided by Yihan on 2026-12-03; row 20, "cost and accounts"):
 
   | Account | Source students | Estimated quota (160 to 257 s per forced output on the busier GPU, plus 0.45 h per session) |

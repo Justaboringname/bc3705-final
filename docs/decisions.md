@@ -2,6 +2,26 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-03 · Thinking-budget follow-up on MATH-500: session `k1203-bf-e1-s0-v1` (E1-s0@bf4096) generated; M1–M5 pass; N3k-s0 pushed without the 1.5 h margin (Yihan)
+
+Written at 19:38 ET (2026-12-04 00:38Z) by Claude Mythos 5.2 on the Mac. Row 20 is still a proposal: Emily has not confirmed it. Nothing was scored, and no output text was read.
+
+- **Session:** Kaggle account `justaboringname`, batch, T4 x2, kernel `bc3705-k1203-bf-e1-s0-v1`. Pushed 2026-12-03 21:19:39Z, session start 21:25:13Z, COMPLETE by 2026-12-04 00:33:07Z.
+  - The cell is `eval/kaggle/bf_math500.py` at `2f6c2b7` (the file of `2053c12`) with one line changed (`SOURCE = "E1-s0"`).
+  - Code input: `bc3705-code` at `dca6d22` (log: "code input matches dca6d22 on 9 files"). Adapter: `emilylzy/bc3705-adapter-e1-s0`. Source rows: `justaboringname/bc3705-out-students`.
+  - Exit codes: pip 0, anchor 0, budget_force-0 0, budget_force-1 0. No part stopped at the deadline.
+- **Anchor** `B0-anchor-k1203-bf-e1-s0-v1`: 100 rows (45 + 55), 21:25:56Z to 21:45:07Z (676.4 s and 1,150.7 s per part).
+- **Continuations:** 73 forced outputs at B = 4,096, as the plan table says (42 on GPU 0, 31 on GPU 1). Started 21:45:26Z; GPU 1 finished 23:39:07Z (6,821.4 s) and GPU 0 00:30:36Z (9,910.3 s): 236.0 s and 220.0 s per forced output.
+- **Compose and check** on the Mac at 00:34Z (`--source E1-s0 --budget 4096 --dataset math500`): all mechanics tests pass. M1: 0 prefix mismatches in 73 forced rows. M2: ran; 0 kept rows differ. M3: finish reasons `stop` 38, `length` 35. M4: largest output 8,192 tokens; 0 over the cap. M5: text equals the decoded ids in 73 of 73.
+- **Quota:** 18.85 h used before the push, 25.25 h at 00:33:30Z. The difference (6.40 h) covers two sessions at every moment: this one, with `k1203-bf-n100-d1-v1` until about 21:53Z and `k1203-bf-n300-s1-v1` after that. This session's share is 3.18 h (the kernel log ends 11,447 s after its start).
+- **Next session, and a departure from the push rule of the 19:25Z entry:** `k1204-bf-n3k-s0-v1` (N3k-s0), pushed 2026-12-04 00:35:40Z with 25.28 h used (4.72 h left); RUNNING at 00:36Z. The cell is the file at `d2f6157` with `SOURCE = "N3k-s0"`.
+  - The rule is not met. `k1203-bf-n300-s1-v1` (RUNNING since about 21:53Z) may need up to 1.3 h more, and N3k-s0 is estimated at 2.8 to 4.2 h (52 forced outputs on its busier GPU). Together that is up to 5.5 h against 4.72 h, with no margin.
+  - Why Claude pushed it anyway: the rule assumed that a session is lost when the quota runs out. A Kaggle staff reply says otherwise: "You're allowed to go 'overtime' with your last session" (Dustin, Kaggle Staff, in the discussion "[Notebooks update] More GPU hours - Introducing a floating GPU quota", https://www.kaggle.com/discussions/product-feedback/173129). The same reply says that the quota is checked when a session starts, and that a session which starts with quota left may go over it once in a quota week.
+  - Limits of that source: the reply is about four years old, and this project has not tested it. If Kaggle stops the session at the limit, N3k-s0 has no output from this account and goes to Emily's list. The hours it used would have expired at the reset (2026-12-05 00:00Z).
+  - Yihan's instruction for this account is "你先把我能跑的都跑完" (19:25Z entry). The 1.5 h margin was Claude's rule, not his. He was not asked before this push.
+- **H1k-s0** is not pushed on `justaboringname` this week: nothing is left after N3k-s0.
+- **Not in this entry:** no score, no accuracy, no bonus pass. Generated so far: 7 of the 16 runs.
+
 ## 2026-12-03 · Thinking-budget follow-up on MATH-500: session `k1203-bf-n100-d1-v1` (N100-d1@bf4096) generated; M1–M5 pass (Yihan)
 
 Written at 16:54 ET (2026-12-03 21:54Z) by Claude Mythos 5.2 on the Mac. Row 20 is still a proposal: Emily has not confirmed it. Nothing was scored, and no output text was read.
