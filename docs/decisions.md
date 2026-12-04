@@ -2,6 +2,26 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-04 · Thinking-budget follow-up on MATH-500: Emily's side generated H1k-s0, N100-s0 and N300-s0 and the two replicates (N300-s1, N3k-s0); all 16 derived runs now exist (Emily)
+
+Written at 16:15 ET (21:15Z) by Claude on Emily's instruction ("你推一下github"). Row 20 is confirmed (deviations.md, 19:57Z). Nothing was scored, compose and check have not run for these sessions, and no output text was read. Read with the `emilylzy` Kaggle API token: kernel status, notebook source, the kernel logs and the session records only.
+
+- **Sessions.** Every cell is `eval/kaggle/bf_math500.py` of `2053c12` with only `SOURCE` (and, for the resume, `VERSION`) changed; compared line by line with the repo file. Inputs: `justaboringname/bc3705-code` (log: "code input matches dca6d22 on 9 files"), `justaboringname/bc3705-data`, `emilylzy/bc3705-adapter-<source>` and `justaboringname/bc3705-out-students`. T4 x2. Exit codes pip 0, anchor 0, budget_force-0 0, budget_force-1 0 in every session.
+
+  | Session | Kernel (account, run by its owner) | Session start | Log span | Forced rows written / planned |
+  |---|---|---|---|---|
+  | `k1203-bf-n3k-s0-v1` (replicate) | `miumiuxia/notebookc3a704e811` | 2026-12-03 19:42:25Z | 2.85 h | 4096: 86 / 86 (52 + 34) |
+  | `k1203-bf-n300-s1-v1` (replicate) | `zoe309/notebookcdc1038467` | 2026-12-03 20:44:21Z | 3.09 h | 4096: 76 / 76 (49 + 27) |
+  | `k1203-bf-n100-s0-v1` | `zoe309/notebook9dea555449` | 2026-12-03 20:47:05Z | 10.70 h | 4096: 76 / 76; 2048: 94 / 94; 1024: 137 / 137 |
+  | `k1203-bf-n300-s0-v1` | `miumiuxia/notebookb75cf1c214`, version 1 | 2026-12-03 20:48:58Z | 10.72 h | 4096: 81 / 81; 2048: 111 / 111; 1024: 133 / 151 (GPU 0 stopped at the deadline guard, 70 of 88) |
+  | `k1204-bf-h1k-s0-v1` | `miumiuxia/notebook19e026cd71` | 2026-12-04 01:15:54Z | 3.54 h | 4096: 90 / 90 (54 + 36) |
+  | `k1204-bf-n300-s0-v3` (resume) | `miumiuxia/notebookb75cf1c214`, version 3 | 2026-12-04 19:13:08Z | 1.51 h | 1024 GPU 0: 18 written, 70 skipped; everything else skipped as present. N300-s0 in all: 81 / 111 / 151 |
+
+- **N300-s0 resume, and why there is no `-v2` session.** Kaggle version 2 of `notebookb75cf1c214` (2026-12-04, before 18:08Z) still had `VERSION = 1` with the version-1 output attached; the cell stopped after 15 s with "VERSION is 1 but earlier forced rows of N300-s0 are attached ... raise VERSION", before pip, the anchor or any session record. The next version set `VERSION = 3` (the Kaggle version number) instead of 2. The cell accepts any VERSION > 1 with earlier output attached, so the resume ran as `k1204-bf-n300-s0-v3` ("resume from: .../notebookb75cf1c214/results"). The session id `k1204-bf-n300-s0-v2` was never used.
+- **Replicates.** N300-s1 and N3k-s0 were also generated on `justaboringname` (row 20, "two students were generated twice"). Emily's copies are the replicates: their session records are in `results-bfrep/sessions/`, never in `results/` (the N300-s1 copy has the same session id as Yihan's, `k1203-bf-n300-s1-v1`). Their pip freeze is identical to Yihan's.
+- **Records in this commit.** `results/sessions/` gets `k1203-bf-n100-s0-v1`, `k1203-bf-n300-s0-v1`, `k1204-bf-n300-s0-v3` and `k1204-bf-h1k-s0-v1` (each `.json` and `.pip-freeze.txt`, as written by Kaggle); `results-bfrep/sessions/` gets the two replicate sessions. The raw outputs stay out of git (CLAUDE.md rule 9) and stay in the five notebook outputs.
+- **Owed.** Quota readings before and after each session on `miumiuxia` and `zoe309` (only the owners can read them; no `quota` record yet). `compose`, `check` and the bonus pass for H1k-s0, N100-s0 and N300-s0 at their budgets, and the replicate steps of `eval/README.md` for the two copies (Yihan, on the Mac).
+
 ## 2026-12-04 · The blinded grader audit (§5.6 step 6) is cut: deviation row 21 (Yihan)
 
 Written at 04:19 ET (2026-12-04 09:19Z) by Claude Mythos 5.2 on the Mac. This is a departure from a rule, so the row is in `docs/deviations.md` (row 21); this entry is only the record of how it came about. Emily has not confirmed it.
