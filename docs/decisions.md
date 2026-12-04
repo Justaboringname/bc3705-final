@@ -2,6 +2,18 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-04 · Thinking-budget follow-up: the outputs of Emily's five notebooks cannot be read from `justaboringname` yet (Yihan)
+
+Written at 16:17 ET (2026-12-04 21:17Z) by Claude Mythos 5.2 on the Mac, after pulling `d6f84e7`. Nothing was scored, and no output text was read.
+
+- **Checked with the `justaboringname` Kaggle token.**
+  - `kaggle kernels status` on `miumiuxia/notebook19e026cd71` and on `zoe309/notebook9dea555449`: "Permission 'kernels.get' was denied". The notebooks are private.
+  - No dataset `bc3705-out-<session id>` is visible for any of the six sessions under `emilylzy`, `miumiuxia` or `zoe309`.
+- **So `compose`, `check` and the replicate steps cannot run on the Mac yet.** Needed from the owners (`miumiuxia`: three notebooks; `zoe309`: two): each notebook's output shared with `justaboringname`, either as a private dataset `bc3705-out-<session id>` as before (for example the entry of 2026-11-30), or by sharing the notebook itself with `justaboringname` as a viewer. For N300-s0 the output of version 3 is enough: the resume copies the earlier forced rows, side records, anchors and session files into the new output (`eval/kaggle/README.md` §7, "Resume").
+- **Not tested by a run:** `compose` on N300-s0@bf1024, whose forced rows come from two sessions (`-v1` and `-v3`, no `-v2`). Read in the code, nothing asks for consecutive versions.
+- **Plan §6, step 2** also names a predictions file "written by Emily and Yihan". `predictions/2026-12-03-budget-forcing.md` holds Yihan's prediction only. Whether Emily adds hers before the bonus pass is for her to say.
+- **State:** all 16 derived runs are generated; 9 are composed and checked (unchanged). The bonus pass has not run.
+
 ## 2026-12-04 · Thinking-budget follow-up on MATH-500: Emily's side generated H1k-s0, N100-s0 and N300-s0 and the two replicates (N300-s1, N3k-s0); all 16 derived runs now exist (Emily)
 
 Written at 16:15 ET (21:15Z) by Claude on Emily's instruction ("你推一下github"). Row 20 is confirmed (deviations.md, 19:57Z). Nothing was scored, compose and check have not run for these sessions, and no output text was read. Read with the `emilylzy` Kaggle API token: kernel status, notebook source, the kernel logs and the session records only.
