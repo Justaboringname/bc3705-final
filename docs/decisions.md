@@ -2,6 +2,18 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-04 · The blinded grader audit (§5.6 step 6) is cut: deviation row 21 (Yihan)
+
+Written at 04:19 ET (2026-12-04 09:19Z) by Claude Mythos 5.2 on the Mac. This is a departure from a rule, so the row is in `docs/deviations.md` (row 21); this entry is only the record of how it came about. Emily has not confirmed it.
+
+- **Yihan, in chat, in this order:** "我看了一下这个打分其实准的。" · "没有问题没有问题，错误率为零。" · "我说这个一定要有吗？删掉行不行啊？" · "因为我看其他公司都是直接用 benchmark 的，哪有这样子让人工去审核的？" · "记成 row 21 并推送".
+- **What Claude checked before writing the row.**
+  - No verdict file exists (`results/audit/` is not on the Mac or in the repo), and `grader_audit.py report` has not run.
+  - The audit is in the protocol only (§5.6 step 6, §8, §10, §12). `docs/proposal-one-pager.md` and `docs/proposal-distillation.md` do not mention it.
+  - No code waits for it: `score.py --bonus-pass` and `analysis/` do not read an audit file.
+- **What was not done.** In this session Claude did not open the key or the blind sheet, rated nothing, and recorded no error rate. Yihan's "error rate zero" is written in the row as what he said, not as a result.
+- **Left as it is:** the sheet, the key, `eval/grader_audit.py` and its place in `eval/README.md`. The protocol file is unchanged.
+
 ## 2026-12-04 · Thinking-budget follow-up: the replicate comparison is written; both copies have seed 0, so a replicate is not an independent sample (Yihan)
 
 Written at 01:23 ET (2026-12-04 06:23Z) by Claude Mythos 5.2 on the Mac. Row 20 is still a proposal: Emily has not confirmed it or its addition of 2026-12-04 01:21Z. Nothing was scored, and no output text was read.

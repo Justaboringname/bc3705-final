@@ -1,6 +1,6 @@
 # CLAUDE.md — bc3705-final
 
-_Last updated: 2026-12-02_
+_Last updated: 2026-12-04_
 
 Project rules for anyone working in this repo with Claude Code. Read [README.md](README.md) first. Then read [docs/proposal-distillation.md](docs/proposal-distillation.md) (what and why) and [docs/protocol-distillation.md](docs/protocol-distillation.md) (exactly how). If the proposal and the protocol differ, the protocol wins.
 
@@ -13,6 +13,8 @@ Project rules for anyone working in this repo with Claude Code. Read [README.md]
 **2026-11-18:** the evaluation line ([eval/](eval/README.md), `analysis/stats.py`) is on `main`, tested with a fake engine only; nothing has run on Kaggle or on MATH-500 yet. Where the protocol leaves a choice open, the reading the code takes is listed in [eval/INTERFACES.md](eval/INTERFACES.md) §13–15; both of us should read that list before the pre-registration commit.
 
 **2026-12-02:** the status paragraphs above are history. All ten trained runs, B0, B0z and B0m are generated on MATH-500, and the single blind scoring pass (protocol §8) ran on 2026-12-02: scores are in `results/scores/`, the statistics in `results/summary/stats.md`, and the record in [docs/decisions.md](docs/decisions.md) (newest first). `score.py` refuses a second pass. Changes after the pre-registration are rows 1–19 of [docs/deviations.md](docs/deviations.md); row 19 cuts the bonus runs and still needs Emily's confirmation. Still owed: the blinded grader audit (both of us, by hand; do not open `results/raw/grader_audit_key.json`), Ref, the §5.9 re-run, and the report.
+
+**2026-12-04:** two rows were added to `docs/deviations.md`, both by Yihan and both waiting for Emily's confirmation. Row 20 is an exploratory follow-up, a maximum thinking budget for the students ([docs/followup-budget-forcing.md](docs/followup-budget-forcing.md)): 9 of its 16 derived runs are in the repo and none is scored. Row 21 cuts the blinded grader audit, so it is no longer owed. The sheet and the key stay on disk, and the key stays unopened (still do not open `results/raw/grader_audit_key.json`). The report gives no grader error rate. Still owed: Ref, the §5.9 re-run, and the report.
 
 ## What the project is
 

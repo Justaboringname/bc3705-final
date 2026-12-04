@@ -43,6 +43,7 @@ Every change after the pre-registration commit `2a81e0e` gets a row here (protoc
 >   - **Changed again by Yihan on 2026-12-03 at 05:06 ET (2026-12-03 10:06Z), before any forced output existed on MATH-500.** The condition "only if that happens before any forced output is generated on MATH-500" no longer holds. Yihan starts the MATH-500 generation of the derived runs without Emily's confirmation and assumes that she will agree. The row is still a proposal and still takes effect only when she confirms it here. Nothing is scored under this change. Emily has not agreed to this change either. The reason and the limits are in the row's details.
 >   - **Added by Yihan on 2026-12-03 at 14:06 ET (2026-12-03 19:06Z): cost and accounts.** Measured on MATH-500, the 16 derived runs need at least 68 quota hours, not 34, which is more than the cut runs' 49 h. (Corrected at 14:10 ET, 19:10Z: 68 was Claude's estimate and too high. With the second session measured it is about 45 to 62 h, about what the cut runs needed or more.) Yihan keeps all 16 runs. The runs that do not fit on `justaboringname` go to Emily's side: Yihan reports that she said her accounts have enough quota and that the runs can go there. That report is not her confirmation of this row, which she still writes here herself. Details: the row's details.
 >   - **Added by Yihan on 2026-12-03 at 20:21 ET (2026-12-04 01:21Z): two students were generated twice.** N300-s1 and N3k-s0 at B = 4,096 were generated on `justaboringname` and, by her side's report, also on Emily's side. The `justaboringname` copy is the derived run. Emily's copy is kept apart as a replicate and reported next to it; it enters no number of plan §5. This was fixed before any derived run was scored. The sentence "No session has started on Emily's side" in the details was wrong from 19:35Z on. Emily has not agreed to this addition either. Details: the row's details.
+> - **Row 21 is logged by Yihan, written with Claude, on 2026-12-04 at 04:19 ET (2026-12-04 09:19Z).** It cuts the blinded grader audit (§5.6 step 6). It was decided after the single scoring pass, with the scores known. The row is Yihan's decision and stands from the commit that adds this line. Emily confirms or rejects it here.
 
 The table gives each row in short form. The full text follows under "Row details", and where the two differ, the details govern. "L" numbers refer to lines of `docs/protocol-distillation.md`; the file is unchanged since `2a81e0e`.
 
@@ -68,6 +69,7 @@ The table gives each row in short form. The full text follows under "Row details
 | 18 | 2026-11-29 | row 15 account split; §9.3 gate 3 (L1022–1024); §9.4 step 4 | **Confirmed by both (Yihan on 2026-11-30).** N3k-s0 moves from `justaboringname` to `zoe309` (notebook `zoe309/notebookaabcb9a737`, run by its owner; queued 2026-11-30 ~04:25Z, quota 29h59m available before). The single scoring pass (§8) waits until N3k-s0 is generated, instead of cutting it at gate 3. | Yihan's account could not start sessions. Gate 3's criteria (the never-cut runs, N300-s1 and E1-s0 generated) are met; only the descriptive N3k-s0 is late. Its expected end is about 15:00Z on 11/30. No student output has been scored. | compute | N3k-s0 (account and timing); the date of the single scoring pass | No | Emily, Yihan |
 | 19 | 2026-12-02 | §9.4 step 1 (L1030, L1033); §6.3 (L755); §7.9 (L882, L888, L892) | **Logged by Yihan before the single scoring pass; Emily's confirmation is open.** Every step-1 run is cut: N1k-ep1, N1k-ep2, S1k-s0, Q17-N300, Q17-N1k, the GSM8K runs and the §6.3 DEV marker-sensitivity runs. None has been generated. Ref and the §5.9 re-run are not in the cut order and stay owed. | L1030 wants a cut logged before any trained checkpoint is scored, and rows 9–13 left step 1 undecided. The runs that could still be made cost about 49 quota h in eight or more versions, after Ref (≈ 33 h) and the re-run (≈ 1.9 h), before the 12/9 draft. Q17 and GSM8K are also not implemented. No cut run is in a contrast. | compute and calendar (rates of row 6 and decisions.md 2026-11-24; quota read 2026-12-03 03:06Z) | N1k-ep1, N1k-ep2, S1k-s0, Q17-N300, Q17-N1k, GSM8K-*, the DEV sensitivity runs; the report's §7.9 and §10 statements about them | No | Yihan (Emily open) |
 | 20 | 2026-12-03 | §5.3–5.6, §5.9, §7.9, §8 (bonus pass); new: `docs/followup-budget-forcing.md` | **Proposal by Yihan; not in force until Emily confirms.** MATH-500 generation started on 2026-12-03 without her confirmation (details, "Changed again"). An exploratory follow-up, planned after the single scoring pass: a maximum thinking budget (after s1). For a student R and a budget B, an output longer than B tokens with no `</think>` in its first B tokens keeps those B tokens, gets `\n</think>\n\n` appended, and the same model writes the rest; every other output is kept. 16 derived runs `<R>@bf<B>`: B = 4,096 for the ten students, B = 2,048 and 1,024 for N100-s0, N300-s0 and N1k-s0. They are scored in the bonus pass and reported as exploratory. No verdict of P1–P5 changes. | 40–73 of each student's 500 outputs reach the 8,192-token cap (38–71 of them without ever closing the thinking block), and those are almost all wrong. The follow-up asks how much of the missing gain is lost there. | MATH-500 scores (post hoc). B = 4,096 is the length cap of the training examples; the rule and the budgets were fixed before any forced output existed. | None of the scored runs. New: the 16 derived runs and the anchors of their sessions | No | Yihan (Emily open) |
+| 21 | 2026-12-04 | §5.6 step 6 (L633–636); §8 (L932); §10 (L1086); §12 (L1202) | **Decided by Yihan after the single scoring pass; Emily's confirmation is open.** The blinded grader audit is cut. Nobody hand-checks the 100 drawn outputs, `grader_audit.py report` is not run, and the report gives no grader error rate. The sheet and the key drawn on 2026-12-02 stay on disk, and the key stays unopened. The grader and every score are unchanged. | Yihan's reason: benchmark results are normally reported straight from the automatic grader, without a human audit of the grader. He also says he looked at the grading and found no error; that look is not the audit and gives no error rate. | None of the three: a choice made with the MATH-500 scores known (post hoc). It changes no score. | None rescored. The report's statements about the grader (§5.6, §10) | No | Yihan (Emily open) |
 
 ## Row details
 
@@ -744,3 +746,40 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 **Still to decide (the plan's §8).** Whether Ref (row 7, about 33 quota h) runs before this, after it, or is dropped by its own row; the hypotheses of the predictions file; which account runs the sessions.
 
 **Runs affected:** none of the scored runs. New: the 16 derived runs and the anchors of their sessions. **Re-run?** No.
+
+### Row 21 · §5.6 step 6: the blinded grader audit is cut (decided by Yihan after the single scoring pass; Emily's confirmation is open)
+
+**What the rule says.**
+- L633–636 (§5.6 step 6): after the single scoring pass, hand-check 100 graded outputs, 50 scored correct and 50 scored wrong, stratified across runs. Both of us check all 100 independently, blind to run and model, and settle disagreements before the key is opened. "Report the grader's error rate. A grader bug found here is fixed for every run at once and logged as a deviation."
+- L932 (§8): the audit runs after the single pass, and the bonus runs are scored afterwards.
+- L1086 (§10): the audit is one of the three mitigations listed for grader errors.
+- L1202 (§12): its checklist item.
+
+**State at this commit.**
+- The draw ran on 2026-12-02, after the single pass (decisions.md, 2026-12-02): the blind sheet `results/raw/audit/grader_audit_sheet.md` and the key `results/raw/grader_audit_key.json`, both gitignored.
+- No verdict file exists: `results/audit/` is not in the repo and not on Yihan's Mac. `grader_audit.py report` has not run. Claude has not opened the key.
+- Yihan says he looked at the grading and that it is accurate (in chat on 2026-12-04: "错误率为零", an error rate of zero). Which file he looked at and how many outputs is not recorded, and no verdict was written down. The blind sheet does not show the grader's verdict, so an error rate cannot come from the sheet alone. Whether Emily has checked any output is not known here.
+
+**Decision.** The audit is cut. The reason, as Yihan gave it: benchmark results are normally reported straight from the automatic grader, and a human audit of the grader is not usual practice.
+
+**What this row admits.**
+- It was decided after the single scoring pass, with every score known, so it is post hoc. It changes no score, no verdict and no label: the grader and the score files are unchanged.
+- The protocol's only check of the grader on real MATH-500 outputs is gone. A grader error there (a Math-Verify edge case, [T]; a box the matcher takes wrongly) would not be found by this route. Whether such errors would favour one run over another is not known.
+- One person's look, not blind and not recorded, is not the audit. It is reported as an informal look or not at all.
+
+**What is left for grader errors (§10, L1086).**
+- The unit tests of extraction and scoring (`eval/tests/test_extract.py`, `eval/tests/test_score.py`).
+- Per run, in `results/summary/scoring/math500/` and `results/summary/stats.md`: the `parse_status` breakdown, the fallback-only correct count and the `box_fallback` count. In the single pass `timeout` was 0 in every run and anchor, no worker was killed, and `gold_parse_failures` was empty in all 23 reports (decisions.md, 2026-12-02).
+- The strict variant, which re-checks every decision (§7.10).
+
+**Consequences for the report.**
+- No grader error rate is reported. The report says that the 100 outputs were drawn and the hand audit was not done, and why. It does not say that the error rate is zero.
+- §10's row on grader errors keeps two of its three mitigations.
+- §8's order: the bonus pass no longer waits for the audit. The derived runs of row 20 are scored there with the same grader, and that step still waits for Emily's confirmation of row 20.
+- P1–P5, the Holm family and every label are unchanged.
+
+**It can be undone.** The sheet and the key exist, and the draw is seeded. If Emily wants the audit kept, it can still be done as written, as long as the key stays unopened until both verdict files exist.
+
+**Emily.** Not confirmed yet. She confirms or rejects here herself.
+
+**Runs affected:** none rescored. **Re-run?** No.
