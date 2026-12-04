@@ -2,6 +2,27 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-03 · Thinking-budget follow-up: N300-s1 and N3k-s0 were generated twice; the `justaboringname` copy is the derived run, Emily's copy is a replicate (Yihan)
+
+Written at 20:21 ET (2026-12-04 01:21Z) by Claude Mythos 5.2 on the Mac. The full text is the addition of the same time in row 20 of `docs/deviations.md`. Row 20 is still a proposal, and Emily has not agreed to this addition. Nothing was scored, and no output text was read.
+
+- **What happened.** The split of 19:06Z (on GitHub, commit `8842556`) gave N300-s1 and N3k-s0 to Emily's side. The change of 19:25Z (`2f6c2b7`) took them back to `justaboringname`, and nobody told Emily directly. Both sides then ran them.
+
+  | Student | Emily's side (her side's report, shown by Yihan as screenshots at about 20:15 ET) | `justaboringname` |
+  |---|---|---|
+  | N300-s1 | `zoe309`, started 2026-12-03 20:39Z, complete | started 22:00Z, complete, composed and checked (`30f6a68`) |
+  | N3k-s0 | `miumiuxia`, started 2026-12-03 19:35Z, complete (86 forced rows) | started 2026-12-04 00:35Z, RUNNING at 01:20Z |
+
+- **Claude's error.** The entries of 2026-12-03 19:25Z and of 2026-12-04 00:38Z and 01:05Z below say or imply that nothing had started on Emily's side. Claude cannot see her accounts and should have written "not known". Each place now carries a note.
+- **Same session id twice.** Both N300-s1 sessions are `k1203-bf-n300-s1-v1`. The files of the `zoe309` session must not be copied into `results/`: they have the same names as the files that are there.
+- **Decision (Yihan, in chat).** He asked "你不能拿两份一起吗？"; Claude proposed the rule; his answer was "好,就这么写".
+  1. The derived runs N300-s1@bf4096 and N3k-s0@bf4096 are the `justaboringname` copies, one draw each like the other 14.
+  2. Emily's copies are replicates. They go into a separate results root (`results-bfrep/`, raw files ignored by git), are composed, checked and later scored there, and are reported next to the derived run (accuracy of each copy, the difference, the forced problems on which the scores differ). They are not averaged into the derived run.
+  3. If the `justaboringname` copy of N3k-s0 does not finish or fails `check`, Emily's copy is the derived run and N3k-s0 has no replicate.
+- **Why now.** The copies differ only by sampling. The choice is fixed before any derived run is scored, so that it cannot depend on a score.
+- **State of Emily's side by the same report:** N300-s0 and H1k-s0 are running on `miumiuxia`, and N100-s0 on `zoe309`. So all 16 runs are generated or running, and no list has to be sent to her.
+- **Owed:** Emily's outputs of the two replicate sessions, shared with `justaboringname` and unopened; her agreement to rows 19 and 20, written by her; the replicate comparison in the analysis code (none yet).
+
 ## 2026-12-03 · Thinking-budget follow-up on MATH-500: session `k1203-bf-n300-s1-v1` (N300-s1@bf4096) generated; M1–M5 pass (Yihan)
 
 Written at 20:05 ET (2026-12-04 01:05Z) by Claude Mythos 5.2 on the Mac. Row 20 is still a proposal: Emily has not confirmed it. Nothing was scored, and no output text was read.
@@ -15,7 +36,7 @@ Written at 20:05 ET (2026-12-04 01:05Z) by Claude Mythos 5.2 on the Mac. Row 20 
 - **Compose and check** on the Mac at 01:04Z (`--source N300-s1 --budget 4096 --dataset math500`): all mechanics tests pass. M1: 0 prefix mismatches in 76 forced rows. M2: ran; 0 kept rows differ. M3: finish reasons `stop` 42, `length` 34. M4: largest output 8,192 tokens; 0 over the cap. M5: text equals the decoded ids in 76 of 76.
 - **Quota:** 19.96 h used before the push, 26.18 h at 01:04:00Z. The difference (6.22 h) covers two sessions for almost the whole time: this one, with `k1203-bf-e1-s0-v1` until about 00:33Z and `k1204-bf-n3k-s0-v1` from 00:35:40Z on. This session's share is 3.14 h (the kernel log ends 11,289 s after its start).
 - **Still running on `justaboringname`:** `k1204-bf-n3k-s0-v1` (N3k-s0), since 00:35:40Z, with 3.82 h of quota left at 01:04Z. Its estimate was 2.8 to 4.2 h in all. At the upper estimate it ends with about 0.1 h of quota left; the estimate is not a bound.
-- **Left for Emily's side:** H1k-s0, N300-s0 and N100-s0 (plan §7). Yihan reports that Emily asked for the finished runs on GitHub first (Yihan, in chat: "她让我把跑好的推到 GitHub，然后再看看她那边怎么搞"). The records are on `main` with this commit; the raw outputs stay out of git (CLAUDE.md rule 9). Nothing has started on her side.
+- **Left for Emily's side:** H1k-s0, N300-s0 and N100-s0 (plan §7). Yihan reports that Emily asked for the finished runs on GitHub first (Yihan, in chat: "她让我把跑好的推到 GitHub，然后再看看她那边怎么搞"). The records are on `main` with this commit; the raw outputs stay out of git (CLAUDE.md rule 9). Nothing has started on her side. [Wrong: her side had run N3k-s0 and N300-s1 and had started these three; entry of 2026-12-04 01:21Z.]
 - **Not in this entry:** no score, no accuracy, no bonus pass. Generated so far: 8 of the 16 runs.
 
 ## 2026-12-03 · Thinking-budget follow-up on MATH-500: session `k1203-bf-e1-s0-v1` (E1-s0@bf4096) generated; M1–M5 pass; N3k-s0 pushed without the 1.5 h margin (Yihan)
@@ -35,7 +56,7 @@ Written at 19:38 ET (2026-12-04 00:38Z) by Claude Mythos 5.2 on the Mac. Row 20 
   - Why Claude pushed it anyway: the rule assumed that a session is lost when the quota runs out. A Kaggle staff reply says otherwise: "You're allowed to go 'overtime' with your last session" (Dustin, Kaggle Staff, in the discussion "[Notebooks update] More GPU hours - Introducing a floating GPU quota", https://www.kaggle.com/discussions/product-feedback/173129). The same reply says that the quota is checked when a session starts, and that a session which starts with quota left may go over it once in a quota week.
   - Limits of that source: the reply is about four years old, and this project has not tested it. If Kaggle stops the session at the limit, N3k-s0 has no output from this account and goes to Emily's list. The hours it used would have expired at the reset (2026-12-05 00:00Z).
   - Yihan's instruction for this account is "你先把我能跑的都跑完" (19:25Z entry). The 1.5 h margin was Claude's rule, not his. He was not asked before this push.
-- **H1k-s0** is not pushed on `justaboringname` this week: nothing is left after N3k-s0.
+- **H1k-s0** is not pushed on `justaboringname` this week: nothing is left after N3k-s0. [Emily's side had already generated N3k-s0 when this was pushed; entry of 2026-12-04 01:21Z.]
 - **Not in this entry:** no score, no accuracy, no bonus pass. Generated so far: 7 of the 16 runs.
 
 ## 2026-12-03 · Thinking-budget follow-up on MATH-500: session `k1203-bf-n100-d1-v1` (N100-d1@bf4096) generated; M1–M5 pass (Yihan)
@@ -72,7 +93,7 @@ Written at 16:20 ET (2026-12-03 21:20Z) by Claude Mythos 5.2 on the Mac. Row 20 
 
 Written at 14:25 ET (2026-12-03 19:25Z) by Claude Mythos 5.2 on the Mac. It changes the split of the 19:06Z entry below.
 
-- **Decision (Yihan, in chat):** "你先把我能跑的都跑完，然后再发给她". The list has not been sent to Emily, and nothing has started on her side.
+- **Decision (Yihan, in chat):** "你先把我能跑的都跑完，然后再发给她". The list has not been sent to Emily, and nothing has started on her side. ["Nothing has started on her side" was never checked, and it was wrong from 19:35Z on: entry of 2026-12-04 01:21Z.]
 - **Order on `justaboringname`:** N100-d1 (QUEUED since 17:07Z), C1k-s0 (RUNNING, pushed 19:08:56Z), then E1-s0, N300-s1, N3k-s0, H1k-s0. A session is pushed only if its upper estimate (257 s per forced output on its busier GPU, plus 0.45 h) and 1.5 h of margin fit in the quota that is left after the upper estimates of the sessions already pushed.
 - **Quota at 19:25Z:** 15.39 h used, 14.61 h left until 2026-12-05 00:00Z.
 - **Two at a time:** a third push (E1-s0, 19:25Z) was refused by Kaggle with "Maximum batch GPU session count of 2 reached". Nothing was created by it.

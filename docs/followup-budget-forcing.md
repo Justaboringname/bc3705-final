@@ -82,6 +82,8 @@ For each derived run:
 
 Per student of the grid: accuracy at B = 1,024 / 2,048 / 4,096 / none.
 
+**Replicates (added by Yihan on 2026-12-03 at 20:21 ET (2026-12-04 01:21Z); row 20).** N300-s1 and N3k-s0 at B = 4,096 were generated twice by accident, once on `justaboringname` and once on Emily's side. The `justaboringname` copy is the derived run in everything above. Emily's copy is a second draw of the same forced continuations. It is reported next to the derived run and nowhere else: the accuracy of each copy, the difference, and the number of forced problems on which the two copies' scores differ. The copies are not averaged. If the `justaboringname` copy of N3k-s0 does not finish or fails `check`, Emily's copy is the derived run and N3k-s0 has no replicate.
+
 **The cascade (no new generation).** A second, simpler reference computed from the single-pass scores alone: use the student's score when its output has `finish_reason` stop, else B0's score on the same problem. It is reported as D(cascade, R) and D(cascade, B0), and once more with B0z as the fallback. It is a combination of two models, so it says how much the unfinished outputs cost, not that the student is better.
 
 No verdict of P1–P5 changes. If the predictions file names hypotheses for this follow-up, they are decided by the rules written there and labelled "exploratory, post hoc".
@@ -117,7 +119,7 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
 - The predictions file is `predictions/2026-12-03-budget-forcing.md` (Yihan's prediction only). With it and the pilot's records, `generate` accepts MATH-500.
 - The cascade is computed: `results/summary/budget_forcing.md`. With B0 as the fallback, the cascade of N300-s0 scores 79.2 and that of N1k-s0 75.2, against B0's 70.0.
 - Forced outputs exist on DEV only (the pilot: 19 / 25 / 37 at B = 4,096 / 2,048 / 1,024). MATH-500 generation starts after this commit, on the account `justaboringname`.
-- MATH-500 state on 2026-12-04 at 01:05Z: N100-s1, C1k-s0, N100-d1, E1-s0 and N300-s1 at B = 4,096 and N1k-s0 at its three budgets are generated and pass `check` (8 of the 16 runs). Their session records are in `results/sessions/k1203-bf-*.json` and their compose and check records in `results/summary/bf/`; the raw outputs are not in git (`results/raw/` is ignored). N3k-s0 is running on `justaboringname` (`docs/decisions.md`, 2026-12-04 00:38Z). H1k-s0, N300-s0 and N100-s0 have not started.
+- MATH-500 state on 2026-12-04 at 01:21Z: N100-s1, C1k-s0, N100-d1, E1-s0 and N300-s1 at B = 4,096 and N1k-s0 at its three budgets are generated on `justaboringname` and pass `check` (8 of the 16 runs). Their session records are in `results/sessions/k1203-bf-*.json` and their compose and check records in `results/summary/bf/`; the raw outputs are not in git (`results/raw/` is ignored). N3k-s0 is running on `justaboringname`. By the report of Emily's side (not in the repo, not seen by Claude): N300-s0 and H1k-s0 are running on `miumiuxia` and N100-s0 on `zoe309`, and a second copy of N300-s1 (`zoe309`) and of N3k-s0 (`miumiuxia`) is complete there. Those two are replicates (§5, row 20).
 - Who runs what (decided by Yihan on 2026-12-03; row 20, "cost and accounts"):
 
   | Account | Source students | Estimated quota (160 to 257 s per forced output on the busier GPU, plus 0.45 h per session) |
@@ -128,8 +130,9 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
   - Every session uses the cell `eval/kaggle/bf_math500.py` from `main` with only `SOURCE` changed, and these inputs: `bc3705-code` (its newest version, commit `dca6d22`), `bc3705-data`, the adapter of `SOURCE`, and `justaboringname/bc3705-out-students` as the one input with the source rows.
   - A student with three budgets may not fit in one session (N1k-s0 did, in 8.98 h). If its `VERSION = 1` stops at the 11.5 h deadline guard, a part's log says so, and `VERSION = 2` with the first version's output attached finishes it (`eval/kaggle/README.md` §7, "Resume").
   - One source student runs on one account only, so that no session id is used twice.
-  - Changed by Yihan on 2026-12-03 at 19:25Z: `justaboringname` first runs as many students as its quota allows before the reset (after E1-s0: N300-s1, N3k-s0, H1k-s0), at most two sessions at a time (Kaggle refuses a third: "Maximum batch GPU session count of 2 reached"). Emily's side gets the remainder afterwards; the table's second row is the upper limit of that remainder. Nothing has started on Emily's side.
-  - What is left for Emily's side, on 2026-12-04 at 01:05Z (20:05 ET on 12-03). N3k-s0 joins this list only if its session on `justaboringname` fails.
+    - Broken on 2026-12-03 for N300-s1: both sides ran it, and both sessions are `k1203-bf-n300-s1-v1` (row 20, addition of 2026-12-03 at 20:21 ET (2026-12-04 01:21Z)). The files of the `zoe309` session go to `results-bfrep/`, never to `results/`.
+  - Changed by Yihan on 2026-12-03 at 19:25Z: `justaboringname` first runs as many students as its quota allows before the reset (after E1-s0: N300-s1, N3k-s0, H1k-s0), at most two sessions at a time (Kaggle refuses a third: "Maximum batch GPU session count of 2 reached"). Emily's side gets the remainder afterwards; the table's second row is the upper limit of that remainder. Nothing has started on Emily's side. ["Nothing has started" was never checked and was wrong from 19:35Z on: her side started N3k-s0 at 19:35Z and N300-s1 at 20:39Z from the split of 19:06Z.]
+  - What is left for Emily's side, on 2026-12-04 at 01:05Z (20:05 ET on 12-03). N3k-s0 joins this list only if its session on `justaboringname` fails. Update at 01:21Z: by her side's report all three are already running (N300-s0 and H1k-s0 on `miumiuxia`, N100-s0 on `zoe309`), so nothing in this list is left to start.
 
     | `SOURCE` | Budgets | Forced outputs (busier GPU / all) | Estimated quota |
     |---|---|---|---|
