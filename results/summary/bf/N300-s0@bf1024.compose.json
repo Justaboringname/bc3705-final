@@ -1,0 +1,60 @@
+{
+  "budget": 1024,
+  "compose_commit": "46865a3e1772f8ed12d2de5d706849e38a6ddf38",
+  "dataset": "math500",
+  "files": {
+    "raw/N300-s0@bf1024.part-0.jsonl": "c1a0edf2b85c182eb1edc845571f5a7476ff71682400c7408ea6ea60a7462d79",
+    "raw/N300-s0@bf1024.part-1.jsonl": "c0a476e01487f0442b54501d6c044eabad29736806d940ac6f6a4937bfe15c93"
+  },
+  "forced_classes": {
+    "forced_late_close": 80,
+    "forced_no_close": 71
+  },
+  "forced_finish_reason": {
+    "length": 47,
+    "stop": 104
+  },
+  "forced_n_gen_tokens_max": 8192,
+  "forced_sessions": [
+    "k1203-bf-n300-s0-v1",
+    "k1204-bf-n300-s0-v3"
+  ],
+  "forced_stop_reason_kind": {
+    "NoneType": 151
+  },
+  "inputs": {
+    "raw/N300-s0.part-0.jsonl": "89ad8cd83445b493f08102af4b1e8772a8ec915153c83de1bda45e52166dfc3b",
+    "raw/N300-s0.part-1.jsonl": "14c781d9ef4ab264cd809eb0d091d75eff33b6588c1a1e7880bfe6809e5c08c6",
+    "raw/bf/N300-s0@bf1024.forced.part-0.jsonl": "92e84c74f8c4a8bed3e2cabe99709ff6cbd8a038fbed3fe547676aa1d36ebb36",
+    "raw/bf/N300-s0@bf1024.forced.part-1.jsonl": "72127ed8e358592c59b0cb3ceac245f1fc08e2f1d8eab3514dfca646d428e653",
+    "raw/bf/N300-s0@bf1024.side.part-0.jsonl": "f49fac3df4e92a463cd52b8c4c6f20d596b8193e87c6c2e22221f380378028b4",
+    "raw/bf/N300-s0@bf1024.side.part-1.jsonl": "4112c4f59c31772e47c8b1aa65f442d07ba1daabdd02e9a38f3e6dd8d2660263",
+    "scores/N300-s0.jsonl": "d074256602a8a66747729240539720cdadaec2b9c2969008fd7ad74d670ed683",
+    "scores/single_pass.json": "c2d77ba487a5cc1a324da5e5b6be9498879fd9634feeb80c95313cdc7bcca12b"
+  },
+  "limit": null,
+  "n_forced": 151,
+  "n_kept": 349,
+  "n_rows": 500,
+  "parts": {
+    "0": {
+      "forced": 88,
+      "rows": 250
+    },
+    "1": {
+      "forced": 63,
+      "rows": 250
+    }
+  },
+  "run_id": "N300-s0@bf1024",
+  "source": "N300-s0",
+  "source_sessions": [
+    "k1125-n300-s0-v1"
+  ],
+  "timestamp": "2026-12-04T21:34:09Z",
+  "unchanged": [],
+  "written": [
+    "N300-s0@bf1024.part-0.jsonl",
+    "N300-s0@bf1024.part-1.jsonl"
+  ]
+}

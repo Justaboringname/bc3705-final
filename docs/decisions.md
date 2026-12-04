@@ -2,6 +2,34 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-04 · Thinking-budget follow-up: H1k-s0 and N300-s0 (three budgets) and the N3k-s0 replicate are on the Mac; M1–M5 pass for all five; 13 of 16 runs checked (Yihan)
+
+Written at 16:34 ET (2026-12-04 21:34Z) by Claude Mythos 5.2 on the Mac. Yihan in chat: "共享了" (shared). Nothing was scored, and no output text was read: only file names, sizes, line counts, the tools' own records and the kernel logs' markers.
+
+- **Access.** With the `justaboringname` token, the three `miumiuxia` notebooks now answer `kaggle kernels status` (COMPLETE). The two `zoe309` notebooks (`notebook9dea555449`, N100-s0; `notebookcdc1038467`, the N300-s1 replicate) still answer "Permission 'kernels.get' was denied".
+- **Downloaded** with `kaggle kernels output` at 21:33Z into `results/raw/kaggle-kernels/k1204-bf-h1k-s0-v1/`, `results/raw/kaggle-kernels/k1204-bf-n300-s0-v3/` and `results-bfrep/raw/kaggle-kernels/k1203-bf-n3k-s0-v1/` (all gitignored).
+  - The session records and pip freezes in the three outputs are byte-identical to the eight files Emily committed in `d6f84e7`.
+  - Each kernel log says "code input matches dca6d22 on 9 files". The N300-s0 log says "resume from" the notebook's own earlier output; the other two say "nothing (first version)".
+  - The output of N300-s0's version 3 holds the forced rows and side records of all three budgets and both sessions' anchors (`-v1` and `-v3`), as `eval/kaggle/README.md` §7 says. Version 1's own logs are not in it.
+- **Copied** with `cp -n` into `results/raw/` (H1k-s0, N300-s0) and `results-bfrep/raw/` (the N3k-s0 replicate): forced rows, side records, anchor parts and logs. No target file existed before. The `.json.lock` files stay in the download folders. `results-bfrep/scores/` got byte copies of `single_pass.json`, `N300-s1.jsonl` and `N3k-s0.jsonl` (`eval/README.md` step 9).
+- **`compose` and `check`** at commit `46865a3`. All five pass M1–M5.
+
+  | Run | Results root | Forced rows (part 0 + part 1) | Sessions of the forced rows | `finish_reason` of the forced rows | M1–M5 |
+  |---|---|---|---|---|---|
+  | H1k-s0@bf4096 | `results` | 90 (54 + 36) | `k1204-bf-h1k-s0-v1` | stop 50, length 40 | pass |
+  | N300-s0@bf4096 | `results` | 81 (49 + 32) | `k1203-bf-n300-s0-v1` | stop 36, length 45 | pass |
+  | N300-s0@bf2048 | `results` | 111 (64 + 47) | `k1203-bf-n300-s0-v1` | stop 68, length 43 | pass |
+  | N300-s0@bf1024 | `results` | 151 (88 + 63) | `k1203-bf-n300-s0-v1`, `k1204-bf-n300-s0-v3` | stop 104, length 47 | pass |
+  | N3k-s0@bf4096, replicate | `results-bfrep` | 86 (52 + 34) | `k1203-bf-n3k-s0-v1` | stop 59, length 27 | pass |
+
+  - The forced-row counts equal the planned ones (plan §7; Emily's entry below).
+  - N300-s0@bf1024 has forced rows from two sessions with no `-v2` between them. `compose` and `check` accept it, which settles the untested point of the entry below.
+  - The replicate ran with `--results-root results-bfrep --source-root results`: the first run of that path on real files. Its scoring and the analysis's replicate section are still untried on real files.
+  - A score-free difference between the two copies of N3k-s0@bf4096: the derived run's forced rows end with stop 60 and length 26 (`results/summary/bf/N3k-s0@bf4096.check.json`), the replicate's with stop 59 and length 27. So the two copies are not identical in at least one output, as §5.9 expects of two sessions with the same seed.
+- **Records in this commit:** `results/summary/bf/{H1k-s0@bf4096,N300-s0@bf4096,N300-s0@bf2048,N300-s0@bf1024}.{compose,check}.json`, `results-bfrep/summary/bf/N3k-s0@bf4096.{compose,check}.json`, and `results-bfrep/scores/` (the three byte copies).
+- **State:** 13 of the 16 derived runs are composed and checked, and one of the two replicates. Left: N100-s0 at its three budgets and the N300-s1 replicate, both in `zoe309` notebooks that `justaboringname` cannot read yet. The bonus pass has not run.
+- **Owed by the owners:** the quota readings before and after each session on `miumiuxia` and `zoe309` (no `quota` record yet).
+
 ## 2026-12-04 · Thinking-budget follow-up: the outputs of Emily's five notebooks cannot be read from `justaboringname` yet (Yihan)
 
 Written at 16:17 ET (2026-12-04 21:17Z) by Claude Mythos 5.2 on the Mac, after pulling `d6f84e7`. Nothing was scored, and no output text was read.
