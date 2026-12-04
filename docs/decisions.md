@@ -2,6 +2,23 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-03 · Thinking-budget follow-up on MATH-500: session `k1204-bf-n3k-s0-v1` (N3k-s0@bf4096) generated; M1–M5 pass; rule 3 of the replicate decision does not apply (Yihan)
+
+Written at 22:16 ET (2026-12-04 03:16Z) by Claude Mythos 5.2 on the Mac. Row 20 is still a proposal: Emily has not confirmed it or its addition of 01:21Z. Nothing was scored, and no output text was read.
+
+- **Session:** Kaggle account `justaboringname`, batch, T4 x2, kernel `bc3705-k1204-bf-n3k-s0-v1`. Pushed 2026-12-04 00:35:40Z, session start 00:40:20Z, COMPLETE by 03:15:26Z.
+  - The cell is `eval/kaggle/bf_math500.py` at `d2f6157` (the file of `2053c12`) with one line changed (`SOURCE = "N3k-s0"`).
+  - Code input: `bc3705-code` at `dca6d22` (log: "code input matches dca6d22 on 9 files"). Adapter: `emilylzy/bc3705-adapter-n3k-s0`. Source rows: `justaboringname/bc3705-out-students`.
+  - Exit codes: pip 0, anchor 0, budget_force-0 0, budget_force-1 0. No part stopped at the deadline.
+- **Anchor** `B0-anchor-k1204-bf-n3k-s0-v1`: 100 rows (45 + 55), 00:41:04Z to 00:59:51Z (658.5 s and 1,127.0 s per part).
+- **Continuations:** 86 forced outputs at B = 4,096, as the plan table says (52 on GPU 0, 34 on GPU 1). Started 01:00:04Z; GPU 1 finished 02:27:50Z (5,265.4 s) and GPU 0 03:14:07Z (8,042.5 s): 154.7 s (GPU 0) and 154.9 s (GPU 1) per forced output.
+- **Compose and check** on the Mac at 03:16Z (`--source N3k-s0 --budget 4096 --dataset math500`): all mechanics tests pass. M1: 0 prefix mismatches in 86 forced rows. M2: ran; 0 kept rows differ. M3: finish reasons `stop` 60, `length` 26. M4: largest output 8,192 tokens; 0 over the cap. M5: text equals the decoded ids in 86 of 86.
+- **Rule 3 of the entry of 01:21Z (row 20):** the `justaboringname` copy of N3k-s0 finished and passes `check`. So it is the derived run N3k-s0@bf4096, and Emily's copy (`miumiuxia`) stays a replicate. Rule 3 does not apply.
+- **Quota:** 25.28 h used before the push, 28.36 h at 03:15:37Z. The difference (3.08 h) includes `k1203-bf-n300-s1-v1` until about 01:03Z. This session's share is 2.64 h (the kernel log ends 9,517 s after its start). The session ended inside the quota (1.64 h left until the reset on 2026-12-05 00:00Z), so the "overtime" statement of the entry of 00:38Z was not needed and was not tested.
+- **Nothing is running on `justaboringname` now.** H1k-s0 is not run there this week: its estimate (2.9 to 4.3 h) is above the 1.64 h left, and by her side's report (not seen by Claude) Emily's side is already running it.
+- **Not in this entry:** no score, no accuracy, no bonus pass. Generated on `justaboringname` so far: 9 of the 16 runs. The other seven (H1k-s0 at B = 4,096; N300-s0 and N100-s0 at three budgets each) are on Emily's side; their state is known only from her side's report.
+- **Owed:** as in the entry of 01:21Z (Emily's outputs, her agreement to rows 19 and 20, the replicate comparison in the analysis code).
+
 ## 2026-12-03 · Thinking-budget follow-up: N300-s1 and N3k-s0 were generated twice; the `justaboringname` copy is the derived run, Emily's copy is a replicate (Yihan)
 
 Written at 20:21 ET (2026-12-04 01:21Z) by Claude Mythos 5.2 on the Mac. The full text is the addition of the same time in row 20 of `docs/deviations.md`. Row 20 is still a proposal, and Emily has not agreed to this addition. Nothing was scored, and no output text was read.
