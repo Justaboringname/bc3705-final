@@ -1,0 +1,59 @@
+{
+  "budget": 2048,
+  "compose_commit": "24639e20955c19ebfa2217f4fe49598c592147fc",
+  "dataset": "math500",
+  "files": {
+    "raw/N100-s0@bf2048.part-0.jsonl": "b2244bc64fc7e5c2c47b891032cbbc31b539e81e5dc926ac10c2e4371845182a",
+    "raw/N100-s0@bf2048.part-1.jsonl": "9fbb3de5ba7093c6f7c7ec39a8434d43fb756534eaba9e2769accc051bb5a1ea"
+  },
+  "forced_classes": {
+    "forced_late_close": 25,
+    "forced_no_close": 69
+  },
+  "forced_finish_reason": {
+    "length": 43,
+    "stop": 51
+  },
+  "forced_n_gen_tokens_max": 8192,
+  "forced_sessions": [
+    "k1203-bf-n100-s0-v1"
+  ],
+  "forced_stop_reason_kind": {
+    "NoneType": 94
+  },
+  "inputs": {
+    "raw/N100-s0.part-0.jsonl": "27db9aad945d850585e49c66d742a723b639c3cac324e844c532f730734101fb",
+    "raw/N100-s0.part-1.jsonl": "f502c3819610119d1966ff60a9a98d43cad8e519f1fe3b82acebd73aefc60820",
+    "raw/bf/N100-s0@bf2048.forced.part-0.jsonl": "24bae6c6401cbe636d8aa390a6131d6e5a0ed6d65d4730a47f1a861cbad458a9",
+    "raw/bf/N100-s0@bf2048.forced.part-1.jsonl": "189c02d56edd356441f023dbcd9463f261ea7ca6d38bd80e273cff298846faef",
+    "raw/bf/N100-s0@bf2048.side.part-0.jsonl": "d663bb58e0d5a910d766ede5c14fd22d2c34d54ad5f7c06dab9c9eba160a57ca",
+    "raw/bf/N100-s0@bf2048.side.part-1.jsonl": "47312a5897c3ac2b1c24d5aa07e0e20ec3e124b37c4eadb74fcd460247fac4b2",
+    "scores/N100-s0.jsonl": "79f4bc488130af7084c2a751cd7ee27ce1d81b1d8ecd51f6216508fe3cb755de",
+    "scores/single_pass.json": "c2d77ba487a5cc1a324da5e5b6be9498879fd9634feeb80c95313cdc7bcca12b"
+  },
+  "limit": null,
+  "n_forced": 94,
+  "n_kept": 406,
+  "n_rows": 500,
+  "parts": {
+    "0": {
+      "forced": 57,
+      "rows": 250
+    },
+    "1": {
+      "forced": 37,
+      "rows": 250
+    }
+  },
+  "run_id": "N100-s0@bf2048",
+  "source": "N100-s0",
+  "source_sessions": [
+    "k1125-n100-s0-v1"
+  ],
+  "timestamp": "2026-12-04T21:39:01Z",
+  "unchanged": [],
+  "written": [
+    "N100-s0@bf2048.part-0.jsonl",
+    "N100-s0@bf2048.part-1.jsonl"
+  ]
+}

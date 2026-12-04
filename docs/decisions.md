@@ -2,6 +2,29 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-04 · Thinking-budget follow-up: N100-s0 (three budgets) and the N300-s1 replicate are on the Mac; all 16 derived runs and both replicates pass M1–M5 (Yihan)
+
+Written at 16:39 ET (2026-12-04 21:39Z) by Claude Mythos 5.2 on the Mac. Yihan in chat gave the dataset: "emilylzy/bc3705-out-bf-zoe309". Nothing was scored, and no output text was read: only file names, sizes, line counts and the tools' own records.
+
+- **The dataset.** `emilylzy/bc3705-out-bf-zoe309` is private (`isPrivate` true in its metadata) and holds 32 files, uploaded 2026-12-04 21:28Z: the output of session `k1203-bf-n100-s0-v1` under `results/` and of the replicate session `k1203-bf-n300-s1-v1` under `results-bfrep/`. The two `zoe309` notebooks themselves still cannot be read from `justaboringname`, so the kernel logs are not on the Mac; that each cell matched the code input rests on Emily's entry below. Both session records name code commit `dca6d22`.
+- **Downloaded** at 21:38Z into `results/raw/kaggle-datasets/bc3705-out-bf-zoe309/` (gitignored). Its two session records and two pip freezes are byte-identical to the files Emily committed in `d6f84e7`.
+- **Copied** with `cp -n`: 28 files (forced rows, side records, anchor parts, logs) into `results/raw/` and `results-bfrep/raw/`. No target file existed before.
+- **`compose` and `check`** at commit `24639e2`. All four pass M1–M5.
+
+  | Run | Results root | Forced rows (part 0 + part 1) | Session of the forced rows | `finish_reason` of the forced rows | M1–M5 |
+  |---|---|---|---|---|---|
+  | N100-s0@bf4096 | `results` | 76 (47 + 29) | `k1203-bf-n100-s0-v1` | stop 34, length 42 | pass |
+  | N100-s0@bf2048 | `results` | 94 (57 + 37) | `k1203-bf-n100-s0-v1` | stop 51, length 43 | pass |
+  | N100-s0@bf1024 | `results` | 137 (83 + 54) | `k1203-bf-n100-s0-v1` | stop 91, length 46 | pass |
+  | N300-s1@bf4096, replicate | `results-bfrep` | 76 (49 + 27) | `k1203-bf-n300-s1-v1` | stop 45, length 31 | pass |
+
+  - The forced-row counts equal the planned ones.
+  - A score-free difference between the two copies of N300-s1@bf4096: the derived run's forced rows end with stop 42 and length 34, the replicate's with stop 45 and length 31. The copies differ in at least three outputs.
+- **Records in this commit:** `results/summary/bf/N100-s0@bf{4096,2048,1024}.{compose,check}.json` and `results-bfrep/summary/bf/N300-s1@bf4096.{compose,check}.json`.
+- **State:** all 16 derived runs are composed and checked in `results/`, and both replicates in `results-bfrep/`: 18 check records, all with `all_pass` true. The bonus pass has not run, so no derived run, replicate or follow-up anchor is scored.
+- **Left before the bonus pass:** Yihan's word to run it. Plan §6 step 2 also names a predictions file by both; it holds Yihan's prediction only.
+- **Owed by the owners:** the quota readings of the `miumiuxia` and `zoe309` sessions.
+
 ## 2026-12-04 · Thinking-budget follow-up: H1k-s0 and N300-s0 (three budgets) and the N3k-s0 replicate are on the Mac; M1–M5 pass for all five; 13 of 16 runs checked (Yihan)
 
 Written at 16:34 ET (2026-12-04 21:34Z) by Claude Mythos 5.2 on the Mac. Yihan in chat: "共享了" (shared). Nothing was scored, and no output text was read: only file names, sizes, line counts, the tools' own records and the kernel logs' markers.
