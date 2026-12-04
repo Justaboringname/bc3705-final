@@ -145,6 +145,7 @@ _Added 2026-12-02._ The plan is [docs/followup-budget-forcing.md](../../docs/fol
 - `bc3705-code` and `bc3705-data`.
 - The adapter dataset of `SOURCE`.
 - The output dataset of the source run's own session (`bc3705-out-<source session>`). The cell finds it by the file `raw/<SOURCE>.part-0.jsonl`; for the DEV pilot, by `raw/dev/<SOURCE>.part-0.jsonl`. Attach exactly one such input.
+  - _Added 2026-12-03._ For MATH-500 one dataset holds the source rows of all ten students: `justaboringname/bc3705-out-students` (private; shared with `emilylzy`, `miumiuxia` and `zoe309`). Attach it as the one such input; every MATH-500 session of the follow-up so far used it.
 
 **Each version** (the account's owner, in their own browser):
 1. Paste the whole file into one code cell. Set `SOURCE` and `VERSION = 1`, and `DATASET = "dev"` for the pilot. Change nothing else.

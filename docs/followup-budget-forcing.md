@@ -117,7 +117,7 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
 - The predictions file is `predictions/2026-12-03-budget-forcing.md` (Yihan's prediction only). With it and the pilot's records, `generate` accepts MATH-500.
 - The cascade is computed: `results/summary/budget_forcing.md`. With B0 as the fallback, the cascade of N300-s0 scores 79.2 and that of N1k-s0 75.2, against B0's 70.0.
 - Forced outputs exist on DEV only (the pilot: 19 / 25 / 37 at B = 4,096 / 2,048 / 1,024). MATH-500 generation starts after this commit, on the account `justaboringname`.
-- MATH-500 state on 2026-12-04 at 00:38Z: N100-s1, C1k-s0, N100-d1 and E1-s0 at B = 4,096 and N1k-s0 at its three budgets are generated and pass `check` (7 of the 16 runs). N300-s1 and N3k-s0 are running on `justaboringname` (N3k-s0 may run past the weekly quota; `docs/decisions.md`, 2026-12-04 00:38Z). H1k-s0, N300-s0 and N100-s0 have not started.
+- MATH-500 state on 2026-12-04 at 01:05Z: N100-s1, C1k-s0, N100-d1, E1-s0 and N300-s1 at B = 4,096 and N1k-s0 at its three budgets are generated and pass `check` (8 of the 16 runs). Their session records are in `results/sessions/k1203-bf-*.json` and their compose and check records in `results/summary/bf/`; the raw outputs are not in git (`results/raw/` is ignored). N3k-s0 is running on `justaboringname` (`docs/decisions.md`, 2026-12-04 00:38Z). H1k-s0, N300-s0 and N100-s0 have not started.
 - Who runs what (decided by Yihan on 2026-12-03; row 20, "cost and accounts"):
 
   | Account | Source students | Estimated quota (160 to 257 s per forced output on the busier GPU, plus 0.45 h per session) |
@@ -129,6 +129,18 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
   - A student with three budgets may not fit in one session (N1k-s0 did, in 8.98 h). If its `VERSION = 1` stops at the 11.5 h deadline guard, a part's log says so, and `VERSION = 2` with the first version's output attached finishes it (`eval/kaggle/README.md` §7, "Resume").
   - One source student runs on one account only, so that no session id is used twice.
   - Changed by Yihan on 2026-12-03 at 19:25Z: `justaboringname` first runs as many students as its quota allows before the reset (after E1-s0: N300-s1, N3k-s0, H1k-s0), at most two sessions at a time (Kaggle refuses a third: "Maximum batch GPU session count of 2 reached"). Emily's side gets the remainder afterwards; the table's second row is the upper limit of that remainder. Nothing has started on Emily's side.
+  - What is left for Emily's side, on 2026-12-04 at 01:05Z (20:05 ET on 12-03). N3k-s0 joins this list only if its session on `justaboringname` fails.
+
+    | `SOURCE` | Budgets | Forced outputs (busier GPU / all) | Estimated quota |
+    |---|---|---|---|
+    | `H1k-s0` | 4,096 | 54 / 90 | 2.9–4.3 h |
+    | `N300-s0` | 4,096, 2,048, 1,024 | 201 / 343 | 9.5–14.8 h |
+    | `N100-s0` | 4,096, 2,048, 1,024 | 187 / 307 | 8.9–13.8 h |
+
+    - How to run one: `eval/kaggle/README.md` §7 ("Inputs", "Each version", "Resume"). The cell sets the budgets from `SOURCE`; only the `SOURCE` line changes.
+    - The four inputs: `justaboringname/bc3705-code`, `justaboringname/bc3705-data`, `emilylzy/bc3705-adapter-<source in lower case>` and `justaboringname/bc3705-out-students`. The three `justaboringname` datasets are private and shared with `emilylzy`, `miumiuxia` and `zoe309` as readers (checked at 01:05Z).
+    - Limits per account: two batch GPU sessions at a time, 30 quota hours a week (reset 2026-12-05 00:00Z). On `justaboringname` a second session sometimes waited 2 to 3.4 h in the queue.
+    - Afterwards (README §7, "After each version"): the output has to reach the repo. Either share the notebook's output with `justaboringname` as a private dataset, or copy it into `results/raw/` yourself, run `compose` and `check`, and commit `results/sessions/` and `results/summary/bf/`. Do not open the output files. Nothing is scored yet.
 
 ## 8. Open points for Emily and Yihan
 
