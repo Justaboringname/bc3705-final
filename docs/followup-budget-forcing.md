@@ -1,9 +1,10 @@
 # Follow-up: a thinking budget for the students (exploratory)
 
-_Last updated: 2026-12-03_
+_Last updated: 2026-12-04_
 
 > **Status: DRAFT. Proposed by Yihan on 2026-12-02, drafted with Claude (CLAUDE.md rule 11); deviation row 20 proposes it (2026-12-03). Emily has not agreed. On 2026-12-03 Yihan decided to run the DEV mechanics pilot of §6 before her confirmation (row 20, "Changed"). The pilot ran on 2026-12-03 and passed (decisions.md, 2026-12-03). On the same day Yihan decided to start the MATH-500 generation without her confirmation as well (row 20, "Changed again"). It starts after the commit that holds this sentence. Nothing is scored.**
 > No MATH-500 generation under this plan may start before (1) Emily agrees, (2) a deviation row for it is in force, (3) a dated predictions file for it is committed (`predictions/<date>-budget-forcing.md`), and (4) the DEV mechanics pilot of §6 has passed.
+> **2026-12-04: Emily confirmed row 20 (deviations.md banner, 19:57Z), so (1) and (2) hold from that commit, after the MATH-500 generation had started.**
 > State on 2026-12-03: (1) is set aside by Yihan and (2) is still a proposal (row 20, "Changed again"); (3) is `predictions/2026-12-03-budget-forcing.md`, which holds Yihan's prediction only; (4) has passed.
 
 This plan was written **after** the single scoring pass (decisions.md, 2026-12-02). It cannot change any verdict of P1–P5. Everything it produces is exploratory and is reported next to the pre-registered results, never in their place.
