@@ -151,6 +151,6 @@ No verdict of P1–P5 changes. If the predictions file names hypotheses for this
 
 ## 8. Open points for Emily and Yihan
 
-- Whether Ref (≈ 33 quota h, row 7) still runs before this, after it, or is dropped by a deviation row.
+- Whether Ref (≈ 33 quota h, row 7) still runs before this, after it, or is dropped by a deviation row. Settled on 2026-12-05: Ref is cut by deviation row 22 (Yihan; Emily's confirmation is open).
 - The hypotheses and expected signs for the predictions file (suggested: D(N1k-s0@bf4096, N1k-s0) > 0 and D(N1k-s0@bf4096, B0) > 0, with the three grid students as replicates).
 - Which Kaggle account runs it. Settled by Yihan on 2026-12-03 (§7, "Who runs what"); Emily has not written her agreement. Before that: on 2026-12-03 Yihan started it on `justaboringname` (27.37 h left until 2026-12-05 00:00Z, about 34 needed). Earlier note: (`justaboringname` has 29.88 h until 2026-12-05 00:00Z; its batch GPU sessions failed to start on 11/28–11/30, and a GPU probe on 2026-12-03 at 07:18Z started within seconds).

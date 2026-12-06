@@ -47,6 +47,7 @@ Every change after the pre-registration commit `2a81e0e` gets a row here (protoc
 > - **Emily confirmed rows 20 and 21 on 2026-12-04 at 14:57 ET (19:57Z)**, in the commit that adds this line. Her words, in chat with Claude: "确认row20和row21" (confirm rows 20 and 21); Claude typed this entry. Row 20 is in force from this commit, and row 21 is now confirmed by both.
 >   - Row 20: the confirmation comes after its derived runs were generated on MATH-500, not before as the row first required. It covers the row with every change and addition above, including the replicate copies of N300-s1 and N3k-s0. The follow-up stays exploratory and post hoc, and no verdict of P1–P5 changes. No derived run had been scored at this commit.
 >   - Row 21: confirmed as written. The grader-audit key stays unopened.
+> - **Row 22 is logged by Yihan, written with Claude, on 2026-12-05 at 22:14 ET (2026-12-06 03:14Z).** It cuts Ref and Ref@8k: the official Qwen3-4B is not generated on MATH-500. It was decided after the single scoring pass and the bonus pass, with every score known. Ref is in no contrast, so no verdict changes. The row is Yihan's decision and stands from the commit that adds this line. Emily confirms or rejects it here.
 
 The table gives each row in short form. The full text follows under "Row details", and where the two differ, the details govern. "L" numbers refer to lines of `docs/protocol-distillation.md`; the file is unchanged since `2a81e0e`.
 
@@ -73,6 +74,7 @@ The table gives each row in short form. The full text follows under "Row details
 | 19 | 2026-12-02 | §9.4 step 1 (L1030, L1033); §6.3 (L755); §7.9 (L882, L888, L892) | **Logged by Yihan before the single scoring pass; Emily's confirmation is open.** Every step-1 run is cut: N1k-ep1, N1k-ep2, S1k-s0, Q17-N300, Q17-N1k, the GSM8K runs and the §6.3 DEV marker-sensitivity runs. None has been generated. Ref and the §5.9 re-run are not in the cut order and stay owed. | L1030 wants a cut logged before any trained checkpoint is scored, and rows 9–13 left step 1 undecided. The runs that could still be made cost about 49 quota h in eight or more versions, after Ref (≈ 33 h) and the re-run (≈ 1.9 h), before the 12/9 draft. Q17 and GSM8K are also not implemented. No cut run is in a contrast. | compute and calendar (rates of row 6 and decisions.md 2026-11-24; quota read 2026-12-03 03:06Z) | N1k-ep1, N1k-ep2, S1k-s0, Q17-N300, Q17-N1k, GSM8K-*, the DEV sensitivity runs; the report's §7.9 and §10 statements about them | No | Yihan (Emily open) |
 | 20 | 2026-12-03 | §5.3–5.6, §5.9, §7.9, §8 (bonus pass); new: `docs/followup-budget-forcing.md` | **Confirmed by both (Emily on 2026-12-04, after the derived runs were generated); in force from that commit.** MATH-500 generation started on 2026-12-03 before her confirmation (details, "Changed again"). An exploratory follow-up, planned after the single scoring pass: a maximum thinking budget (after s1). For a student R and a budget B, an output longer than B tokens with no `</think>` in its first B tokens keeps those B tokens, gets `\n</think>\n\n` appended, and the same model writes the rest; every other output is kept. 16 derived runs `<R>@bf<B>`: B = 4,096 for the ten students, B = 2,048 and 1,024 for N100-s0, N300-s0 and N1k-s0. They are scored in the bonus pass and reported as exploratory. No verdict of P1–P5 changes. | 40–73 of each student's 500 outputs reach the 8,192-token cap (38–71 of them without ever closing the thinking block), and those are almost all wrong. The follow-up asks how much of the missing gain is lost there. | MATH-500 scores (post hoc). B = 4,096 is the length cap of the training examples; the rule and the budgets were fixed before any forced output existed. | None of the scored runs. New: the 16 derived runs and the anchors of their sessions | No | Yihan, Emily |
 | 21 | 2026-12-04 | §5.6 step 6 (L633–636); §8 (L932); §10 (L1086); §12 (L1202) | **Decided by Yihan after the single scoring pass; confirmed by Emily on 2026-12-04.** The blinded grader audit is cut. Nobody hand-checks the 100 drawn outputs, `grader_audit.py report` is not run, and the report gives no grader error rate. The sheet and the key drawn on 2026-12-02 stay on disk, and the key stays unopened. The grader and every score are unchanged. | Yihan's reason: benchmark results are normally reported straight from the automatic grader, without a human audit of the grader. He also says he looked at the grading and found no error; that look is not the audit and gives no error rate. | None of the three: a choice made with the MATH-500 scores known (post hoc). It changes no score. | None rescored. The report's statements about the grader (§5.6, §10) | No | Yihan, Emily |
+| 22 | 2026-12-05 | §2 (L180); §5.3 (L587–588); §5.4 (L606–607); §5.7 (L657); §7.9 (L890); §9.3 gate 1b (g) (L1004); §9.4 (L1047); §12 (L1179); rows 7 and 19 | **Decided by Yihan after the single scoring pass and the bonus pass; Emily's confirmation is open.** Ref is cut. The official Qwen3-4B (thinking mode) is not generated on MATH-500, so there is no Ref@32k and no Ref@8k. Rows 7 and 19 had left Ref owed. For orientation the report has only the Qwen3 report's 97.0 (L890), which is not our measurement. | Yihan's reason: the full run takes too long. At its DEV rate Ref costs about 33 quota h (row 7). That is more than the 30 h one account gets per week, in at least three versions of up to 12 h, before the 12/9 draft. Ref is in no contrast (L657, L930). | compute and calendar (the rate of row 7; quota read 2026-12-06 03:13Z), decided with the MATH-500 scores known (post hoc). It changes no score. | Ref, Ref@8k (never generated); the report's §7.9 statement about them | No | Yihan (Emily open) |
 
 ## Row details
 
@@ -790,3 +792,44 @@ DEV accuracy on the first 50 DEV problems, from an ad-hoc script (not an officia
 **Runs affected:** none rescored. **Re-run?** No.
 
 **Confirmed by Emily on 2026-12-04 at 19:57Z** (banner above), as written.
+
+### Row 22 · Ref is cut: the official Qwen3-4B is not generated on MATH-500 (decided by Yihan after the scoring passes; Emily's confirmation is open)
+
+**What the rule says.**
+- L180 (§2): Ref is "Qwen3-4B (official post-trained), thinking mode", at k = 1, with the role "What a full post-training pipeline reaches".
+- L606–607 (§5.4): Ref gets 32,768 new tokens. It is also scored with each output cut at 8,192 tokens (Ref@8k), to match the students' cap.
+- L657 (§5.7): "It is a descriptive anchor, not part of any contrast."
+- L890 (§7.9): the report gives Ref@32k and Ref@8k, and for orientation the Qwen3 report's 97.0 for Qwen3-4B (thinking) on MATH-500.
+- L1004 (gate 1b (g)) and L1179 (§12): Ref is generated on MATH-500 with the baselines. Row 7 moved it after the students: "If quota runs out, Ref runs after the 2026-12-05 00:00Z refresh and before the 12/9 draft."
+- L1047 (§9.4): "B0z and Ref are kept unless step 7 is reached." Step 7 was not reached, so the cut order does not give this cut. Row 19 said that Ref is "not in the cut order" and stays owed.
+- The course proposal names it too: "the official Qwen3-4B as a reference" (`docs/proposal-one-pager.md`).
+
+**State at this commit.**
+- Ref has not been generated on MATH-500. `results/raw/` holds no Ref rows for MATH-500, and `results/scores/` holds no `Ref` or `Ref@8k` file. `results/summary/stats.md` prints both as "–".
+- What exists of Ref: 50 DEV outputs from `k1121-dev` (the speed and length measurement, row 7), its prompt hashes in `manifests/hashes.json`, and its tie set for row 3 (`results/summary/row3/k1122-row3.think_tie.with-ref.json`). None of these is a MATH-500 output.
+
+**What it would cost.**
+- Rate: 0.0659 quota h per sample on DEV (row 7), so about 33 h for 500 problems at k = 1.
+- One account gets 30 h per week, and a version stops at 12 h (row 8). So Ref needs at least three versions, on two accounts or across a refresh.
+- Quota: `justaboringname` has 30.00 h left (`kaggle quota`, read 2026-12-06 03:13:35Z; next refresh 2026-12-12 00:00Z). The other three accounts were not read.
+- Calendar: the draft is due 12/9 and the report 12/14.
+
+**Decision.** Ref is cut. Ref@8k goes with it, because it is scored from the Ref rows (L607). Yihan in chat on 2026-12-05: "完整版要跑太久了" (the full version takes too long) and "不用跑了" (no need to run it).
+
+**What this row admits.**
+- It was decided after the single scoring pass and the bonus pass, with every score known, so it is post hoc. It changes no score, no verdict and no label: Ref is in no contrast (L657, L930).
+- `justaboringname` alone holds 30 of the about 33 h, and the other accounts were not read. So quota is probably not what stops it. The cut is a choice about time before the report. The budget does not force it, and the cut order (L1047) does not give it.
+- The report loses its only own measurement of a fully post-trained model of the same size, generated by our pipeline and scored by our grader. Without Ref@8k there is also no number for what the 8,192-token cap costs such a model.
+
+**Consequences for the report.**
+- No Ref@32k and no Ref@8k. The report says that Ref was planned (protocol and course proposal) and not run, and why.
+- The only number for the post-trained Qwen3-4B is the Qwen3 report's 97.0 on MATH-500 (its Table 17; L890; read again on 2026-12-05). It comes from that report's own prompt, 32,768-token setup and grader. It is not our measurement, and a comparison with our students mixes two setups. The report says so.
+- The proposal's reading "N1k still well below Ref → a ceiling from capacity, LoRA, data amount or the length cap" (`docs/proposal-distillation.md`) has no Ref of ours behind it.
+- P1–P5, the Holm family, the P3 grid and every label are unchanged.
+- Still owed: the §5.9 byte-identity re-run and the report.
+
+**It can be undone.** No Ref output on MATH-500 exists, so nothing was seen. The pins, the prompt and the code are unchanged. If Emily wants Ref kept, it can still be generated as pre-registered; that would be a new row.
+
+**Emily.** Not confirmed yet. She confirms or rejects here herself.
+
+**Runs affected:** Ref, Ref@8k (never generated). **Re-run?** No.

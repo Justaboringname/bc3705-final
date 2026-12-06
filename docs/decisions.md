@@ -2,6 +2,22 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-05 · Ref is cut: deviation row 22 (Yihan)
+
+Written at 22:14 ET (2026-12-06 03:14Z) by Claude Mythos 5.2 on the Mac. This is a departure from a rule, so the row is in `docs/deviations.md` (row 22); this entry is only the record of how it came about. Emily has not confirmed it.
+
+- **Yihan, in chat, in this order:** "呃，也不用跑完整版吧，就是完整版要跑太久了，三十个小时跑得完吗？那你就你帮我查一下 DeepSeek V4 Pro 做这个题目分数是多少？" · "啊，不用跑了，就就先这样吧。对。" · "记成 row 22 并推送".
+- **What Claude checked before writing the row.**
+  - Ref has no MATH-500 rows in `results/raw/` and no score file. Its 50 DEV outputs (`results/raw/dev/Ref.part-{0,1}.jsonl`, 25 lines each) were counted, not opened.
+  - Cost: 0.0659 quota h per sample on DEV (row 7), about 33 h for 500 problems. `kaggle quota` on `justaboringname` at 03:13:35Z: 0.00 h used, 30.00 h left, next refresh 2026-12-12 00:00Z. The other three accounts were not read.
+  - Ref is in the protocol (§2, §5.3, §5.4, §5.7, §7.9, §9.3, §9.4, §12) and in both proposals (`docs/proposal-one-pager.md`, `docs/proposal-distillation.md`).
+  - No code waits for it: `analysis/stats.py` prints "–" for a missing Ref and Ref@8k, and `results/summary/stats.md` already does.
+- **Looked up at Yihan's request, as context for the report. None of it is our measurement.**
+  - DeepSeek-V4-Pro (the teacher): its model card and its technical report give no MATH-500 score. For V4-Pro in High mode, the mode the dataset card names, the model card gives HMMT 2026 Feb 94.0, IMOAnswerBench 88.0, Apex 27.4 and Apex Shortlist 85.5 (https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro, read 2026-12-05). Three blog posts give 87.3, 88.3 and 92.8 for MATH-500. They name no source and contradict each other, so they are not used.
+  - Qwen3-4B (thinking): Table 17 of the Qwen3 report gives 97.0 on MATH-500 (https://arxiv.org/html/2505.09388, read 2026-12-05), as protocol L890 says.
+  - Claude offered to run the teacher on MATH-500 through its API with our grader. Yihan declined ("不用跑了"). We do not evaluate the teacher.
+- **Left as it is:** Ref's pins, prompt and manifest hashes, the generation and scoring code, and the protocol file. Nothing under `results/` changed.
+
 ## 2026-12-04 · Thinking-budget follow-up: the bonus pass ran; 16 derived runs, 2 replicates and 13 session anchors scored; statistics (Yihan)
 
 Written at 16:44 ET (2026-12-04 21:44Z) by Claude Mythos 5.2 on the Mac. Yihan in chat: "现在打分" (score now). Everything here is exploratory, post hoc and unadjusted (row 20). No P1–P5 verdict changes. No output text was read.

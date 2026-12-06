@@ -32,7 +32,7 @@ We teach Qwen3-4B-Base with short math solutions written by DeepSeek-V4-Pro, fro
 | H1k | 1,000 problems that the base model fails, 3 epochs | failed problems vs random problems of the same size (added after the course feedback; descriptive) |
 | E1 | 1,000 problems, 1 epoch | does repetition help? |
 | C1k | 1,000 problems, numbers corrupted | ability vs style |
-| Ref | none (official Qwen3-4B, thinking mode) | what full post-training reaches |
+| Ref | none (official Qwen3-4B, thinking mode) | what full post-training reaches (cut on 2026-12-05 and not run: [deviation row 22](docs/deviations.md)) |
 
 The full registry, including the bonus runs, is in [protocol §2](docs/protocol-distillation.md#2-design-overview-run-registry).
 
