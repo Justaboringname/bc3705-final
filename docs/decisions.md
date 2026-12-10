@@ -2,6 +2,18 @@
 
 Outputs of pre-registered rules (protocol §8, "Values fixed after the commit by pre-registered rules"), each with the measurement that triggered it. A rule output is not a deviation; a departure from a rule goes in `docs/deviations.md`. Newest first.
 
+## 2026-12-10 · §5.9 byte-identity re-run: the session is pushed on `justaboringname` (Yihan)
+
+Written at 14:37 ET (2026-12-10 19:37Z) by Claude Mythos 5.2 on the Mac. This is a record. The re-run was owed (rows 19 and 22), and no decision depends on it (§5.9).
+
+- **Who runs it.** Yihan's account, on his word in chat today. No other account should start it: two sessions that start on one UTC day would share the session id `k1210-n1k-s0-rerun-v1`.
+- **Kernel.** `justaboringname/bc3705-k1210-n1k-s0-rerun-v1`, version 1, a batch version on T4 x2, pushed by CLI at 19:36:44Z. Its status at 19:37Z is QUEUED. The script is `eval/kaggle/rerun_math500.py` at `89da0c6`, unchanged (`eval/kaggle/README.md` section 8).
+- **Inputs.** `bc3705-code` (the `dca6d22` upload; its download equals the git archive of `dca6d22`, file by file), `bc3705-data`, `emilylzy/bc3705-adapter-n1k-s0`, and `justaboringname/bc3705-out-students` for N1k-s0's original parts (sha256 `19cce6c1…` and `5dabeb0e…`, equal to `results/raw/N1k-s0.part-{0,1}.jsonl`).
+- **Quota.** `kaggle quota` at the push: 0.00 h used, 30.00 h left, next refresh 2026-12-12 00:00Z.
+- **Checked on the Mac before the push,** with the `dca6d22` code copy: the cell's plan-only mode resolves the four inputs; `check_rerun_plan` and `rerun_engine_check` pass on N1k-s0's real rows (adapter sha256 `1e474dba…`, `max_model_len` 12,288, original session `k1124-n1k-s0-v1`, vLLM 0.33.0; 45 and 55 problems per GPU). The test suite passes (757 passed, 8 skipped).
+- **Expected cost.** N1k-s0's original outputs on the 100 anchor problems hold 178,224 tokens, 17% of its 500 (9 of the 100 at the 8,192 cap). Its own session took 9.7 h, so about 2 to 3 h with setup and the anchor. This is an estimate from one session.
+- **Not done.** The session has not ended. After it: the quota reading, the output into `results/raw/` and `results/sessions/`, `generate.py byte-identity`, the bonus pass for the re-run and its anchor, and `stats.py` again.
+
 ## 2026-12-05 · Ref is cut: deviation row 22 (Yihan)
 
 Written at 22:14 ET (2026-12-06 03:14Z) by Claude Mythos 5.2 on the Mac. This is a departure from a rule, so the row is in `docs/deviations.md` (row 22); this entry is only the record of how it came about. Emily has not confirmed it.
