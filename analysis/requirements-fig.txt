@@ -1,0 +1,2 @@
+# The environment of analysis/figures.py only (not the prep env). The figure files were made with this version.
+matplotlib==3.11.2

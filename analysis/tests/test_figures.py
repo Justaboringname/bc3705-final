@@ -19,10 +19,11 @@ ACC = {"B0": 0.70, "B0z": 0.622, "N100-s0": 0.73, "N100-s1": 0.736, "N100-d1": 0
        "N300-s1": 0.752, "N1k-s0": 0.728, "N3k-s0": 0.664, "E1-s0": 0.744, "C1k-s0": 0.466}
 
 
-def fake_stats(drop=(), k=1):
+def fake_stats(drop=(), k=1, n=500, subset="all", dataset="math500"):
     acc = {r: {"acc": a, "se_clt": 0.02, "k": k} for r, a in ACC.items() if r not in drop}
-    return {"accuracy": acc, "k": k, "n": 500,
-            "meta": {"dataset": "math500", "stats_commit": "abc", "score_commits": {r: "def" for r in acc}}}
+    return {"accuracy": acc, "k": k, "n": n,
+            "meta": {"dataset": dataset, "subset": subset, "stats_commit": "abc", "manifest_sha256": "m1",
+                     "score_commits": {r: "def" for r in acc}}}
 
 
 def test_points_hold_every_run_of_the_figure_and_no_other():
@@ -35,6 +36,7 @@ def test_points_hold_every_run_of_the_figure_and_no_other():
     assert "E1-s0" not in pts["run_ids"] and "C1k-s0" not in pts["run_ids"]
     assert pts["not_drawn"] == []
     assert pts["stats_commit"] == "abc" and set(pts["score_commits"]) == set(pts["run_ids"])
+    assert pts["manifest_sha256"] == "m1"
 
 
 def test_interval_is_acc_plus_minus_z_times_the_clt_se_in_points():
@@ -52,7 +54,7 @@ def test_cut_control_and_replicates_are_left_out_and_named():
     assert pts["not_drawn"] == ["N3k-s0", "N300-s1", "N100-d1"]
 
 
-@pytest.mark.parametrize("run", ["N100-s0", "N1k-s0", "B0", "B0z"])
+@pytest.mark.parametrize("run", ["N100-s0", "N300-s0", "N1k-s0", "B0", "B0z"])
 def test_a_missing_grid_run_or_anchor_stops_the_figure(run):
     with pytest.raises(SystemExit):
         F.accuracy_points(fake_stats(drop=(run,)))
@@ -61,6 +63,12 @@ def test_a_missing_grid_run_or_anchor_stops_the_figure(run):
 def test_k_other_than_one_stops_the_figure():
     with pytest.raises(SystemExit):
         F.accuracy_points(fake_stats(k=4))
+
+
+@pytest.mark.parametrize("kw", [dict(n=250, subset="math250"), dict(n=250), dict(subset="math250"), dict(dataset="dev")])
+def test_anything_but_all_500_math500_problems_stops_the_figure(kw):
+    with pytest.raises(SystemExit):
+        F.accuracy_points(fake_stats(**kw))
 
 
 @pytest.mark.parametrize("drop", [(), ("N3k-s0", "N100-d1", "N100-s1", "N300-s1")])
@@ -73,4 +81,5 @@ def test_main_writes_the_two_images_and_the_record(tmp_path, drop):
         assert (tmp_path / "fig" / f"accuracy_vs_n.{ext}").stat().st_size > 1000
     rec = json.loads((tmp_path / "fig" / "accuracy_vs_n.json").read_text())
     assert rec["k"] == 1 and rec["n"] == 500 and rec["matplotlib"]
+    assert len(rec["stats_sha256"]) == 64 and "tracked_files_clean" in rec
     assert [p["acc"] for p in rec["baselines"]] == pytest.approx([70.0, 62.2])
