@@ -20,7 +20,7 @@ Project rules for anyone working in this repo with Claude Code. Read [README.md]
 
 **2026-12-10:** Emily confirmed rows 19 and 22 of `docs/deviations.md`: the step-1 bonus runs and Ref are cut, as written. No deviation row waits for a confirmation now. Still owed: the §5.9 re-run and the report (due 12/14).
 
-**2026-12-10 (later):** the §5.9 byte-identity re-run ran on Yihan's account (session `k1210-n1k-s0-rerun-v1`) and is scored: 52 of the 100 outputs are byte-identical to N1k-s0's, and the accuracy difference on those 100 problems is +1.0 point, 95% CI [−2.0, 5.0] ([docs/decisions.md](docs/decisions.md); `results/summary/stats.md`, "Session anchors"). No verdict changed. Still owed: the report (due 12/14).
+**2026-12-10 (later):** the §5.9 byte-identity re-run ran on Yihan's account (session `k1210-n1k-s0-rerun-v1`) and is scored: 52 of the 100 outputs are byte-identical to N1k-s0's, and the accuracy difference on those 100 problems is +1.0 point, 95% CI [−2.0, 5.0] ([docs/decisions.md](docs/decisions.md); `results/summary/stats.md`, "Session anchors"). No verdict changed. The report's accuracy-against-N figure is `results/figures/accuracy_vs_n.pdf`, drawn by `analysis/figures.py` from `stats.json` (its intervals are per run and not paired). Still owed: the report (due 12/14).
 
 ## What the project is
 
