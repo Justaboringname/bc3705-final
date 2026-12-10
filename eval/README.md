@@ -30,11 +30,13 @@ Every script runs from the repo root (`python eval/score.py ...`), and every pat
 | `markers.py` | Style markers per output (called by `score.py`) and the teacher values | Mac | §6.2, §6.3 |
 | `grader_audit.py` | The blinded 100-output hand audit | Mac | §5.6 step 6 |
 | `../analysis/stats.py` | Every pre-registered test and table | Mac | §7 |
+| `../analysis/figures.py` | The accuracy-against-N figure of the report, from `stats.json` only | Mac | §11 |
 | `requirements-eval.txt` | The Kaggle pins: `vllm==0.33.0`, `math-verify[antlr4_11_0]==0.9.0` | Kaggle | §4.1 |
 
 ## Environments
 
 - **Mac, prep env** (`~/venvs/bc3705-prep`, Python 3.11, `prep/requirements-prep.lock`): `score.py`, `markers.py`, `compare_logprobs.py`, `make_random_adapter.py`, `k_rule.py`, `grader_audit.py`, `analysis/stats.py`, `render_b0m.py --count-tokens`, the tests.
+- **Mac, figure env** (`~/venvs/bc3705-fig`): matplotlib only, for `analysis/figures.py`. It is not in the prep lock, so the prep env's numpy stays as pinned.
 - **Mac, lm-eval env**: `lm-eval[math]==0.4.13` only, for `render_b0m.py`. It is never installed on Kaggle (§4.1).
 - **Mac, fp32 reference env**: torch, transformers and peft for `logprob_ref.py`. §4.1 does not pin it; the versions are written into every row (`engine`).
 - **Ref prompt hashes** need jinja2 (the Qwen3 chat template), which the prep env lacks.
@@ -118,6 +120,8 @@ It runs once: it refuses if `results/scores/single_pass.json` exists. Before it 
 **7. Markers (Mac).** `score.py` writes the six marker fields into every score row (`n_reflection_li` is the Li et al. keyword-bank variant, §6.2, descriptive). The teacher values come from `python eval/markers.py teacher` (N1k and DEV targets only, so it may run any time).
 
 **8. Statistics (Mac).** `python analysis/stats.py` reads only `results/scores/`, `results/summary/teacher_markers.json` and `manifests/hard_stats.json` (and, for the §6.3 DEV crossings, the DEV score rows). It refuses to run before the single pass.
+
+**8b. The main figure (Mac, figure env).** `python analysis/figures.py` reads `results/summary/stats.json` and writes `results/figures/accuracy_vs_n.{pdf,png,json}`. The JSON holds the plotted values, the run ids and the commits. The intervals are each run's accuracy ± 1.96 × its SE from `stats.json`; they are not paired.
 
 **DEV score rows** are written to `results/raw/scores-dev/<run_id>.jsonl`, under the gitignored `results/raw/`: they carry `gold_answer`, the DEV `expected_answer`, which is dataset text (§3.6). Their per-run reports in `results/summary/scoring/dev/` hold counts and accuracies only.
 
