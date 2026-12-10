@@ -1,6 +1,6 @@
 # CLAUDE.md — bc3705-final
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-10_
 
 Project rules for anyone working in this repo with Claude Code. Read [README.md](README.md) first. Then read [docs/proposal-distillation.md](docs/proposal-distillation.md) (what and why) and [docs/protocol-distillation.md](docs/protocol-distillation.md) (exactly how). If the proposal and the protocol differ, the protocol wins.
 
@@ -17,6 +17,8 @@ Project rules for anyone working in this repo with Claude Code. Read [README.md]
 **2026-12-04:** two rows were added to `docs/deviations.md`: row 20, an exploratory follow-up with a maximum thinking budget for the students ([docs/followup-budget-forcing.md](docs/followup-budget-forcing.md)), and row 21, which cuts the blinded grader audit. Both are confirmed by both of us (Emily on 2026-12-04 at 19:57Z). Row 19 still waits for Emily's confirmation. All 16 derived runs of row 20 are generated, composed and checked (`results/summary/bf/`), and so are the two replicates (`results-bfrep/`). The bonus pass ran on 2026-12-04: their scores are in `results/scores/` and `results-bfrep/scores/`, and the exploratory statistics in `results/summary/budget_forcing.md`. The grader audit is no longer owed. Its sheet and key stay on disk, and the key stays unopened (still do not open `results/raw/grader_audit_key.json`). The report gives no grader error rate. Still owed: Ref, the §5.9 re-run, and the report.
 
 **2026-12-05:** row 22 of `docs/deviations.md` cuts Ref and Ref@8k: the official Qwen3-4B is not generated on MATH-500. It is logged by Yihan, and Emily's confirmation is open, as for row 19. For orientation the report has only the Qwen3 report's 97.0 on MATH-500, which is not our measurement. We do not evaluate the teacher either, and DeepSeek publishes no MATH-500 score for it ([docs/decisions.md](docs/decisions.md), 2026-12-05). Ref is no longer owed. Still owed: the §5.9 re-run and the report.
+
+**2026-12-10:** Emily confirmed rows 19 and 22 of `docs/deviations.md`: the step-1 bonus runs and Ref are cut, as written. No deviation row waits for a confirmation now. Still owed: the §5.9 re-run and the report (due 12/14).
 
 ## What the project is
 
