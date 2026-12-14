@@ -42,7 +42,7 @@ Verdicts: P1, P2 and P4 are inconclusive (no difference detected; the detectable
 |---|---|---|
 | Accuracy table, paired contrasts, verdicts, style markers, by level | [results/summary/stats.md](results/summary/stats.md) (`stats.json`) | `analysis/stats.py` |
 | Figure: accuracy against N | [results/figures/accuracy_vs_n.pdf](results/figures/accuracy_vs_n.pdf) | `analysis/figures.py` |
-| Figure: training-loss curves (ten runs) | `results/figures/loss_curves_10runs.{png,pdf}` (on the 3060; not committed yet) | `analysis/plot_loss_curves.py` |
+| Figure: training-loss curves (ten runs) | [results/figures/loss_curves_10runs.pdf](results/figures/loss_curves_10runs.pdf) | `analysis/plot_loss_curves.py` (on the 3060) |
 | Table A3: training loss, first and last 50 steps | [results/summary/train_loss.md](results/summary/train_loss.md) | `step_log.jsonl` on the 3060 |
 | Budget forcing and the cascade (exploratory) | [results/summary/budget_forcing.md](results/summary/budget_forcing.md) | `analysis/budget_forcing.py` |
 | Data statistics, filtering funnel | [manifests/pool_counts.json](manifests/pool_counts.json), [manifests/hard_stats.json](manifests/hard_stats.json) (H1k) | `prep/`, `eval/select_hard.py` |
